@@ -46,5 +46,10 @@
   "common.loading": "Загрузка...",
   "common.save": "Сохранить",
   "common.cancel": "Отмена",
-  "common.back": "Назад"
+  "common.back": "Назад",
+
+  "seller.createStore": "Создать новый магазин",
+  "seller.createStoreDesc": "Создайте свой магазин, чтобы начать продавать товары.",
+  "seller.createStoreBtn": "Создать магазин",
+  "seller.dashboard": "Панель продавца"
 }

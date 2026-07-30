@@ -46,5 +46,10 @@
   "common.loading": "Loading...",
   "common.save": "Save",
   "common.cancel": "Cancel",
-  "common.back": "Back"
+  "common.back": "Back",
+
+  "seller.createStore": "Create a new store",
+  "seller.createStoreDesc": "Create your store first to start selling products.",
+  "seller.createStoreBtn": "Create store",
+  "seller.dashboard": "Seller Dashboard"
 }

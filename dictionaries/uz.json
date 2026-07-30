@@ -46,5 +46,10 @@
   "common.loading": "Yuklanmoqda...",
   "common.save": "Saqlash",
   "common.cancel": "Bekor qilish",
-  "common.back": "Orqaga"
+  "common.back": "Orqaga",
+
+  "seller.createStore": "Yangi do'kon yaratish",
+  "seller.createStoreDesc": "Mahsulotlarni sotishni boshlash uchun avval do'koningizni yarating.",
+  "seller.createStoreBtn": "Do'kon yaratish",
+  "seller.dashboard": "Sotuvchi paneli"
 }
