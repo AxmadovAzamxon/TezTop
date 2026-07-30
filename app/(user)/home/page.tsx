@@ -17,7 +17,7 @@ const getCategoryIcon = (category: any) => {
   else if (name.includes('kompyuter') || name.includes('noutbuk')) icon = 'https://api.iconify.design/noto/laptop.svg'
   else if (name.includes('elektronika')) icon = 'https://api.iconify.design/noto/television.svg'
   else if (name.includes('mebel')) icon = 'https://api.iconify.design/noto/couch-and-lamp.svg'
-  else if (name.includes('maishiy')) icon = 'https://api.iconify.design/noto/washing-machine.svg'
+  else if (name.includes('maishiy')) icon = 'https://api.iconify.design/noto/high-voltage.svg'
   else if (name.includes('oshxona')) icon = 'https://api.iconify.design/noto/pot-of-food.svg'
   else if (name.includes('telefon') || name.includes('planshet')) icon = 'https://api.iconify.design/noto/mobile-phone.svg'
   else if (name.includes('sport') || name.includes('dam olish')) icon = 'https://api.iconify.design/noto/soccer-ball.svg'
