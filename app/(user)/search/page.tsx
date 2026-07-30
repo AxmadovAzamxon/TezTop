@@ -1,0 +1,256 @@
+'use client'
+
+import { useState, useEffect, useCallback, Suspense } from 'react'
+import { useSearchParams, useRouter } from 'next/navigation'
+import { createClient } from '@/lib/supabase/client'
+import { Search, SlidersHorizontal, Sparkles, X } from 'lucide-react'
+import Link from 'next/link'
+import { calculateAIScore, getScoreColor } from '@/lib/ai/score'
+import type { Product, Review } from '@/types/database'
+
+function SearchContent() {
+  const searchParams = useSearchParams()
+  const router = useRouter()
+  const supabase = createClient()
+
+  const [query, setQuery] = useState(searchParams.get('q') || '')
+  const [products, setProducts] = useState<(Product & { store: { name: string }; images: { image_url: string; is_primary: boolean }[]; reviews: Review[]; ai_score: number })[]>([])
+  const [categories, setCategories] = useState<{ id: string; name: string; name_uz: string; slug: string }[]>([])
+  const [loading, setLoading] = useState(false)
+  const [showFilters, setShowFilters] = useState(false)
+  const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || '')
+  const [sortBy, setSortBy] = useState(searchParams.get('sort') || 'ai_score')
+
+  const formatPrice = (price: number) => new Intl.NumberFormat('uz-UZ').format(price) + " so'm"
+
+  const [aiStatus, setAiStatus] = useState("Barcha do'konlar tahlil qilinmoqda...")
+
+  // Fetch categories
+  useEffect(() => {
+    supabase.from('categories').select('id, name, name_uz, slug').order('name').then(({ data }) => {
+      if (data) setCategories(data)
+    })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // AI Loading Animation
+  useEffect(() => {
+    if (!loading) return
+
+    const statuses = [
+      "Barcha do'konlar tahlil qilinmoqda...",
+      "Narx va reytinglar solishtirilmoqda...",
+      "Eng maqbul variantlar ajratilmoqda...",
+      "Natijalar tayyorlanmoqda..."
+    ]
+    let i = 0
+    setAiStatus(statuses[0])
+
+    const interval = setInterval(() => {
+      i = (i + 1) % statuses.length
+      setAiStatus(statuses[i])
+    }, 800)
+
+    return () => clearInterval(interval)
+  }, [loading])
+
+  const searchProducts = useCallback(async () => {
+    setLoading(true)
+    let queryBuilder = supabase
+      .from('products')
+      .select('*, store:stores(name), images:product_images(image_url, is_primary), reviews(*)')
+      .eq('is_available', true)
+
+    if (query) {
+      queryBuilder = queryBuilder.ilike('name', `%${query}%`)
+    }
+
+    if (selectedCategory) {
+      const cat = categories.find(c => c.slug === selectedCategory)
+      if (cat) {
+        queryBuilder = queryBuilder.eq('category_id', cat.id)
+      }
+    }
+
+    const { data } = await queryBuilder.limit(50)
+
+    if (data) {
+      const maxPrice = Math.max(...data.map((p: Product) => p.price), 1)
+      const withScores = data.map((p: Product & { reviews: Review[] }) => {
+        const score = calculateAIScore(p, p.reviews || [], maxPrice)
+        return { ...p, ai_score: score.total }
+      })
+
+      // Sort
+      switch (sortBy) {
+        case 'price_low':
+          withScores.sort((a, b) => a.price - b.price)
+          break
+        case 'price_high':
+          withScores.sort((a, b) => b.price - a.price)
+          break
+        case 'trending':
+          withScores.sort((a, b) => b.views_count - a.views_count)
+          break
+        default:
+          withScores.sort((a, b) => b.ai_score - a.ai_score)
+      }
+
+      setProducts(withScores as typeof products)
+    }
+    setLoading(false)
+  }, [query, selectedCategory, sortBy, categories]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    searchProducts()
+  }, [searchProducts])
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault()
+    const params = new URLSearchParams()
+    if (query) params.set('q', query)
+    if (selectedCategory) params.set('category', selectedCategory)
+    if (sortBy) params.set('sort', sortBy)
+    router.push(`/search?${params.toString()}`)
+    searchProducts()
+  }
+
+  return (
+    <>
+      {/* Search bar */}
+      <form onSubmit={handleSearch} className="mb-6">
+        <div className="relative flex gap-2">
+          <div className="relative flex-1">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 opacity-40" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="input pl-12 py-4 rounded-2xl"
+              placeholder='Masalan: "yaxshi quloqchin", "blender 500 mingga"'
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowFilters(!showFilters)}
+            className="p-4 rounded-2xl border transition-all hover:border-[var(--color-accent)]"
+            style={{ borderColor: 'var(--color-border)', background: 'var(--color-bg-card)' }}
+          >
+            <SlidersHorizontal className="w-5 h-5" />
+          </button>
+        </div>
+      </form>
+
+      {/* Filters */}
+      {showFilters && (
+        <div className="card mb-6 p-4">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-semibold">Filterlar</h3>
+            <button onClick={() => setShowFilters(false)}>
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="mb-4">
+            <label className="label">Kategoriya</label>
+            <select
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="input"
+            >
+              <option value="">Barchasi</option>
+              {categories.map(cat => (
+                <option key={cat.id} value={cat.slug}>{cat.name_uz || cat.name}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="label">Saralash</label>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="input"
+            >
+              <option value="ai_score">AI tavsiyasi bo&apos;yicha</option>
+              <option value="price_low">Narx: arzon → qimmat</option>
+              <option value="price_high">Narx: qimmat → arzon</option>
+              <option value="trending">Ommabop</option>
+            </select>
+          </div>
+        </div>
+      )}
+
+      {/* Results count */}
+      <div className="flex items-center justify-between mb-4">
+        <p className="text-sm opacity-60">
+          {!loading && `${products.length} ta mahsulot topildi`}
+        </p>
+      </div>
+
+      {/* Results grid */}
+      {products.length > 0 && !loading ? (
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-10">
+          {products.map((product) => {
+            const primaryImage = product.images?.find(i => i.is_primary)?.image_url || product.images?.[0]?.image_url
+
+            return (
+              <Link key={product.id} href={`/products/${product.id}`} className="card p-0 overflow-hidden group">
+                <div className="aspect-square bg-gray-100 relative overflow-hidden">
+                  {primaryImage ? (
+                    <img src={primaryImage} alt={product.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-4xl opacity-20">📦</div>
+                  )}
+                  {product.discount_percent > 0 && (
+                    <span className="absolute top-2 left-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-lg">
+                      -{product.discount_percent}%
+                    </span>
+                  )}
+                  {/* AI Score badge */}
+                  <span
+                    className="absolute top-2 right-2 text-white text-xs font-bold px-2 py-1 rounded-lg flex items-center gap-1"
+                    style={{ background: getScoreColor(product.ai_score) }}
+                  >
+                    <Sparkles className="w-3 h-3" />
+                    {product.ai_score}
+                  </span>
+                </div>
+                <div className="p-3">
+                  <p className="text-xs opacity-50 mb-1">{product.store?.name}</p>
+                  <h3 className="text-sm font-semibold leading-tight mb-2 line-clamp-2">{product.name}</h3>
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-sm">{formatPrice(product.price)}</span>
+                  </div>
+                </div>
+              </Link>
+            )
+          })}
+        </div>
+      ) : loading ? (
+        <div className="card text-center py-16 flex flex-col items-center justify-center border border-[var(--color-accent)]/20 shadow-lg">
+          <Sparkles className="w-10 h-10 text-[var(--color-accent)] animate-pulse mb-6" />
+          <p className="font-bold text-lg mb-2">{aiStatus}</p>
+          <div className="w-48 h-1 bg-gray-200 rounded-full overflow-hidden mx-auto">
+            <div className="h-full bg-[var(--color-accent)] animate-[progress_1s_ease-in-out_infinite]" style={{ width: '50%' }}></div>
+          </div>
+        </div>
+      ) : (
+        <div className="card text-center py-16">
+          <p className="text-4xl mb-4">🔍</p>
+          <p className="font-medium mb-1">Hech narsa topilmadi</p>
+          <p className="text-sm opacity-60">Boshqa so&apos;z bilan qidirib ko&apos;ring</p>
+        </div>
+      )}
+    </>
+  )
+}
+
+export default function SearchPage() {
+  return (
+    <div className="max-w-[1280px] mx-auto px-4 sm:px-8 pt-12 md:pt-20 pb-12">
+      <Suspense fallback={<div className="text-center py-20 opacity-60">Yuklanmoqda...</div>}>
+        <SearchContent />
+      </Suspense>
+    </div>
+  )
+}

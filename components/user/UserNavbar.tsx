@@ -1,0 +1,123 @@
+'use client'
+
+import { useState } from 'react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { Icon } from '@/components/ui/Icon'
+import type { Profile } from '@/types/database'
+import { switchRole } from '@/app/actions/role'
+import { toast } from 'react-hot-toast'
+
+const navItems = [
+  { href: '/home', label: 'Bosh sahifa', icon: 'solar:home-2-linear' },
+  { href: '/search', label: 'Qidirish', icon: 'solar:minimalistic-magnifer-linear' },
+  { href: '/favorites', label: 'Sevimlilar', icon: 'solar:heart-linear' },
+  { href: '/profile', label: 'Profil', icon: 'solar:user-linear' },
+]
+
+export default function UserNavbar({ profile }: { profile: Profile | null }) {
+  const pathname = usePathname()
+  const [switching, setSwitching] = useState(false)
+
+  const handleSwitchToSeller = async () => {
+    setSwitching(true)
+    toast.loading("Sotuvchi rejimiga o'tilmoqda...", { id: 'role-switch' })
+    await switchRole('seller')
+    toast.success("Sotuvchi rejimiga o'tildi!", { id: 'role-switch' })
+  }
+
+  return (
+    <>
+      {/* Desktop top navbar */}
+      <nav className="hidden md:block fixed top-0 left-0 right-0 z-50 border-b shadow-xs" style={{ background: 'var(--color-bg-card)', borderColor: 'var(--color-border)' }}>
+        <div className="max-w-[1280px] mx-auto px-8 h-16 flex items-center justify-between">
+          <Link href="/home" className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-[var(--color-accent)] flex items-center justify-center">
+              <Icon name="solar:minimalistic-magnifer-bold" className="w-4 h-4 text-white" />
+            </div>
+            <span className="font-bold text-lg" style={{ fontFamily: 'var(--font-heading)' }}>TEZTOP</span>
+          </Link>
+
+          <div className="flex items-center gap-1">
+            {navItems.map(({ href, label, icon }) => {
+              const isActive = pathname === href || pathname.startsWith(href + '/')
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
+                    isActive
+                      ? 'bg-[var(--color-accent)]/10 text-[var(--color-accent)] font-semibold'
+                      : 'opacity-60 hover:opacity-100 hover:bg-black/5'
+                  }`}
+                >
+                  <Icon name={isActive ? icon.replace('linear', 'bold') : icon} className="w-4 h-4" />
+                  {label}
+                </Link>
+              )
+            })}
+          </div>
+
+          <div className="flex items-center gap-4">
+            {/* Mode Switcher Button */}
+            <button
+              onClick={handleSwitchToSeller}
+              disabled={switching}
+              className="flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-semibold transition-all hover:scale-105"
+              style={{
+                borderColor: 'var(--color-accent)',
+                color: 'var(--color-accent)',
+                background: 'rgba(115, 66, 226, 0.06)',
+              }}
+              title="Sotuvchi rejimiga o'tish"
+            >
+              <Icon name="solar:shop-linear" className="w-3.5 h-3.5" />
+              <span>{switching ? "O'tilmoqda..." : "Sotuvchi rejimi"}</span>
+              <Icon name="solar:transfer-horizontal-linear" className="w-3 h-3 opacity-60" />
+            </button>
+
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium opacity-80">{profile?.full_name || 'User'}</span>
+              <div className="w-8 h-8 rounded-full bg-[var(--color-accent)]/10 flex items-center justify-center">
+                <Icon name="solar:user-bold" className="w-4 h-4 text-[var(--color-accent)]" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      {/* Mobile bottom navbar */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 border-t" style={{ background: 'var(--color-bg-card)', borderColor: 'var(--color-border)' }}>
+        <div className="flex items-center justify-around h-16 px-2">
+          {navItems.map(({ href, label, icon }) => {
+            const isActive = pathname === href || pathname.startsWith(href + '/')
+            return (
+              <Link
+                key={href}
+                href={href}
+                className={`flex flex-col items-center gap-1 py-1 px-3 rounded-xl transition-all ${
+                  isActive ? 'text-[var(--color-accent)] font-semibold' : 'opacity-50'
+                }`}
+              >
+                <Icon name={isActive ? icon.replace('linear', 'bold') : icon} className="w-5 h-5" />
+                <span className="text-[10px] font-medium">{label}</span>
+              </Link>
+            )
+          })}
+          {/* Mobile Mode Switcher */}
+          <button
+            onClick={handleSwitchToSeller}
+            disabled={switching}
+            className="flex flex-col items-center gap-1 py-1 px-3 rounded-xl opacity-70 text-[var(--color-accent)]"
+          >
+            <Icon name="solar:shop-linear" className="w-5 h-5" />
+            <span className="text-[10px] font-medium">Sotuvchi</span>
+          </button>
+        </div>
+      </nav>
+
+      {/* Desktop spacer */}
+      <div className="hidden md:block h-16" />
+    </>
+  )
+}

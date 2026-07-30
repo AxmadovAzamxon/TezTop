@@ -1,0 +1,145 @@
+'use client'
+
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { Icon } from '@/components/ui/Icon'
+import { useState } from 'react'
+import type { Profile } from '@/types/database'
+import { switchRole } from '@/app/actions/role'
+import { toast } from 'react-hot-toast'
+
+const navItems = [
+  { href: '/seller/dashboard', label: 'Dashboard', icon: 'solar:widget-linear' },
+  { href: '/seller/store', label: "Do'kon", icon: 'solar:shop-linear' },
+  { href: '/seller/products', label: 'Mahsulotlar', icon: 'solar:box-linear' },
+]
+
+export default function SellerSidebar({ profile, hasStore }: { profile: Profile; hasStore: boolean }) {
+  const pathname = usePathname()
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const [switching, setSwitching] = useState(false)
+
+  const handleSwitchToUser = async () => {
+    setSwitching(true)
+    toast.loading("Xaridor rejimiga o'tilmoqda...", { id: 'role-switch' })
+    await switchRole('user')
+    toast.success("Xaridor rejimiga o'tildi!", { id: 'role-switch' })
+  }
+
+  const SidebarContent = () => (
+    <>
+      {/* Logo */}
+      <div className="p-6 border-b" style={{ borderColor: 'var(--color-border)' }}>
+        <Link href="/seller/dashboard" className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-lg bg-[var(--color-accent)] flex items-center justify-center">
+            <Icon name="solar:stars-bold" className="w-4 h-4 text-white" />
+          </div>
+          <div>
+            <span className="font-bold text-sm" style={{ fontFamily: 'var(--font-heading)' }}>TEZTOP</span>
+            <span className="block text-[10px] opacity-50">Seller Dashboard</span>
+          </div>
+        </Link>
+      </div>
+
+      {/* Nav items */}
+      <nav className="p-4 space-y-1 flex-1">
+        {navItems.map(({ href, label, icon }) => {
+          const isActive = pathname === href || pathname.startsWith(href + '/')
+          const disabled = !hasStore && href === '/seller/products'
+
+          return (
+            <Link
+              key={href}
+              href={disabled ? '/seller/store' : href}
+              onClick={() => setMobileOpen(false)}
+              className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+                isActive
+                  ? 'bg-[var(--color-accent)]/10 text-[var(--color-accent)] font-semibold'
+                  : disabled
+                  ? 'opacity-30 cursor-not-allowed'
+                  : 'opacity-60 hover:opacity-100 hover:bg-black/5'
+              }`}
+            >
+              <Icon name={isActive ? icon.replace('linear', 'bold') : icon} className="w-5 h-5" />
+              {label}
+            </Link>
+          )
+        })}
+
+        {/* Mode Switcher inside sidebar */}
+        <div className="pt-4 mt-4 border-t" style={{ borderColor: 'var(--color-border)' }}>
+          <button
+            onClick={handleSwitchToUser}
+            disabled={switching}
+            className="w-full flex items-center justify-between px-4 py-3 rounded-xl text-xs font-semibold border transition-all hover:scale-[1.02]"
+            style={{
+              borderColor: 'var(--color-border)',
+              background: 'var(--color-bg-muted)',
+            }}
+          >
+            <div className="flex items-center gap-2">
+              <Icon name="solar:user-bold" className="w-4 h-4 text-[var(--color-accent)]" />
+              <span>{switching ? "O'tilmoqda..." : "Xaridor rejimi"}</span>
+            </div>
+            <Icon name="solar:transfer-horizontal-linear" className="w-3.5 h-3.5 opacity-50" />
+          </button>
+        </div>
+      </nav>
+
+      {/* User info */}
+      <div className="p-4 border-t" style={{ borderColor: 'var(--color-border)' }}>
+        <div className="flex items-center gap-3 mb-3">
+          <div className="w-8 h-8 rounded-full bg-[var(--color-accent)]/10 flex items-center justify-center text-xs font-bold" style={{ color: 'var(--color-accent)' }}>
+            {profile.full_name?.[0] || 'S'}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium truncate">{profile.full_name || 'Seller'}</p>
+            <p className="text-[10px] opacity-50">Sotuvchi paneli</p>
+          </div>
+        </div>
+        <form action="/auth/signout" method="post">
+          <button
+            type="submit"
+            className="w-full flex items-center justify-center gap-2 py-2 rounded-xl text-sm text-red-500 hover:bg-red-50 transition-colors"
+          >
+            <Icon name="solar:logout-2-linear" className="w-4 h-4" />
+            Chiqish
+          </button>
+        </form>
+      </div>
+    </>
+  )
+
+  return (
+    <>
+      {/* Mobile toggle */}
+      <button
+        className="md:hidden fixed top-4 left-4 z-50 p-2 rounded-xl bg-white shadow-lg"
+        onClick={() => setMobileOpen(!mobileOpen)}
+      >
+        {mobileOpen ? <Icon name="solar:close-circle-linear" className="w-5 h-5" /> : <Icon name="solar:hamburger-menu-linear" className="w-5 h-5" />}
+      </button>
+
+      {/* Desktop sidebar */}
+      <aside
+        className="hidden md:flex flex-col fixed left-0 top-0 bottom-0 w-64 border-r"
+        style={{ background: 'var(--color-bg-card)', borderColor: 'var(--color-border)' }}
+      >
+        <SidebarContent />
+      </aside>
+
+      {/* Mobile sidebar */}
+      {mobileOpen && (
+        <>
+          <div className="fixed inset-0 z-40 bg-black/30" onClick={() => setMobileOpen(false)} />
+          <aside
+            className="fixed left-0 top-0 bottom-0 w-64 z-50 flex flex-col"
+            style={{ background: 'var(--color-bg-card)' }}
+          >
+            <SidebarContent />
+          </aside>
+        </>
+      )}
+    </>
+  )
+}

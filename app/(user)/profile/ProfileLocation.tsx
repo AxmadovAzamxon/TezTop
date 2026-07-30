@@ -1,0 +1,74 @@
+'use client'
+
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { MapPin } from 'lucide-react'
+import { toast } from 'react-hot-toast'
+import { createClient } from '@/lib/supabase/client'
+import type { Profile } from '@/types/database'
+
+export default function ProfileLocation({ profile }: { profile: Profile }) {
+  const [loading, setLoading] = useState(false)
+  const supabase = createClient()
+  const router = useRouter()
+
+  const handleDetectLocation = () => {
+    if (!navigator.geolocation) {
+      toast.error("Brauzeringiz joylashuvni aniqlashni qo'llab-quvvatlamaydi")
+      return
+    }
+
+    setLoading(true)
+    toast.loading("Joylashuv aniqlanmoqda...", { id: 'loc' })
+    
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords
+        
+        const { error } = await supabase
+          .from('profiles')
+          .update({ latitude, longitude })
+          .eq('id', profile.id)
+
+        setLoading(false)
+        if (error) {
+          toast.error("Xatolik yuz berdi: " + error.message, { id: 'loc' })
+        } else {
+          toast.success("Joylashuv saqlandi!", { id: 'loc' })
+          router.refresh()
+        }
+      },
+      (error) => {
+        setLoading(false)
+        toast.error("Joylashuvni aniqlashda xatolik: " + error.message, { id: 'loc' })
+      }
+    )
+  }
+
+  const hasLocation = profile.latitude && profile.longitude
+
+  return (
+    <div className="card mb-6 p-5 border-2" style={{ borderColor: 'rgba(115, 66, 226, 0.1)' }}>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-[var(--color-accent)]/10 flex items-center justify-center">
+            <MapPin className="w-5 h-5" style={{ color: 'var(--color-accent)' }} />
+          </div>
+          <div>
+            <p className="font-bold text-sm">Mening Joylashuvim</p>
+            <p className="text-xs opacity-60">
+              {hasLocation ? 'Joylashuv aniqlangan' : 'Yaqin do\'konlarni topish uchun'}
+            </p>
+          </div>
+        </div>
+        <button
+          onClick={handleDetectLocation}
+          disabled={loading}
+          className="text-xs font-semibold px-3 py-2 rounded-lg transition-colors hover:bg-black/5 border"
+        >
+          {loading ? 'Kuting...' : (hasLocation ? 'Yangilash' : 'Aniqlash')}
+        </button>
+      </div>
+    </div>
+  )
+}
