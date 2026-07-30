@@ -76,7 +76,7 @@ function SearchContent() {
     if (data) {
       const maxPrice = Math.max(...data.map((p: Product) => p.price), 1)
       const withScores = data.map((p: Product & { reviews: Review[] }) => {
-        const score = calculateAIScore(p, p.reviews || [], maxPrice)
+        const score = calculateAIScore(p, p.reviews || [], [], maxPrice)
         return { ...p, ai_score: score.total }
       })
 

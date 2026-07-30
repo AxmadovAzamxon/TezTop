@@ -19,7 +19,7 @@ export function generateRecommendations(
 
   // Calculate AI scores
   const scored = products.map(product => {
-    const scoreBreakdown = calculateAIScore(product, product.reviews, maxPrice)
+    const scoreBreakdown = calculateAIScore(product, product.reviews, [], maxPrice)
     
     // Budget bonus: if product is within budget, bonus points
     let budgetBonus = 0

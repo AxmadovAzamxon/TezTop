@@ -167,7 +167,7 @@ export default async function HomePage() {
             {trendingProducts.map((product: Record<string, unknown>) => {
               const p = product as unknown as Product & { store: { name: string }; images: Array<{ image_url: string; is_primary: boolean }>; reviews: Review[] }
               const primaryImage = p.images?.find(i => i.is_primary)?.image_url || p.images?.[0]?.image_url
-              const aiScore = calculateAIScore(p, p.reviews || []).total
+              const aiScore = calculateAIScore(p, p.reviews || [], []).total
 
               return (
                 <Link key={p.id} href={`/products/${p.id}`} className="card p-0 overflow-hidden group hover:border-[var(--color-accent)]/40 transition-all">
@@ -223,7 +223,7 @@ export default async function HomePage() {
             {latestProducts.map((product: Record<string, unknown>) => {
               const p = product as unknown as Product & { store: { name: string }; images: Array<{ image_url: string; is_primary: boolean }>; reviews: Review[] }
               const primaryImage = p.images?.find(i => i.is_primary)?.image_url || p.images?.[0]?.image_url
-              const aiScore = calculateAIScore(p, p.reviews || []).total
+              const aiScore = calculateAIScore(p, p.reviews || [], []).total
 
               return (
                 <Link key={p.id} href={`/products/${p.id}`} className="card p-0 overflow-hidden group hover:border-[var(--color-accent)]/40 transition-all">

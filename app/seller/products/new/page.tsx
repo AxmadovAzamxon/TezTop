@@ -45,7 +45,7 @@ export default function NewProductPage() {
     const specifications: Record<string, string> = {}
     specs.filter(s => s.key && s.value).forEach(s => { specifications[s.key] = s.value })
 
-    const { error } = await supabase.from('products').insert({
+    const { data, error } = await supabase.from('products').insert({
       store_id: store.id,
       name: form.name,
       description: form.description || null,
