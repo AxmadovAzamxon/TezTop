@@ -2,14 +2,13 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
 
 export async function switchRole(newRole: 'user' | 'seller') {
   const supabase = await createClient()
   const { data: claimsData } = await supabase.auth.getClaims()
 
   if (!claimsData?.claims) {
-    redirect('/login')
+    return null
   }
 
   const userId = claimsData.claims.sub as string
