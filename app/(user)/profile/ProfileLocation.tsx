@@ -12,6 +12,21 @@ export default function ProfileLocation({ profile }: { profile: Profile }) {
   const supabase = createClient()
   const router = useRouter()
 
+  const saveLocation = async (latitude: number, longitude: number) => {
+    const { error } = await supabase
+      .from('profiles')
+      .update({ latitude, longitude })
+      .eq('id', profile.id)
+
+    setLoading(false)
+    if (error) {
+      toast.error("Xatolik yuz berdi: " + error.message, { id: 'loc' })
+    } else {
+      toast.success("Joylashuv saqlandi!", { id: 'loc' })
+      router.refresh()
+    }
+  }
+
   const handleDetectLocation = () => {
     if (!navigator.geolocation) {
       toast.error("Brauzeringiz joylashuvni aniqlashni qo'llab-quvvatlamaydi")
@@ -21,36 +36,25 @@ export default function ProfileLocation({ profile }: { profile: Profile }) {
     setLoading(true)
     toast.loading("Joylashuv aniqlanmoqda...", { id: 'loc' })
     
+    // First try high accuracy (GPS), fallback to low accuracy (WiFi/IP)
     navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        const { latitude, longitude } = position.coords
-        
-        const { error } = await supabase
-          .from('profiles')
-          .update({ latitude, longitude })
-          .eq('id', profile.id)
-
-        setLoading(false)
-        if (error) {
-          toast.error("Xatolik yuz berdi: " + error.message, { id: 'loc' })
-        } else {
-          toast.success("Joylashuv saqlandi!", { id: 'loc' })
-          router.refresh()
-        }
+      (position) => saveLocation(position.coords.latitude, position.coords.longitude),
+      () => {
+        // GPS failed, try low accuracy (WiFi/IP based)
+        navigator.geolocation.getCurrentPosition(
+          (position) => saveLocation(position.coords.latitude, position.coords.longitude),
+          (error) => {
+            setLoading(false)
+            let errMsg = error.message
+            if (error.code === 1) errMsg = "Ruxsat berilmadi. Brauzer sozlamalaridan joylashuvga ruxsat bering."
+            if (error.code === 2) errMsg = "Joylashuvni aniqlab bo'lmadi. Internet ulanganligini tekshiring."
+            if (error.code === 3) errMsg = "Vaqt tugadi. Qaytadan urinib ko'ring."
+            toast.error("Joylashuv xatoligi: " + errMsg, { id: 'loc' })
+          },
+          { enableHighAccuracy: false, timeout: 30000, maximumAge: 60000 }
+        )
       },
-      (error) => {
-        setLoading(false)
-        let errMsg = error.message
-        if (error.code === 1) errMsg = "Ruxsat berilmadi. Sozlamalarni tekshiring."
-        if (error.code === 2) errMsg = "Joylashuvni aniqlab bo'lmadi. GPS/Internet ni tekshiring."
-        if (error.code === 3) errMsg = "Vaqt tugadi. Qaytadan urinib ko'ring."
-        toast.error("Joylashuv xatoligi: " + errMsg, { id: 'loc' })
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 15000,
-        maximumAge: 0
-      }
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
     )
   }
 

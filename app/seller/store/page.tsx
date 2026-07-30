@@ -112,27 +112,34 @@ export default function StoreManagementPage() {
       return
     }
     toast.loading("Joylashuv aniqlanmoqda...", { id: 'loc' })
+
+    const onSuccess = (position: GeolocationPosition) => {
+      setForm(prev => ({
+        ...prev,
+        latitude: position.coords.latitude.toString(),
+        longitude: position.coords.longitude.toString()
+      }))
+      toast.success("Joylashuv aniqlandi!", { id: 'loc' })
+    }
+
+    // First try high accuracy (GPS), fallback to low accuracy (WiFi/IP)
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setForm(prev => ({
-          ...prev,
-          latitude: position.coords.latitude.toString(),
-          longitude: position.coords.longitude.toString()
-        }))
-        toast.success("Joylashuv aniqlandi!", { id: 'loc' })
+      onSuccess,
+      () => {
+        // GPS failed, try low accuracy (WiFi/IP based)
+        navigator.geolocation.getCurrentPosition(
+          onSuccess,
+          (error) => {
+            let errMsg = error.message
+            if (error.code === 1) errMsg = "Ruxsat berilmadi. Brauzer sozlamalaridan joylashuvga ruxsat bering."
+            if (error.code === 2) errMsg = "Joylashuvni aniqlab bo'lmadi. Internet ulanganligini tekshiring."
+            if (error.code === 3) errMsg = "Vaqt tugadi. Qaytadan urinib ko'ring."
+            toast.error("Joylashuv xatoligi: " + errMsg, { id: 'loc' })
+          },
+          { enableHighAccuracy: false, timeout: 30000, maximumAge: 60000 }
+        )
       },
-      (error) => {
-        let errMsg = error.message
-        if (error.code === 1) errMsg = "Ruxsat berilmadi. Sozlamalarni tekshiring."
-        if (error.code === 2) errMsg = "Joylashuvni aniqlab bo'lmadi. GPS/Internet ni tekshiring."
-        if (error.code === 3) errMsg = "Vaqt tugadi. Qaytadan urinib ko'ring."
-        toast.error("Joylashuv xatoligi: " + errMsg, { id: 'loc' })
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 15000,
-        maximumAge: 0
-      }
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
     )
   }
 
