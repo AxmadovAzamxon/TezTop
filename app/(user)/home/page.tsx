@@ -1,38 +1,41 @@
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
-import { Search, Sparkles, TrendingUp, Grid3X3, ArrowRight, Zap, ShieldCheck, Car, Heart, BookOpen, Baby, Shirt, Laptop, Tv, Armchair, Home, Utensils, Smartphone, Dumbbell, PackageX } from 'lucide-react'
+import { 
+  Search, Sparkles, TrendingUp, Grid3X3, ArrowRight, Zap, ShieldCheck, Car, Heart, 
+  BookOpen, Baby, Shirt, Laptop, Tv, Armchair, Home, Utensils, Smartphone, Dumbbell, 
+  PackageX, Apple, Wrench, Watch, Briefcase, Dog, Gamepad2, HeartPulse, Music, Palette, Package 
+} from 'lucide-react'
 import { calculateAIScore, getScoreColor } from '@/lib/ai/score'
 import { calculateDistance } from '@/lib/utils/distance'
 import type { Product, Review } from '@/types/database'
 
 const getCategoryIcon = (category: any) => {
   const name = (category.name_uz || category.name || '').toLowerCase()
-  let icon = 'https://api.iconify.design/noto/package.svg' // default
 
-  if (name.includes('avto') || name.includes('moto')) icon = 'https://api.iconify.design/noto/automobile.svg'
-  else if (name.includes('go\'zallik') || name.includes('gozallik') || name.includes('salomatlik')) icon = 'https://api.iconify.design/noto/lipstick.svg'
-  else if (name.includes('kitob') || name.includes('talim') || name.includes('ta\'lim')) icon = 'https://api.iconify.design/noto/open-book.svg'
-  else if (name.includes('bolalar')) icon = 'https://api.iconify.design/noto/teddy-bear.svg'
-  else if (name.includes('kiyim') || name.includes('poyabzal')) icon = 'https://api.iconify.design/noto/t-shirt.svg'
-  else if (name.includes('kompyuter') || name.includes('noutbuk')) icon = 'https://api.iconify.design/noto/laptop.svg'
-  else if (name.includes('elektronika')) icon = 'https://api.iconify.design/noto/television.svg'
-  else if (name.includes('mebel')) icon = 'https://api.iconify.design/noto/couch-and-lamp.svg'
-  else if (name.includes('maishiy')) icon = 'https://api.iconify.design/noto/washing-machine.svg'
-  else if (name.includes('oshxona')) icon = 'https://api.iconify.design/noto/pot-of-food.svg'
-  else if (name.includes('telefon') || name.includes('planshet')) icon = 'https://api.iconify.design/noto/mobile-phone.svg'
-  else if (name.includes('sport') || name.includes('dam olish')) icon = 'https://api.iconify.design/noto/soccer-ball.svg'
-  else if (name.includes('oziq-ovqat') || name.includes('ichimlik')) icon = 'https://api.iconify.design/noto/red-apple.svg'
-  else if (name.includes('uy va bog')) icon = 'https://api.iconify.design/noto/house-with-garden.svg'
-  else if (name.includes('qurilish') || name.includes('ta\'mirlash')) icon = 'https://api.iconify.design/noto/hammer-and-wrench.svg'
-  else if (name.includes('zargarlik') || name.includes('soat')) icon = 'https://api.iconify.design/noto/ring.svg'
-  else if (name.includes('kanselyariya') || name.includes('ofis')) icon = 'https://api.iconify.design/noto/pushpin.svg'
-  else if (name.includes('hayvonlar')) icon = 'https://api.iconify.design/noto/dog-face.svg'
-  else if (name.includes('o\'yinchoq')) icon = 'https://api.iconify.design/noto/joystick.svg'
-  else if (name.includes('sog\'liq') || name.includes('gigiyena')) icon = 'https://api.iconify.design/noto/soap.svg'
-  else if (name.includes('musiqa')) icon = 'https://api.iconify.design/noto/guitar.svg'
-  else if (name.includes('hobbi') || name.includes('ijod')) icon = 'https://api.iconify.design/noto/artist-palette.svg'
+  if (name.includes('avto') || name.includes('moto')) return <Car className="w-6 h-6 text-blue-500" />
+  if (name.includes('go\'zallik') || name.includes('gozallik') || name.includes('salomatlik')) return <Sparkles className="w-6 h-6 text-pink-500" />
+  if (name.includes('kitob') || name.includes('talim') || name.includes('ta\'lim')) return <BookOpen className="w-6 h-6 text-amber-600" />
+  if (name.includes('bolalar')) return <Baby className="w-6 h-6 text-yellow-500" />
+  if (name.includes('kiyim') || name.includes('poyabzal')) return <Shirt className="w-6 h-6 text-indigo-500" />
+  if (name.includes('kompyuter') || name.includes('noutbuk')) return <Laptop className="w-6 h-6 text-cyan-600" />
+  if (name.includes('elektronika')) return <Tv className="w-6 h-6 text-purple-600" />
+  if (name.includes('mebel')) return <Armchair className="w-6 h-6 text-amber-700" />
+  if (name.includes('maishiy')) return <Zap className="w-6 h-6 text-amber-500" />
+  if (name.includes('oshxona')) return <Utensils className="w-6 h-6 text-red-500" />
+  if (name.includes('telefon') || name.includes('planshet')) return <Smartphone className="w-6 h-6 text-emerald-500" />
+  if (name.includes('sport') || name.includes('dam olish')) return <Dumbbell className="w-6 h-6 text-lime-600" />
+  if (name.includes('oziq-ovqat') || name.includes('ichimlik')) return <Apple className="w-6 h-6 text-red-600" />
+  if (name.includes('uy va bog')) return <Home className="w-6 h-6 text-green-600" />
+  if (name.includes('qurilish') || name.includes('ta\'mirlash')) return <Wrench className="w-6 h-6 text-slate-700" />
+  if (name.includes('zargarlik') || name.includes('soat')) return <Watch className="w-6 h-6 text-yellow-600" />
+  if (name.includes('kanselyariya') || name.includes('ofis')) return <Briefcase className="w-6 h-6 text-blue-700" />
+  if (name.includes('hayvonlar')) return <Dog className="w-6 h-6 text-orange-600" />
+  if (name.includes('o\'yinchoq')) return <Gamepad2 className="w-6 h-6 text-violet-500" />
+  if (name.includes('sog\'liq') || name.includes('gigiyena')) return <HeartPulse className="w-6 h-6 text-rose-500" />
+  if (name.includes('musiqa')) return <Music className="w-6 h-6 text-teal-600" />
+  if (name.includes('hobbi') || name.includes('ijod')) return <Palette className="w-6 h-6 text-fuchsia-500" />
 
-  return <img src={icon} alt={name} className="w-8 h-8 drop-shadow-sm transition-transform group-hover:scale-110" />
+  return <Package className="w-6 h-6 text-[var(--color-accent)]" />
 }
 
 import { getServerLanguage } from '@/lib/i18n/server'
