@@ -7,27 +7,25 @@ import { useState } from 'react'
 import type { Profile } from '@/types/database'
 import { switchRole } from '@/app/actions/role'
 import { toast } from 'react-hot-toast'
-import { useLanguage } from '@/lib/i18n/LanguageContext'
+
+const navItems = [
+  { href: '/seller/dashboard', label: 'Dashboard', icon: 'solar:widget-linear' },
+  { href: '/seller/store', label: "Do'kon", icon: 'solar:shop-linear' },
+  { href: '/seller/products', label: 'Mahsulotlar', icon: 'solar:box-linear' },
+]
 
 export default function SellerSidebar({ profile, hasStore }: { profile: Profile; hasStore: boolean }) {
   const pathname = usePathname()
   const router = useRouter()
-  const { t } = useLanguage()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [switching, setSwitching] = useState(false)
 
-  const navItems = [
-    { href: '/seller/dashboard', label: t('seller.sidebar.dashboard' as any) || 'Dashboard', icon: 'solar:widget-linear' },
-    { href: '/seller/store', label: t('seller.sidebar.store' as any) || "Do'kon", icon: 'solar:shop-linear' },
-    { href: '/seller/products', label: t('seller.sidebar.products' as any) || 'Mahsulotlar', icon: 'solar:box-linear' },
-  ]
-
   const handleSwitchToUser = async () => {
     setSwitching(true)
-    toast.loading(t('seller.sidebar.switching' as any) || "Xaridor rejimiga o'tilmoqda...", { id: 'role-switch' })
+    toast.loading("Xaridor rejimiga o'tilmoqda...", { id: 'role-switch' })
     const path = await switchRole('user')
     if (path) {
-      toast.success(t('profile.saveSuccess' as any) || "Xaridor rejimiga o'tildi!", { id: 'role-switch' })
+      toast.success("Xaridor rejimiga o'tildi!", { id: 'role-switch' })
       router.push(path)
     } else {
       toast.error("Xatolik yuz berdi", { id: 'role-switch' })
@@ -45,7 +43,7 @@ export default function SellerSidebar({ profile, hasStore }: { profile: Profile;
           </div>
           <div>
             <span className="font-bold text-sm" style={{ fontFamily: 'var(--font-heading)' }}>TEZTOP</span>
-            <span className="block text-[10px] opacity-50">{t('seller.sidebar.panel' as any) || 'Seller Dashboard'}</span>
+            <span className="block text-[10px] opacity-50">Seller Dashboard</span>
           </div>
         </Link>
       </div>
@@ -88,7 +86,7 @@ export default function SellerSidebar({ profile, hasStore }: { profile: Profile;
           >
             <div className="flex items-center gap-2">
               <Icon name="solar:user-bold" className="w-4 h-4 text-[var(--color-accent)]" />
-              <span>{switching ? (t('seller.sidebar.switching' as any) || "O'tilmoqda...") : (t('seller.sidebar.buyerMode' as any) || "Xaridor rejimi")}</span>
+              <span>{switching ? "O'tilmoqda..." : "Xaridor rejimi"}</span>
             </div>
             <Icon name="solar:transfer-horizontal-linear" className="w-3.5 h-3.5 opacity-50" />
           </button>
@@ -103,7 +101,7 @@ export default function SellerSidebar({ profile, hasStore }: { profile: Profile;
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium truncate">{profile.full_name || 'Seller'}</p>
-            <p className="text-[10px] opacity-50">{t('seller.sidebar.panel' as any) || 'Sotuvchi paneli'}</p>
+            <p className="text-[10px] opacity-50">Sotuvchi paneli</p>
           </div>
         </div>
         <form action="/auth/signout" method="post">
@@ -112,7 +110,7 @@ export default function SellerSidebar({ profile, hasStore }: { profile: Profile;
             className="w-full flex items-center justify-center gap-2 py-2 rounded-xl text-sm text-red-500 hover:bg-red-50 transition-colors"
           >
             <Icon name="solar:logout-2-linear" className="w-4 h-4" />
-            {t('seller.sidebar.logout' as any) || 'Chiqish'}
+            Chiqish
           </button>
         </form>
       </div>

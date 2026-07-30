@@ -240,7 +240,7 @@ export default function NewProductPage() {
                     <X className="w-3 h-3" />
                   </button>
                   {i === 0 && (
-                    <span className="absolute bottom-1 left-1 bg-black/60 text-white text-[10px] px-1.5 py-0.5 rounded font-medium">{t('seller.products.form.mainImage' as any) || 'Asosiy'}</span>
+                    <span className="absolute bottom-1 left-1 bg-black/60 text-white text-[10px] px-1.5 py-0.5 rounded font-medium">Asosiy</span>
                   )}
                 </div>
               ))}
@@ -251,21 +251,21 @@ export default function NewProductPage() {
         {/* Specifications */}
         <div className="card space-y-5">
           <div className="flex items-center justify-between">
-            <h2 className="font-bold">{t('seller.products.specifications' as any) || 'Texnik xususiyatlar'}</h2>
+            <h2 className="font-bold">Texnik xususiyatlar</h2>
             <button
               type="button"
               onClick={() => setSpecs([...specs, { key: '', value: '' }])}
               className="text-sm font-medium flex items-center gap-1"
               style={{ color: 'var(--color-accent)' }}
             >
-              <Plus className="w-3 h-3" /> {t('common.add' as any) || "Qo'shish"}
+              <Plus className="w-3 h-3" /> Qo&apos;shish
             </button>
           </div>
           {specs.map((spec, i) => (
             <div key={i} className="flex gap-3 items-center">
               <input
                 className="input flex-1"
-                placeholder={t('seller.products.specKeyPlaceholder' as any) || "Rang, Og'irlik, ..."}
+                placeholder="Rang, Og'irlik, ..."
                 value={spec.key}
                 onChange={e => {
                   const newSpecs = [...specs]
@@ -275,7 +275,7 @@ export default function NewProductPage() {
               />
               <input
                 className="input flex-1"
-                placeholder={t('seller.products.specValuePlaceholder' as any) || "Qora, 1.5kg, ..."}
+                placeholder="Qora, 1.5kg, ..."
                 value={spec.value}
                 onChange={e => {
                   const newSpecs = [...specs]
@@ -298,7 +298,7 @@ export default function NewProductPage() {
 
         <button type="submit" disabled={loading} className="btn-primary w-full justify-center">
           <Save className="w-4 h-4" />
-          {loading ? (t('common.saving' as any) || "Saqlanmoqda...") : (t('seller.products.add' as any) || "Mahsulot qo'shish")}
+          {loading ? "Saqlanmoqda..." : "Mahsulot qo'shish"}
         </button>
       </form>
     </div>
