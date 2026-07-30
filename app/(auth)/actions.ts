@@ -16,7 +16,11 @@ export async function login(formData: FormData) {
   const { error } = await supabase.auth.signInWithPassword(data)
 
   if (error) {
-    redirect('/login?error=' + encodeURIComponent(error.message))
+    let msg = error.message
+    if (msg.includes('Invalid login credentials')) {
+      msg = 'Email yoki parol xato'
+    }
+    redirect('/login?error=' + encodeURIComponent(msg))
   }
 
   // Check user role to redirect appropriately
@@ -60,7 +64,11 @@ export async function signup(formData: FormData) {
   })
 
   if (error) {
-    redirect('/signup?error=' + encodeURIComponent(error.message))
+    let msg = error.message
+    if (msg.toLowerCase().includes('already registered')) {
+      msg = 'Bu akkaunt allaqachon mavjud. Iltimos, login qiling.'
+    }
+    redirect('/signup?error=' + encodeURIComponent(msg))
   }
 
   // Update profile role if seller
@@ -71,13 +79,45 @@ export async function signup(formData: FormData) {
       .eq('id', authData.user.id)
   }
 
+  // Redirect to verify step
+  redirect(`/signup?verify=true&email=${encodeURIComponent(email)}&role=${role}`)
+}
+
+export async function verifySignupOtp(formData: FormData) {
+  const supabase = await createClient()
+  const email = formData.get('email') as string
+  const token = formData.get('code') as string
+  const role = formData.get('role') as string
+
+  const { error } = await supabase.auth.verifyOtp({
+    email,
+    token,
+    type: 'signup'
+  })
+
+  if (error) {
+    redirect(`/signup?verify=true&email=${encodeURIComponent(email)}&role=${role}&error=${encodeURIComponent('Kod xato yoki eskirgan')}`)
+  }
+
   revalidatePath('/', 'layout')
 
   if (role === 'seller') {
     redirect('/seller/dashboard')
   }
-
   redirect('/home')
+}
+
+export async function resendSignupOtp(formData: FormData) {
+  const supabase = await createClient()
+  const email = formData.get('email') as string
+  const role = formData.get('role') as string
+
+  await supabase.auth.resend({
+    type: 'signup',
+    email,
+  })
+
+  redirect(`/signup?verify=true&email=${encodeURIComponent(email)}&role=${role}&message=${encodeURIComponent('Yangi kod yuborildi')}`)
 }
 
 export async function signInWithGoogle() {
@@ -99,4 +139,34 @@ export async function signInWithGoogle() {
   if (data.url) {
     redirect(data.url)
   }
+}
+
+export async function resetPassword(formData: FormData) {
+  const supabase = await createClient()
+  const email = formData.get('email') as string
+  const headersList = await headers()
+  const origin = headersList.get('origin') || process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${origin}/auth/callback?next=/update-password`,
+  })
+
+  if (error) {
+    redirect('/forgot-password?error=' + encodeURIComponent(error.message))
+  }
+
+  redirect('/forgot-password?message=' + encodeURIComponent("Parolni tiklash havolasi emailingizga yuborildi!"))
+}
+
+export async function updatePassword(formData: FormData) {
+  const supabase = await createClient()
+  const password = formData.get('password') as string
+
+  const { error } = await supabase.auth.updateUser({ password })
+
+  if (error) {
+    redirect('/update-password?error=' + encodeURIComponent(error.message))
+  }
+
+  redirect('/login?message=' + encodeURIComponent("Parol muvaffaqiyatli yangilandi!"))
 }

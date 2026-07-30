@@ -10,6 +10,7 @@ import { login, signInWithGoogle } from '../actions'
 function LoginContent() {
   const searchParams = useSearchParams()
   const error = searchParams.get('error')
+  const message = searchParams.get('message')
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
 
@@ -26,8 +27,14 @@ function LoginContent() {
       </p>
 
       {error && (
-        <div className="mb-6 p-3 rounded-xl text-sm text-red-700 bg-red-50 border border-red-200">
+        <div className="mb-6 p-3 rounded-xl text-sm text-red-700 bg-red-50 border border-red-200 text-center font-medium">
           {decodeURIComponent(error)}
+        </div>
+      )}
+
+      {message && (
+        <div className="mb-6 p-3 rounded-xl text-sm text-green-700 bg-green-50 border border-green-200 text-center font-medium">
+          {decodeURIComponent(message)}
         </div>
       )}
 
@@ -75,6 +82,12 @@ function LoginContent() {
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
+        </div>
+
+        <div className="flex justify-end">
+          <Link href="/forgot-password" className="text-xs font-semibold text-[var(--color-accent)] hover:underline">
+            Parolni unutdingizmi?
+          </Link>
         </div>
 
         <button

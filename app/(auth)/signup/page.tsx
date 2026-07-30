@@ -7,13 +7,87 @@ import { motion } from 'framer-motion'
 import { Sparkles, Mail, Lock, ArrowRight, Eye, EyeOff, User, Store } from 'lucide-react'
 import { signup, signInWithGoogle } from '../actions'
 
+import { useEffect } from 'react'
+import { verifySignupOtp, resendSignupOtp } from '../actions'
+
 function SignupContent() {
   const searchParams = useSearchParams()
   const error = searchParams.get('error')
+  const message = searchParams.get('message')
   const defaultRole = searchParams.get('role') || 'user'
+  const isVerify = searchParams.get('verify') === 'true'
+  const email = searchParams.get('email') || ''
+
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [role, setRole] = useState(defaultRole)
+  const [timer, setTimer] = useState(120)
+
+  useEffect(() => {
+    if (isVerify && timer > 0) {
+      const int = setInterval(() => setTimer(t => t - 1), 1000)
+      return () => clearInterval(int)
+    }
+  }, [isVerify, timer])
+
+  if (isVerify) {
+    return (
+      <div className="card p-8">
+        <h1 className="text-2xl font-bold text-center mb-2" style={{ fontFamily: 'var(--font-heading)' }}>
+          Kodni tasdiqlash
+        </h1>
+        <p className="text-center text-sm opacity-60 mb-6">
+          <span className="font-semibold text-black">{email}</span> manziliga 6 xonali tasdiqlash kodi yuborildi.
+        </p>
+        
+        {error && (
+          <div className="mb-6 p-3 rounded-xl text-sm text-red-700 bg-red-50 border border-red-200 text-center font-medium">
+            {decodeURIComponent(error)}
+          </div>
+        )}
+
+        {message && (
+          <div className="mb-6 p-3 rounded-xl text-sm text-green-700 bg-green-50 border border-green-200 text-center font-medium">
+            {decodeURIComponent(message)}
+          </div>
+        )}
+
+        <form action={(formData) => { setLoading(true); verifySignupOtp(formData) }} className="space-y-5">
+          <input type="hidden" name="email" value={email} />
+          <input type="hidden" name="role" value={role} />
+          
+          <div>
+            <label htmlFor="code" className="label text-center">6 xonali kod</label>
+            <input
+              id="code"
+              name="code"
+              type="text"
+              required
+              maxLength={6}
+              className="input text-center text-2xl tracking-[0.5em] font-bold py-4"
+              placeholder="••••••"
+            />
+          </div>
+
+          <button type="submit" disabled={loading} className="btn-primary w-full justify-center">
+            {loading ? "Tasdiqlanmoqda..." : "Tasdiqlash"}
+          </button>
+        </form>
+
+        <form action={(formData) => { setTimer(120); resendSignupOtp(formData) }} className="mt-6 text-center">
+          <input type="hidden" name="email" value={email} />
+          <input type="hidden" name="role" value={role} />
+          <button 
+            type="submit" 
+            disabled={timer > 0} 
+            className={`text-sm font-semibold transition-colors ${timer > 0 ? 'opacity-40 cursor-not-allowed' : 'text-[var(--color-accent)] hover:underline'}`}
+          >
+            {timer > 0 ? `Kodni qayta yuborish (${Math.floor(timer / 60)}:${(timer % 60).toString().padStart(2, '0')})` : "Kodni qayta yuborish"}
+          </button>
+        </form>
+      </div>
+    )
+  }
 
   return (
     <div className="card p-8">
