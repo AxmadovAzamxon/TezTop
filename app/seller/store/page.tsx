@@ -241,6 +241,22 @@ export default function StoreManagementPage() {
               />
             </div>
           </div>
+
+          {form.latitude && form.longitude && !isNaN(Number(form.latitude)) && !isNaN(Number(form.longitude)) && (
+            <div className="mt-4 rounded-xl overflow-hidden border border-gray-100 shadow-sm">
+              <iframe 
+                width="100%" 
+                height="180" 
+                frameBorder="0" 
+                scrolling="no" 
+                marginHeight={0} 
+                marginWidth={0} 
+                src={`https://www.openstreetmap.org/export/embed.html?bbox=${Number(form.longitude) - 0.01}%2C${Number(form.latitude) - 0.01}%2C${Number(form.longitude) + 0.01}%2C${Number(form.latitude) + 0.01}&layer=mapnik&marker=${form.latitude}%2C${form.longitude}`} 
+                className="w-full"
+                style={{ border: 'none' }}
+              ></iframe>
+            </div>
+          )}
         </div>
 
         <div className="card space-y-5">

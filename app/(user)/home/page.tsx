@@ -187,7 +187,8 @@ export default async function HomePage() {
               if (userLat && userLon && p.store?.latitude && p.store?.longitude) {
                 dist = calculateDistance(userLat, userLon, p.store.latitude, p.store.longitude)
               }
-              const aiScore = calculateAIScore(p, p.reviews || [], [], 10000000, dist).total
+              const maxPrice = Math.max(...trendingProducts.map((x: any) => x.price), 1)
+              const aiScore = calculateAIScore(p, p.reviews || [], [], maxPrice, dist).total
 
               return (
                 <Link key={p.id} href={`/products/${p.id}`} className="card p-0 overflow-hidden group hover:border-[var(--color-accent)]/40 transition-all">
@@ -252,7 +253,8 @@ export default async function HomePage() {
               if (userLat && userLon && p.store?.latitude && p.store?.longitude) {
                 dist = calculateDistance(userLat, userLon, p.store.latitude, p.store.longitude)
               }
-              const aiScore = calculateAIScore(p, p.reviews || [], [], 10000000, dist).total
+              const maxPrice = Math.max(...latestProducts.map((x: any) => x.price), 1)
+              const aiScore = calculateAIScore(p, p.reviews || [], [], maxPrice, dist).total
 
               return (
                 <Link key={p.id} href={`/products/${p.id}`} className="card p-0 overflow-hidden group hover:border-[var(--color-accent)]/40 transition-all">

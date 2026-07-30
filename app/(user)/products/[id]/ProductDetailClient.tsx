@@ -273,6 +273,23 @@ export default function ProductDetailClient({
                 </div>
               </div>
 
+              {/* Map Preview */}
+              {store?.latitude && store?.longitude && (
+                <div className="mb-4 rounded-xl overflow-hidden border border-gray-100 shadow-sm">
+                  <iframe 
+                    width="100%" 
+                    height="180" 
+                    frameBorder="0" 
+                    scrolling="no" 
+                    marginHeight={0} 
+                    marginWidth={0} 
+                    src={`https://www.openstreetmap.org/export/embed.html?bbox=${store.longitude - 0.01}%2C${store.latitude - 0.01}%2C${store.longitude + 0.01}%2C${store.latitude + 0.01}&layer=mapnik&marker=${store.latitude}%2C${store.longitude}`} 
+                    className="w-full"
+                    style={{ border: 'none' }}
+                  ></iframe>
+                </div>
+              )}
+
               {/* Store Review Form */}
               <form onSubmit={submitStoreReview} className="bg-gray-50 p-4 rounded-2xl border border-gray-100">
                 <p className="text-sm font-bold mb-2">Do'konni baholash</p>

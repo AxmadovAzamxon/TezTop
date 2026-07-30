@@ -22,7 +22,7 @@ export async function switchRole(newRole: 'user' | 'seller') {
 
   if (error) {
     console.error('Failed to switch role:', error)
-    return
+    return null
   }
 
   revalidatePath('/', 'layout')
@@ -36,11 +36,11 @@ export async function switchRole(newRole: 'user' | 'seller') {
       .single()
 
     if (!store) {
-      redirect('/seller/store')
+      return '/seller/store'
     } else {
-      redirect('/seller/dashboard')
+      return '/seller/dashboard'
     }
   } else {
-    redirect('/home')
+    return '/home'
   }
 }

@@ -23,9 +23,9 @@ export default async function SellerDashboard() {
       <div className="max-w-lg mx-auto text-center pt-20">
         <div className="text-6xl mb-6">🏪</div>
         <h1 className="text-2xl font-bold mb-4" style={{ fontFamily: 'var(--font-heading)' }}>
-          {t('seller.createStore')}
+          {t('seller.createStore' as any) || "Do'kon Yaratish"}
         </h1>
-        <p className="opacity-60 mb-8">{t('seller.createStoreDesc')}</p>
+        <p className="opacity-60 mb-8">{t('seller.createStoreDesc' as any) || "Mahsulotlarni sotishni boshlash uchun avval do'koningizni yarating."}</p>
         <Link href="/seller/store" className="btn-primary">{t('seller.createStoreBtn' as any) || "Do'kon Yaratish"}</Link>
       </div>
     )

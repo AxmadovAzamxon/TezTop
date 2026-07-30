@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { Icon } from '@/components/ui/Icon'
 import { useState } from 'react'
 import type { Profile } from '@/types/database'
@@ -16,14 +16,21 @@ const navItems = [
 
 export default function SellerSidebar({ profile, hasStore }: { profile: Profile; hasStore: boolean }) {
   const pathname = usePathname()
+  const router = useRouter()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [switching, setSwitching] = useState(false)
 
   const handleSwitchToUser = async () => {
     setSwitching(true)
     toast.loading("Xaridor rejimiga o'tilmoqda...", { id: 'role-switch' })
-    await switchRole('user')
-    toast.success("Xaridor rejimiga o'tildi!", { id: 'role-switch' })
+    const path = await switchRole('user')
+    if (path) {
+      toast.success("Xaridor rejimiga o'tildi!", { id: 'role-switch' })
+      router.push(path)
+    } else {
+      toast.error("Xatolik yuz berdi", { id: 'role-switch' })
+      setSwitching(false)
+    }
   }
 
   const SidebarContent = () => (

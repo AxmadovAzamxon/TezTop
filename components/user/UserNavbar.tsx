@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { Icon } from '@/components/ui/Icon'
 import type { Profile } from '@/types/database'
 import { switchRole } from '@/app/actions/role'
@@ -11,6 +11,7 @@ import { useLanguage } from '@/lib/i18n/LanguageContext'
 
 export default function UserNavbar({ profile }: { profile: Profile | null }) {
   const pathname = usePathname()
+  const router = useRouter()
   const [switching, setSwitching] = useState(false)
   const { t } = useLanguage()
 
@@ -24,8 +25,14 @@ export default function UserNavbar({ profile }: { profile: Profile | null }) {
   const handleSwitchToSeller = async () => {
     setSwitching(true)
     toast.loading("Sotuvchi rejimiga o'tilmoqda...", { id: 'role-switch' })
-    await switchRole('seller')
-    toast.success("Sotuvchi rejimiga o'tildi!", { id: 'role-switch' })
+    const path = await switchRole('seller')
+    if (path) {
+      toast.success("Sotuvchi rejimiga o'tildi!", { id: 'role-switch' })
+      router.push(path)
+    } else {
+      toast.error("Xatolik yuz berdi", { id: 'role-switch' })
+      setSwitching(false)
+    }
   }
 
   return (
