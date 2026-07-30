@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import { useLanguage } from '@/lib/i18n/LanguageContext'
-import { logOut } from '@/app/(auth)/actions'
 import { User } from '@supabase/supabase-js'
 import { MapPin, User as UserIcon, Settings, LogOut, Check, Edit2, Loader2 } from 'lucide-react'
 import ProfileLocation from './ProfileLocation'
@@ -17,10 +16,6 @@ export default function ProfileClient({ user, profile }: { user: User; profile: 
   const [saving, setSaving] = useState(false)
   const supabase = createClient()
   const router = useRouter()
-
-  const handleLogout = async () => {
-    await logOut()
-  }
 
   const handleSaveName = async () => {
     if (!fullName.trim()) return
@@ -132,13 +127,15 @@ export default function ProfileClient({ user, profile }: { user: User; profile: 
           </div>
 
           <div className="pt-4 border-t border-black/5">
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-2 w-full justify-center px-4 py-3 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 transition-colors font-semibold"
-            >
-              <LogOut className="w-4 h-4" />
-              {t('profile.logout')}
-            </button>
+            <form action="/auth/signout" method="post">
+              <button
+                type="submit"
+                className="flex items-center gap-2 w-full justify-center px-4 py-3 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 transition-colors font-semibold"
+              >
+                <LogOut className="w-4 h-4" />
+                {t('profile.logout')}
+              </button>
+            </form>
           </div>
         </div>
       </div>
