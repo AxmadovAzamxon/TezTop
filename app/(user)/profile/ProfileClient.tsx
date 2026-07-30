@@ -1,16 +1,39 @@
 'use client'
 
+import { useState } from 'react'
 import { useLanguage } from '@/lib/i18n/LanguageContext'
 import { logOut } from '@/app/(auth)/actions'
 import { User } from '@supabase/supabase-js'
-import { MapPin, User as UserIcon, Settings, LogOut, Check } from 'lucide-react'
+import { MapPin, User as UserIcon, Settings, LogOut, Check, Edit2, Loader2 } from 'lucide-react'
 import ProfileLocation from './ProfileLocation'
+import { createClient } from '@/lib/supabase/client'
+import { toast } from 'react-hot-toast'
+import { useRouter } from 'next/navigation'
 
 export default function ProfileClient({ user, profile }: { user: User; profile: any }) {
   const { t, language, setLanguage } = useLanguage()
+  const [isEditing, setIsEditing] = useState(false)
+  const [fullName, setFullName] = useState(profile?.full_name || '')
+  const [saving, setSaving] = useState(false)
+  const supabase = createClient()
+  const router = useRouter()
 
   const handleLogout = async () => {
     await logOut()
+  }
+
+  const handleSaveName = async () => {
+    if (!fullName.trim()) return
+    setSaving(true)
+    const { error } = await supabase.from('profiles').update({ full_name: fullName.trim() }).eq('id', user.id)
+    setSaving(false)
+    if (error) {
+      toast.error(error.message)
+    } else {
+      toast.success(t('profile.saveSuccess' as any) || 'Saqlandi')
+      setIsEditing(false)
+      router.refresh()
+    }
   }
 
   return (
@@ -18,12 +41,38 @@ export default function ProfileClient({ user, profile }: { user: User; profile: 
       <div className="card overflow-hidden">
         <div className="p-8 border-b border-black/5 bg-gradient-to-r from-purple-50 to-white">
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-[var(--color-accent)] flex items-center justify-center text-white shadow-lg">
+            <div className="w-16 h-16 rounded-2xl bg-[var(--color-accent)] flex items-center justify-center text-white shadow-lg shrink-0">
               <UserIcon className="w-8 h-8" />
             </div>
-            <div>
-              <h1 className="text-2xl font-bold font-heading">{t('profile.title')}</h1>
-              <p className="text-sm opacity-60 mt-1">{user.email}</p>
+            <div className="flex-1">
+              <h1 className="text-2xl font-bold font-heading mb-1">{t('profile.title')}</h1>
+              <p className="text-sm opacity-60 mb-3">{user.email}</p>
+              
+              {isEditing ? (
+                <div className="flex items-center gap-2 max-w-sm">
+                  <input
+                    type="text"
+                    value={fullName}
+                    onChange={e => setFullName(e.target.value)}
+                    className="flex-1 px-3 py-1.5 rounded-lg border text-sm focus:border-[var(--color-accent)] outline-none"
+                    placeholder={t('profile.fullName' as any) || 'Ism-familiya'}
+                    autoFocus
+                  />
+                  <button onClick={handleSaveName} disabled={saving} className="btn-primary py-1.5 px-3 text-sm min-w-[80px]">
+                    {saving ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : (t('common.save') || 'Saqlash')}
+                  </button>
+                  <button onClick={() => { setIsEditing(false); setFullName(profile?.full_name || '') }} className="px-3 py-1.5 text-sm opacity-60 hover:opacity-100">
+                    {t('common.cancel' as any) || 'Bekor qilish'}
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 group">
+                  <span className="font-medium">{profile?.full_name || 'Foydalanuvchi'}</span>
+                  <button onClick={() => setIsEditing(true)} className="p-1 opacity-0 group-hover:opacity-100 transition-opacity text-[var(--color-accent)] hover:bg-[var(--color-accent)]/10 rounded">
+                    <Edit2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>

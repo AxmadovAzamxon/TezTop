@@ -1,6 +1,6 @@
 {
   "nav.home": "Bosh sahifa",
-  "nav.search": "Qidiruv",
+  "nav.search": "Qidirish",
   "nav.profile": "Profil",
   "nav.favorites": "Sevimlilar",
   "nav.login": "Kirish",
@@ -13,14 +13,38 @@
   "profile.role.seller": "Sotuvchi",
   "profile.language": "Tilni tanlash",
   "profile.logout": "Tizimdan chiqish",
+  "profile.edit": "Tahrirlash",
+  "profile.fullName": "Ism-familiya",
+  "profile.location": "Joylashuv (Location)",
+  "profile.saveSuccess": "Ma'lumotlar saqlandi",
   
-  "home.hero.title": "O'zingizga mos eng yaxshi maxsulotni toping",
-  "home.hero.subtitle": "Sizning shaxsiy AI yordamchingiz",
+  "home.hero.title": "Nimani qidiryapsiz?",
+  "home.hero.subtitle": "Sun'iy intellekt sizga eng arzon va sifatli tanlovni topib beradi.",
+  "home.latest": "Yangi qo'shilganlar",
+  "home.trending": "Trenddagi mahsulotlar",
+  "home.categories": "Kategoriyalar",
   
-  "search.placeholder": "Nima qidiryapsiz?",
+  "search.placeholder": "Mahsulot nomini yozing...",
   "search.button": "Qidirish",
+  "search.noResults": "Natija topilmadi",
+  "search.noResultsDesc": "Boshqa so'z bilan qidirib ko'ring yoki toifalardan tanlang.",
+  "search.sort": "Saralash",
+  "search.sort.cheap": "Arzonlari oldin",
+  "search.sort.expensive": "Qimmatlari oldin",
+  "search.sort.new": "Eng yangilari",
+  "search.sort.ai": "AI Tavsiyasi",
+  
+  "favorites.title": "Sevimli Mahsulotlar",
+  "favorites.empty": "Sevimli mahsulotlar yo'q",
+  "favorites.emptyDesc": "Mahsulotlarni sevimlilar ro'yxatiga qo'shing",
+  "favorites.browse": "Mahsulotlarni ko'rish",
+  
+  "product.price": "Narx:",
+  "product.store": "Do'kon:",
+  "product.score": "AI Bahosi",
   
   "common.loading": "Yuklanmoqda...",
   "common.save": "Saqlash",
-  "common.cancel": "Bekor qilish"
+  "common.cancel": "Bekor qilish",
+  "common.back": "Orqaga"
 }

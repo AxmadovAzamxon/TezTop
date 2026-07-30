@@ -13,14 +13,38 @@
   "profile.role.seller": "Seller",
   "profile.language": "Select Language",
   "profile.logout": "Log out",
+  "profile.edit": "Edit",
+  "profile.fullName": "Full Name",
+  "profile.location": "Location",
+  "profile.saveSuccess": "Profile updated",
   
-  "home.hero.title": "Find the perfect product for you",
-  "home.hero.subtitle": "Your personal AI assistant",
+  "home.hero.title": "What are you looking for?",
+  "home.hero.subtitle": "AI will find you the best and cheapest choices.",
+  "home.latest": "New Arrivals",
+  "home.trending": "Trending Products",
+  "home.categories": "Categories",
   
-  "search.placeholder": "What are you looking for?",
+  "search.placeholder": "Type product name...",
   "search.button": "Search",
+  "search.noResults": "No results found",
+  "search.noResultsDesc": "Try different keywords or browse categories.",
+  "search.sort": "Sort",
+  "search.sort.cheap": "Price: Low to High",
+  "search.sort.expensive": "Price: High to Low",
+  "search.sort.new": "Newest",
+  "search.sort.ai": "AI Recommendation",
+  
+  "favorites.title": "Favorites",
+  "favorites.empty": "No favorite products",
+  "favorites.emptyDesc": "Add products to your favorites list",
+  "favorites.browse": "Browse products",
+  
+  "product.price": "Price:",
+  "product.store": "Store:",
+  "product.score": "AI Score",
   
   "common.loading": "Loading...",
   "common.save": "Save",
-  "common.cancel": "Cancel"
+  "common.cancel": "Cancel",
+  "common.back": "Back"
 }

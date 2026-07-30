@@ -2,10 +2,12 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { Heart } from 'lucide-react'
+import { getServerLanguage } from '@/lib/i18n/server'
 
 export default async function FavoritesPage() {
   const supabase = await createClient()
   const { data: claimsData } = await supabase.auth.getClaims()
+  const { t } = await getServerLanguage()
 
   if (!claimsData?.claims) redirect('/login')
   const userId = claimsData.claims.sub as string
@@ -22,7 +24,7 @@ export default async function FavoritesPage() {
     <div className="max-w-[1280px] mx-auto px-4 sm:px-8 pt-6 md:pt-8">
       <h1 className="text-2xl font-bold mb-6 flex items-center gap-2" style={{ fontFamily: 'var(--font-heading)' }}>
         <Heart className="w-6 h-6" style={{ color: 'var(--color-accent)' }} />
-        Sevimli Mahsulotlar
+        {t('favorites.title')}
       </h1>
 
       {favorites && favorites.length > 0 ? (
@@ -54,11 +56,13 @@ export default async function FavoritesPage() {
           })}
         </div>
       ) : (
-        <div className="card text-center py-16">
-          <Heart className="w-12 h-12 mx-auto mb-4 opacity-20" />
-          <p className="font-medium mb-1">Sevimli mahsulotlar yo&apos;q</p>
-          <p className="text-sm opacity-60 mb-4">Mahsulotlarni sevimlilar ro&apos;yxatiga qo&apos;shing</p>
-          <Link href="/search" className="btn-primary inline-flex">Mahsulotlarni ko&apos;rish</Link>
+        <div className="card text-center py-16 flex flex-col items-center justify-center bg-gray-50 border-dashed">
+          <div className="w-16 h-16 rounded-full bg-red-50 flex items-center justify-center mb-4">
+            <Heart className="w-8 h-8 text-red-400 fill-red-100" />
+          </div>
+          <p className="font-bold text-lg mb-1">{t('favorites.empty')}</p>
+          <p className="text-sm opacity-60 mb-6">{t('favorites.emptyDesc')}</p>
+          <Link href="/search" className="btn-primary inline-flex">{t('favorites.browse')}</Link>
         </div>
       )}
     </div>

@@ -35,8 +35,11 @@ const getCategoryIcon = (category: any) => {
   return <img src={icon} alt={name} className="w-8 h-8 drop-shadow-sm transition-transform group-hover:scale-110" />
 }
 
+import { getServerLanguage } from '@/lib/i18n/server'
+
 export default async function HomePage() {
   const supabase = await createClient()
+  const { t } = await getServerLanguage()
 
   // Fetch categories
   const { data: categories } = await supabase
@@ -96,10 +99,10 @@ export default async function HomePage() {
             className="text-2xl sm:text-4xl font-bold text-[var(--color-text)] mb-4 tracking-tight"
             style={{ fontFamily: 'var(--font-heading)' }}
           >
-            Nimani qidiryapsiz?
+            {t('home.hero.title')}
           </h1>
           <p className="text-sm sm:text-base text-[var(--color-text)] opacity-70 mb-8 max-w-lg mx-auto">
-            AI barcha do&apos;konlarni tahlil qilib, siz uchun eng maqbul taklifni topib beradi.
+            {t('home.hero.subtitle')}
           </p>
 
           <Link href="/search" className="block mb-6 max-w-xl mx-auto">
@@ -108,9 +111,9 @@ export default async function HomePage() {
               <div
                 className="w-full py-4 pl-12 pr-4 rounded-2xl text-sm sm:text-base text-[var(--color-text)] opacity-80 bg-[var(--color-bg-muted)] border border-[var(--color-border)] transition-all group-hover:bg-white group-hover:border-[var(--color-accent)]/50 group-hover:shadow-[0_0_0_4px_rgba(115,66,226,0.1)] flex items-center justify-between"
               >
-                <span>Masalan: "500 minggacha yaxshi blender"</span>
+                <span>{t('search.placeholder')}</span>
                 <span className="hidden sm:inline-flex items-center gap-1 text-xs font-bold bg-[var(--color-accent)] text-white px-3 py-1.5 rounded-xl shadow-md">
-                  Qidirish <ArrowRight className="w-3.5 h-3.5" />
+                  {t('search.button')} <ArrowRight className="w-3.5 h-3.5" />
                 </span>
               </div>
             </div>
@@ -137,7 +140,7 @@ export default async function HomePage() {
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl font-bold flex items-center gap-2" style={{ fontFamily: 'var(--font-heading)' }}>
             <Grid3X3 className="w-5 h-5 text-[var(--color-accent)]" />
-            Kategoriyalar
+            {t('home.categories')}
           </h2>
         </div>
         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3 sm:gap-4">
@@ -168,12 +171,11 @@ export default async function HomePage() {
             <div>
               <h2 className="text-xl font-bold flex items-center gap-2" style={{ fontFamily: 'var(--font-heading)' }}>
                 <TrendingUp className="w-5 h-5 text-fuchsia-500" />
-                Trend Mahsulotlar
+                {t('home.trending')}
               </h2>
-              <p className="text-xs opacity-60 mt-0.5">Eng ko&apos;p ko&apos;rilgan va qidirilgan mahsulotlar</p>
             </div>
             <Link href="/search?sort=trending" className="text-xs font-bold flex items-center gap-1 text-[var(--color-accent)] hover:underline">
-              Barchasi <ArrowRight className="w-3.5 h-3.5" />
+               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -233,12 +235,11 @@ export default async function HomePage() {
           <div>
             <h2 className="text-xl font-bold flex items-center gap-2" style={{ fontFamily: 'var(--font-heading)' }}>
               <Zap className="w-5 h-5 text-amber-500" />
-              Yangi Qo&apos;shilganlar
+              {t('home.latest')}
             </h2>
-            <p className="text-xs opacity-60 mt-0.5">Tasdiqlangan do&apos;konlarning eng so&apos;nggi takliflari</p>
           </div>
           <Link href="/search" className="text-xs font-bold flex items-center gap-1 text-[var(--color-accent)] hover:underline">
-            Barchasi <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
         {latestProducts && latestProducts.length > 0 ? (

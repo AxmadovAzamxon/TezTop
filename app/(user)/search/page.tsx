@@ -9,10 +9,13 @@ import { calculateAIScore, getScoreColor } from '@/lib/ai/score'
 import { calculateDistance } from '@/lib/utils/distance'
 import type { Product, Review } from '@/types/database'
 
+import { useLanguage } from '@/lib/i18n/LanguageContext'
+
 function SearchContent() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const supabase = createClient()
+  const { t } = useLanguage()
 
   const [query, setQuery] = useState(searchParams.get('q') || '')
   const [products, setProducts] = useState<(Product & { store: { name: string }; images: { image_url: string; is_primary: boolean }[]; reviews: Review[]; ai_score: number })[]>([])
@@ -144,7 +147,7 @@ function SearchContent() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               className="input pl-12 py-4 rounded-2xl"
-              placeholder='Masalan: "yaxshi quloqchin", "blender 500 mingga"'
+              placeholder={t('search.placeholder' as any) || 'Masalan: "yaxshi quloqchin"'}
             />
           </div>
           <button
@@ -162,14 +165,14 @@ function SearchContent() {
       {showFilters && (
         <div className="card mb-6 p-4">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold">Filterlar</h3>
+            <h3 className="font-semibold">{t('search.sort' as any) || 'Filterlar'}</h3>
             <button onClick={() => setShowFilters(false)}>
               <X className="w-4 h-4" />
             </button>
           </div>
 
           <div className="mb-4">
-            <label className="label">Kategoriya</label>
+            <label className="label">{t('home.categories' as any) || 'Kategoriya'}</label>
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
@@ -183,16 +186,16 @@ function SearchContent() {
           </div>
 
           <div>
-            <label className="label">Saralash</label>
+            <label className="label">{t('search.sort' as any) || 'Saralash'}</label>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
               className="input"
             >
-              <option value="ai_score">AI tavsiyasi bo&apos;yicha</option>
-              <option value="price_low">Narx: arzon → qimmat</option>
-              <option value="price_high">Narx: qimmat → arzon</option>
-              <option value="trending">Ommabop</option>
+              <option value="ai_score">{t('search.sort.ai' as any) || 'AI tavsiyasi bo\'yicha'}</option>
+              <option value="price_low">{t('search.sort.cheap' as any) || 'Narx: arzon → qimmat'}</option>
+              <option value="price_high">{t('search.sort.expensive' as any) || 'Narx: qimmat → arzon'}</option>
+              <option value="trending">{t('home.trending' as any) || 'Ommabop'}</option>
             </select>
           </div>
         </div>
@@ -201,7 +204,7 @@ function SearchContent() {
       {/* Results count */}
       <div className="flex items-center justify-between mb-4">
         <p className="text-sm opacity-60">
-          {!loading && `${products.length} ta mahsulot topildi`}
+          {!loading && `${products.length} ta natija`}
         </p>
       </div>
 
@@ -258,10 +261,15 @@ function SearchContent() {
           </div>
         </div>
       ) : (
-        <div className="card text-center py-16">
-          <p className="text-4xl mb-4">🔍</p>
-          <p className="font-medium mb-1">Hech narsa topilmadi</p>
-          <p className="text-sm opacity-60">Boshqa so&apos;z bilan qidirib ko&apos;ring</p>
+        <div className="card text-center py-16 flex flex-col items-center justify-center bg-gray-50 border-dashed">
+          <div className="w-16 h-16 rounded-full bg-gray-200 flex items-center justify-center mb-4">
+            <Search className="w-8 h-8 opacity-40" />
+          </div>
+          <p className="font-bold text-lg mb-1">{t('search.noResults' as any) || 'Hech narsa topilmadi'}</p>
+          <p className="text-sm opacity-60 max-w-sm mx-auto">{t('search.noResultsDesc' as any) || "Boshqa so'z bilan qidirib ko'ring yoki toifalardan tanlang"}</p>
+          <button onClick={() => { setQuery(''); setSelectedCategory(''); }} className="mt-6 btn-primary">
+            {t('nav.home' as any) || 'Bosh sahifaga qaytish'}
+          </button>
         </div>
       )}
     </>

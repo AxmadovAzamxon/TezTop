@@ -13,14 +13,38 @@
   "profile.role.seller": "Продавец",
   "profile.language": "Выбор языка",
   "profile.logout": "Выйти",
+  "profile.edit": "Редактировать",
+  "profile.fullName": "Полное имя",
+  "profile.location": "Местоположение",
+  "profile.saveSuccess": "Данные сохранены",
   
-  "home.hero.title": "Найдите лучший продукт для вас",
-  "home.hero.subtitle": "Ваш личный AI-ассистент",
+  "home.hero.title": "Что вы ищете?",
+  "home.hero.subtitle": "Искусственный интеллект найдет для вас лучший и дешевый выбор.",
+  "home.latest": "Новинки",
+  "home.trending": "В тренде",
+  "home.categories": "Категории",
   
-  "search.placeholder": "Что вы ищете?",
+  "search.placeholder": "Введите название товара...",
   "search.button": "Искать",
+  "search.noResults": "Результатов не найдено",
+  "search.noResultsDesc": "Попробуйте другие слова или выберите из категорий.",
+  "search.sort": "Сортировка",
+  "search.sort.cheap": "Сначала дешевые",
+  "search.sort.expensive": "Сначала дорогие",
+  "search.sort.new": "Сначала новые",
+  "search.sort.ai": "Рекомендация ИИ",
+  
+  "favorites.title": "Избранное",
+  "favorites.empty": "Нет избранных товаров",
+  "favorites.emptyDesc": "Добавьте товары в список избранных",
+  "favorites.browse": "Смотреть товары",
+  
+  "product.price": "Цена:",
+  "product.store": "Магазин:",
+  "product.score": "Оценка ИИ",
   
   "common.loading": "Загрузка...",
   "common.save": "Сохранить",
-  "common.cancel": "Отмена"
+  "common.cancel": "Отмена",
+  "common.back": "Назад"
 }

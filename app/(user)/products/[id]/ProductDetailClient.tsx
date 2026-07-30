@@ -9,6 +9,8 @@ import { toast } from 'react-hot-toast'
 import { calculateAIScore, getScoreColor, getScoreLabel } from '@/lib/ai/score'
 import type { Review } from '@/types/database'
 
+import { useLanguage } from '@/lib/i18n/LanguageContext'
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 export default function ProductDetailClient({
@@ -22,6 +24,7 @@ export default function ProductDetailClient({
   userId?: string
   initialFavorited: boolean
 }) {
+  const { t } = useLanguage()
   const [favorited, setFavorited] = useState(initialFavorited)
   const [currentImage, setCurrentImage] = useState(0)
   
@@ -53,15 +56,13 @@ export default function ProductDetailClient({
 
   const toggleFavorite = async () => {
     if (!userId) {
-      toast.error('Sevimlilarga qo\'shish uchun avval tizimga kiring')
+      toast.error('Tizimga kiring')
       return
     }
     if (favorited) {
       await supabase.from('favorites').delete().eq('user_id', userId).eq('product_id', product.id)
-      toast.success('Sevimlilardan olib tashlandi')
     } else {
       await supabase.from('favorites').insert({ user_id: userId, product_id: product.id })
-      toast.success('Sevimlilarga qo\'shildi')
     }
     setFavorited(!favorited)
   }
@@ -79,7 +80,7 @@ export default function ProductDetailClient({
     setIsSubmittingReview(false)
     if (error) toast.error(error.message)
     else {
-      toast.success("Sharh qo'shildi")
+      toast.success("Saqlandi")
       setReviewForm({ rating: 5, comment: '' })
       router.refresh()
     }
@@ -98,7 +99,7 @@ export default function ProductDetailClient({
     setIsSubmittingStoreReview(false)
     if (error) toast.error(error.message)
     else {
-      toast.success("Do'konga baho qo'shildi")
+      toast.success("Saqlandi")
       setStoreReviewForm({ rating: 5, comment: '' })
       router.refresh()
     }
@@ -108,7 +109,7 @@ export default function ProductDetailClient({
     <div className="max-w-[1280px] mx-auto px-4 sm:px-8 pt-4 md:pt-8 pb-10">
       {/* Back button */}
       <button onClick={() => router.back()} className="flex items-center gap-1 text-sm opacity-60 hover:opacity-100 mb-4 transition-opacity">
-        <ChevronLeft className="w-4 h-4" /> Orqaga
+        <ChevronLeft className="w-4 h-4" /> {t('common.back' as any) || 'Orqaga'}
       </button>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
