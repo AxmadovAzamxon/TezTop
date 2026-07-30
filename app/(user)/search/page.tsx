@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { Search, SlidersHorizontal, Sparkles, X } from 'lucide-react'
 import Link from 'next/link'
 import { calculateAIScore, getScoreColor } from '@/lib/ai/score'
+import { calculateDistance } from '@/lib/utils/distance'
 import type { Product, Review } from '@/types/database'
 
 function SearchContent() {
@@ -25,10 +26,23 @@ function SearchContent() {
 
   const [aiStatus, setAiStatus] = useState("Barcha do'konlar tahlil qilinmoqda...")
 
-  // Fetch categories
+  const [userLocation, setUserLocation] = useState<{lat: number, lon: number} | null>(null)
+
+  // Fetch categories and user location
   useEffect(() => {
     supabase.from('categories').select('id, name, name_uz, slug').order('name').then(({ data }) => {
       if (data) setCategories(data)
+    })
+    
+    // Fetch user location
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (user) {
+        supabase.from('profiles').select('latitude, longitude').eq('id', user.id).single().then(({ data }) => {
+          if (data?.latitude && data?.longitude) {
+            setUserLocation({ lat: data.latitude, lon: data.longitude })
+          }
+        })
+      }
     })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -39,7 +53,7 @@ function SearchContent() {
     const statuses = [
       "Barcha do'konlar tahlil qilinmoqda...",
       "Narx va reytinglar solishtirilmoqda...",
-      "Eng maqbul variantlar ajratilmoqda...",
+      "Masofalar hisoblanmoqda...",
       "Natijalar tayyorlanmoqda..."
     ]
     let i = 0
@@ -57,7 +71,7 @@ function SearchContent() {
     setLoading(true)
     let queryBuilder = supabase
       .from('products')
-      .select('*, store:stores(name), images:product_images(image_url, is_primary), reviews(*)')
+      .select('*, store:stores(name, latitude, longitude), images:product_images(image_url, is_primary), reviews(*)')
       .eq('is_available', true)
 
     if (query) {
@@ -75,9 +89,13 @@ function SearchContent() {
 
     if (data) {
       const maxPrice = Math.max(...data.map((p: Product) => p.price), 1)
-      const withScores = data.map((p: Product & { reviews: Review[] }) => {
-        const score = calculateAIScore(p, p.reviews || [], [], maxPrice)
-        return { ...p, ai_score: score.total }
+      const withScores = data.map((p: any) => {
+        let dist: number | null = null
+        if (userLocation && p.store?.latitude && p.store?.longitude) {
+          dist = calculateDistance(userLocation.lat, userLocation.lon, p.store.latitude, p.store.longitude)
+        }
+        const score = calculateAIScore(p, p.reviews || [], [], maxPrice, dist)
+        return { ...p, ai_score: score.total, distance_km: dist }
       })
 
       // Sort
@@ -221,6 +239,11 @@ function SearchContent() {
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-sm">{formatPrice(product.price)}</span>
                   </div>
+                  {(product as any).distance_km !== null && (
+                    <p className="text-[10px] text-green-600 font-semibold mt-1 bg-green-50 w-fit px-1.5 py-0.5 rounded">
+                      Sizdan {((product as any).distance_km).toFixed(1)} km
+                    </p>
+                  )}
                 </div>
               </Link>
             )

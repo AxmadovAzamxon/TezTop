@@ -342,34 +342,6 @@ export default function LandingPage() {
         </motion.div>
       </section>
 
-      {/* Statistics Section */}
-      <section className="relative z-10 py-16 border-y border-black/5 bg-white/50 backdrop-blur-sm">
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8">
-          <motion.div 
-            className="grid grid-cols-1 sm:grid-cols-3 gap-8 text-center divide-y sm:divide-y-0 sm:divide-x divide-black/10"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-50px' }}
-            variants={staggerContainer}
-          >
-            {[
-              { value: "1M+", label: "Tahlil qilingan mahsulotlar", color: "text-[#7342E2]" },
-              { value: "50+", label: "Integratsiya qilingan do'konlar", color: "text-[#E879F9]" },
-              { value: "100%", label: "Xolis AI reytingi kafolati", color: "text-[#22C55E]" }
-            ].map((stat, i) => (
-              <motion.div key={i} className="pt-8 sm:pt-0 px-4" variants={fadeUp} custom={i}>
-                <div className={`text-4xl md:text-5xl font-black mb-2 ${stat.color} tracking-tight`}>
-                  {stat.value}
-                </div>
-                <p className="text-sm md:text-base font-medium opacity-70 uppercase tracking-wide">
-                  {stat.label}
-                </p>
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
       {/* How It Works */}
       <section id="how-it-works" className="relative z-10 py-24 bg-[#E0DEDC]">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-8">

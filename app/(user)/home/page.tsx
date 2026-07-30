@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import { Search, Sparkles, TrendingUp, Grid3X3, ArrowRight, Zap, ShieldCheck, Car, Heart, BookOpen, Baby, Shirt, Laptop, Tv, Armchair, Home, Utensils, Smartphone, Dumbbell, PackageX } from 'lucide-react'
 import { calculateAIScore, getScoreColor } from '@/lib/ai/score'
+import { calculateDistance } from '@/lib/utils/distance'
 import type { Product, Review } from '@/types/database'
 
 const getCategoryIcon = (category: any) => {
@@ -43,10 +44,22 @@ export default async function HomePage() {
     .select('*')
     .order('name')
 
+  // Fetch user location for distance calculation
+  const { data: { user } } = await supabase.auth.getUser()
+  let userLat: number | null = null
+  let userLon: number | null = null
+  if (user) {
+    const { data: profile } = await supabase.from('profiles').select('latitude, longitude').eq('id', user.id).single()
+    if (profile?.latitude && profile?.longitude) {
+      userLat = profile.latitude
+      userLon = profile.longitude
+    }
+  }
+
   // Fetch latest products with store info and reviews
   const { data: latestProducts } = await supabase
     .from('products')
-    .select('*, store:stores(name), images:product_images(image_url, is_primary), reviews:reviews(*)')
+    .select('*, store:stores(name, latitude, longitude), images:product_images(image_url, is_primary), reviews:reviews(*)')
     .eq('is_available', true)
     .order('created_at', { ascending: false })
     .limit(8)
@@ -54,7 +67,7 @@ export default async function HomePage() {
   // Fetch trending (most viewed)
   const { data: trendingProducts } = await supabase
     .from('products')
-    .select('*, store:stores(name), images:product_images(image_url, is_primary), reviews:reviews(*)')
+    .select('*, store:stores(name, latitude, longitude), images:product_images(image_url, is_primary), reviews:reviews(*)')
     .eq('is_available', true)
     .order('views_count', { ascending: false })
     .limit(4)
@@ -165,9 +178,14 @@ export default async function HomePage() {
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {trendingProducts.map((product: Record<string, unknown>) => {
-              const p = product as unknown as Product & { store: { name: string }; images: Array<{ image_url: string; is_primary: boolean }>; reviews: Review[] }
+              const p = product as unknown as Product & { store: { name: string, latitude: number, longitude: number }; images: Array<{ image_url: string; is_primary: boolean }>; reviews: Review[] }
               const primaryImage = p.images?.find(i => i.is_primary)?.image_url || p.images?.[0]?.image_url
-              const aiScore = calculateAIScore(p, p.reviews || [], []).total
+              
+              let dist: number | null = null
+              if (userLat && userLon && p.store?.latitude && p.store?.longitude) {
+                dist = calculateDistance(userLat, userLon, p.store.latitude, p.store.longitude)
+              }
+              const aiScore = calculateAIScore(p, p.reviews || [], [], 10000000, dist).total
 
               return (
                 <Link key={p.id} href={`/products/${p.id}`} className="card p-0 overflow-hidden group hover:border-[var(--color-accent)]/40 transition-all">
@@ -196,6 +214,11 @@ export default async function HomePage() {
                     <div className="flex items-center justify-between">
                       <span className="font-bold text-sm">{formatPrice(p.price)}</span>
                     </div>
+                    {dist !== null && (
+                      <p className="text-[10px] text-green-600 font-semibold mt-1 bg-green-50 w-fit px-1.5 py-0.5 rounded">
+                        Sizdan {dist.toFixed(1)} km
+                      </p>
+                    )}
                   </div>
                 </Link>
               )
@@ -221,9 +244,14 @@ export default async function HomePage() {
         {latestProducts && latestProducts.length > 0 ? (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {latestProducts.map((product: Record<string, unknown>) => {
-              const p = product as unknown as Product & { store: { name: string }; images: Array<{ image_url: string; is_primary: boolean }>; reviews: Review[] }
+              const p = product as unknown as Product & { store: { name: string, latitude: number, longitude: number }; images: Array<{ image_url: string; is_primary: boolean }>; reviews: Review[] }
               const primaryImage = p.images?.find(i => i.is_primary)?.image_url || p.images?.[0]?.image_url
-              const aiScore = calculateAIScore(p, p.reviews || [], []).total
+              
+              let dist: number | null = null
+              if (userLat && userLon && p.store?.latitude && p.store?.longitude) {
+                dist = calculateDistance(userLat, userLon, p.store.latitude, p.store.longitude)
+              }
+              const aiScore = calculateAIScore(p, p.reviews || [], [], 10000000, dist).total
 
               return (
                 <Link key={p.id} href={`/products/${p.id}`} className="card p-0 overflow-hidden group hover:border-[var(--color-accent)]/40 transition-all">
@@ -251,7 +279,14 @@ export default async function HomePage() {
                   <div className="p-3.5">
                     <p className="text-[11px] opacity-50 font-medium mb-1 truncate">{p.store?.name}</p>
                     <h3 className="text-sm font-semibold leading-tight mb-2 line-clamp-2 group-hover:text-[var(--color-accent)] transition-colors">{p.name}</h3>
-                    <span className="font-bold text-sm">{formatPrice(p.price)}</span>
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-sm">{formatPrice(p.price)}</span>
+                    </div>
+                    {dist !== null && (
+                      <p className="text-[10px] text-green-600 font-semibold mt-1 bg-green-50 w-fit px-1.5 py-0.5 rounded">
+                        Sizdan {dist.toFixed(1)} km
+                      </p>
+                    )}
                   </div>
                 </Link>
               )
