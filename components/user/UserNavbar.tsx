@@ -7,17 +7,19 @@ import { Icon } from '@/components/ui/Icon'
 import type { Profile } from '@/types/database'
 import { switchRole } from '@/app/actions/role'
 import { toast } from 'react-hot-toast'
-
-const navItems = [
-  { href: '/home', label: 'Bosh sahifa', icon: 'solar:home-2-linear' },
-  { href: '/search', label: 'Qidirish', icon: 'solar:minimalistic-magnifer-linear' },
-  { href: '/favorites', label: 'Sevimlilar', icon: 'solar:heart-linear' },
-  { href: '/profile', label: 'Profil', icon: 'solar:user-linear' },
-]
+import { useLanguage } from '@/lib/i18n/LanguageContext'
 
 export default function UserNavbar({ profile }: { profile: Profile | null }) {
   const pathname = usePathname()
   const [switching, setSwitching] = useState(false)
+  const { t } = useLanguage()
+
+  const navItems = [
+    { href: '/home', label: t('nav.home'), icon: 'solar:home-2-linear' },
+    { href: '/search', label: t('nav.search'), icon: 'solar:minimalistic-magnifer-linear' },
+    { href: '/favorites', label: t('nav.favorites'), icon: 'solar:heart-linear' },
+    { href: '/profile', label: t('nav.profile'), icon: 'solar:user-linear' },
+  ]
 
   const handleSwitchToSeller = async () => {
     setSwitching(true)

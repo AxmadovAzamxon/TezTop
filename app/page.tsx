@@ -19,8 +19,8 @@ import {
   Bot,
 } from 'lucide-react'
 import Link from 'next/link'
+import { useLanguage } from '@/lib/i18n/LanguageContext'
 
-const navLinks = ['Qanday Ishlaydi', 'Sotuvchilar', 'Haqida']
 const navHrefs = ['#how-it-works', '#for-sellers', '#about']
 
 const fadeUp = {
@@ -43,6 +43,9 @@ const staggerContainer = {
 
 export default function LandingPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const { t } = useLanguage()
+
+  const navLinks = [t('landing.howItWorks' as any) || 'Qanday Ishlaydi', t('landing.forSellers' as any) || 'Sotuvchilar', t('landing.about' as any) || 'Haqida']
 
   return (
     <div className="w-full min-h-screen bg-[#EBEAEB] text-[#192837] overflow-x-hidden selection:bg-[#7342E2] selection:text-white">

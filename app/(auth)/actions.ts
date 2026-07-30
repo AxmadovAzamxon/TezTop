@@ -170,3 +170,8 @@ export async function updatePassword(formData: FormData) {
 
   redirect('/login?message=' + encodeURIComponent("Parol muvaffaqiyatli yangilandi!"))
 }
+export async function logOut() {
+  const supabase = await createClient()
+  await supabase.auth.signOut()
+  redirect('/login')
+}

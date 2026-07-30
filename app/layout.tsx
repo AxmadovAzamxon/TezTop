@@ -17,6 +17,7 @@ export const metadata: Metadata = {
 };
 
 import SmoothScrolling from "@/components/SmoothScrolling";
+import { LanguageProvider } from "@/lib/i18n/LanguageContext";
 
 export default function RootLayout({
   children,
@@ -32,23 +33,26 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col">
-        <SmoothScrolling>
-          {children}
-        </SmoothScrolling>
-        <Toaster
-          position="bottom-right"
-          toastOptions={{
-            duration: 3500,
-            style: {
-              background: '#192837',
-              color: '#fff',
-              borderRadius: '14px',
-              fontSize: '14px',
-              boxShadow: '0 10px 30px rgba(0,0,0,0.2)',
-            },
-          }}
-        />
+        <LanguageProvider>
+          <SmoothScrolling>
+            {children}
+          </SmoothScrolling>
+          <Toaster
+            position="bottom-right"
+            toastOptions={{
+              duration: 3500,
+              style: {
+                background: '#192837',
+                color: '#fff',
+                borderRadius: '14px',
+                fontSize: '14px',
+                boxShadow: '0 10px 30px rgba(0,0,0,0.2)',
+              },
+            }}
+          />
+        </LanguageProvider>
       </body>
     </html>
   );
 }
+

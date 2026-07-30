@@ -1,0 +1,26 @@
+{
+  "nav.home": "Bosh sahifa",
+  "nav.search": "Qidiruv",
+  "nav.profile": "Profil",
+  "nav.favorites": "Sevimlilar",
+  "nav.login": "Kirish",
+  "nav.start": "Boshlash — Bepul",
+  
+  "profile.title": "Mening profilim",
+  "profile.email": "Email",
+  "profile.role": "Rol",
+  "profile.role.buyer": "Xaridor",
+  "profile.role.seller": "Sotuvchi",
+  "profile.language": "Tilni tanlash",
+  "profile.logout": "Tizimdan chiqish",
+  
+  "home.hero.title": "O'zingizga mos eng yaxshi maxsulotni toping",
+  "home.hero.subtitle": "Sizning shaxsiy AI yordamchingiz",
+  
+  "search.placeholder": "Nima qidiryapsiz?",
+  "search.button": "Qidirish",
+  
+  "common.loading": "Yuklanmoqda...",
+  "common.save": "Saqlash",
+  "common.cancel": "Bekor qilish"
+}

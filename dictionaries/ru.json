@@ -1,0 +1,26 @@
+{
+  "nav.home": "Главная",
+  "nav.search": "Поиск",
+  "nav.profile": "Профиль",
+  "nav.favorites": "Избранное",
+  "nav.login": "Войти",
+  "nav.start": "Начать — Бесплатно",
+  
+  "profile.title": "Мой профиль",
+  "profile.email": "Email",
+  "profile.role": "Роль",
+  "profile.role.buyer": "Покупатель",
+  "profile.role.seller": "Продавец",
+  "profile.language": "Выбор языка",
+  "profile.logout": "Выйти",
+  
+  "home.hero.title": "Найдите лучший продукт для вас",
+  "home.hero.subtitle": "Ваш личный AI-ассистент",
+  
+  "search.placeholder": "Что вы ищете?",
+  "search.button": "Искать",
+  
+  "common.loading": "Загрузка...",
+  "common.save": "Сохранить",
+  "common.cancel": "Отмена"
+}

@@ -1,0 +1,26 @@
+{
+  "nav.home": "Home",
+  "nav.search": "Search",
+  "nav.profile": "Profile",
+  "nav.favorites": "Favorites",
+  "nav.login": "Log in",
+  "nav.start": "Get Started — Free",
+  
+  "profile.title": "My Profile",
+  "profile.email": "Email",
+  "profile.role": "Role",
+  "profile.role.buyer": "Buyer",
+  "profile.role.seller": "Seller",
+  "profile.language": "Select Language",
+  "profile.logout": "Log out",
+  
+  "home.hero.title": "Find the perfect product for you",
+  "home.hero.subtitle": "Your personal AI assistant",
+  
+  "search.placeholder": "What are you looking for?",
+  "search.button": "Search",
+  
+  "common.loading": "Loading...",
+  "common.save": "Save",
+  "common.cancel": "Cancel"
+}
