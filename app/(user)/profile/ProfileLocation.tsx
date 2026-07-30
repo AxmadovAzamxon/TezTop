@@ -40,7 +40,16 @@ export default function ProfileLocation({ profile }: { profile: Profile }) {
       },
       (error) => {
         setLoading(false)
-        toast.error("Joylashuvni aniqlashda xatolik: " + error.message, { id: 'loc' })
+        let errMsg = error.message
+        if (error.code === 1) errMsg = "Ruxsat berilmadi. Sozlamalarni tekshiring."
+        if (error.code === 2) errMsg = "Joylashuvni aniqlab bo'lmadi. GPS/Internet ni tekshiring."
+        if (error.code === 3) errMsg = "Vaqt tugadi. Qaytadan urinib ko'ring."
+        toast.error("Joylashuv xatoligi: " + errMsg, { id: 'loc' })
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 0
       }
     )
   }

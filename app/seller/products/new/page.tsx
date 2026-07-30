@@ -6,9 +6,12 @@ import { useRouter } from 'next/navigation'
 import { Package, Save, Plus, X } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 
+import { useLanguage } from '@/lib/i18n/LanguageContext'
+
 export default function NewProductPage() {
   const supabase = createClient()
   const router = useRouter()
+  const { t } = useLanguage()
   const [loading, setLoading] = useState(false)
   const [categories, setCategories] = useState<{ id: string; name: string; name_uz: string }[]>([])
   const [specs, setSpecs] = useState<{ key: string; value: string }[]>([{ key: '', value: '' }])
@@ -71,7 +74,7 @@ export default function NewProductPage() {
 
     // Upload images
     if (images.length > 0 && newProduct) {
-      toast.loading('Rasmlar yuklanmoqda...', { id: 'image-upload' })
+      toast.loading(t('seller.products.uploadingImages' as any) || 'Rasmlar yuklanmoqda...', { id: 'image-upload' })
       for (let i = 0; i < images.length; i++) {
         const file = images[i]
         const fileExt = file.name.split('.').pop()
@@ -102,7 +105,7 @@ export default function NewProductPage() {
 
 
 
-    toast.success('Yangi mahsulot qo\'shildi!')
+    toast.success(t('seller.products.addSuccess' as any) || 'Yangi mahsulot qo\'shildi!')
     router.push('/seller/products')
     router.refresh()
   }
@@ -111,39 +114,39 @@ export default function NewProductPage() {
     <div className="max-w-2xl">
       <h1 className="text-2xl font-bold mb-8 flex items-center gap-2" style={{ fontFamily: 'var(--font-heading)' }}>
         <Package className="w-6 h-6" style={{ color: 'var(--color-accent)' }} />
-        Yangi Mahsulot
+        {t('seller.products.new' as any) || 'Yangi Mahsulot'}
       </h1>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Basic info */}
         <div className="card space-y-5">
-          <h2 className="font-bold">Asosiy ma&apos;lumotlar</h2>
+          <h2 className="font-bold">{t('seller.products.basicInfo' as any) || "Asosiy ma'lumotlar"}</h2>
 
           <div>
-            <label className="label">Mahsulot nomi *</label>
+            <label className="label">{t('seller.products.productName' as any) || 'Mahsulot nomi *'}</label>
             <input className="input" required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="Masalan: Apple AirPods Pro 2" />
           </div>
 
           <div>
-            <label className="label">Tavsif</label>
-            <textarea className="input min-h-[100px] resize-y" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder="Mahsulot haqida batafsil..." />
+            <label className="label">{t('seller.products.description' as any) || 'Tavsif'}</label>
+            <textarea className="input min-h-[100px] resize-y" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder={t('seller.products.descriptionPlaceholder' as any) || 'Mahsulot haqida batafsil...'} />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="label">Brend</label>
+              <label className="label">{t('seller.products.brand' as any) || 'Brend'}</label>
               <input className="input" value={form.brand} onChange={e => setForm({ ...form, brand: e.target.value })} placeholder="Apple" />
             </div>
             <div>
-              <label className="label">Model</label>
+              <label className="label">{t('seller.products.model' as any) || 'Model'}</label>
               <input className="input" value={form.model} onChange={e => setForm({ ...form, model: e.target.value })} placeholder="AirPods Pro 2" />
             </div>
           </div>
 
           <div>
-            <label className="label">Kategoriya</label>
+            <label className="label">{t('home.categories' as any) || 'Kategoriya'}</label>
             <select className="input" value={form.category_id} onChange={e => setForm({ ...form, category_id: e.target.value })}>
-              <option value="">Tanlang</option>
+              <option value="">{t('common.select' as any) || 'Tanlang'}</option>
               {categories.map(c => (
                 <option key={c.id} value={c.id}>{c.name_uz || c.name}</option>
               ))}
@@ -153,51 +156,51 @@ export default function NewProductPage() {
 
         {/* Pricing */}
         <div className="card space-y-5">
-          <h2 className="font-bold">Narx va zaxira</h2>
+          <h2 className="font-bold">{t('seller.products.priceStock' as any) || 'Narx va zaxira'}</h2>
 
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <label className="label">Narx (so&apos;m) *</label>
+              <label className="label">{t('seller.products.price' as any) || "Narx (so'm) *"}</label>
               <input className="input" type="number" required min="0" step="100" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} placeholder="500000" />
             </div>
             <div>
-              <label className="label">Chegirma %</label>
+              <label className="label">{t('seller.products.discount' as any) || 'Chegirma %'}</label>
               <input className="input" type="number" min="0" max="100" value={form.discount_percent} onChange={e => setForm({ ...form, discount_percent: e.target.value })} />
             </div>
             <div>
-              <label className="label">Zaxira soni</label>
+              <label className="label">{t('seller.products.stock' as any) || 'Zaxira soni'}</label>
               <input className="input" type="number" min="0" value={form.stock_count} onChange={e => setForm({ ...form, stock_count: e.target.value })} />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="label">Holati</label>
+              <label className="label">{t('seller.products.condition' as any) || 'Holati'}</label>
               <select className="input" value={form.condition} onChange={e => setForm({ ...form, condition: e.target.value })}>
-                <option value="new">Yangi</option>
-                <option value="used">Ishlatilgan</option>
-                <option value="refurbished">Tiklangan</option>
+                <option value="new">{t('seller.products.condition.new' as any) || 'Yangi'}</option>
+                <option value="used">{t('seller.products.condition.used' as any) || 'Ishlatilgan'}</option>
+                <option value="refurbished">{t('seller.products.condition.refurbished' as any) || 'Tiklangan'}</option>
               </select>
             </div>
             <div>
-              <label className="label">Kafolat</label>
+              <label className="label">{t('seller.products.warranty' as any) || 'Kafolat'}</label>
               <input className="input" value={form.warranty} onChange={e => setForm({ ...form, warranty: e.target.value })} placeholder="1 yil" />
             </div>
           </div>
 
           <div>
-            <label className="label">Shtrix-kod</label>
+            <label className="label">{t('seller.products.barcode' as any) || 'Shtrix-kod'}</label>
             <input className="input" value={form.barcode} onChange={e => setForm({ ...form, barcode: e.target.value })} placeholder="1234567890123" />
           </div>
         </div>
 
         {/* Images */}
         <div className="card space-y-5">
-          <h2 className="font-bold">Rasmlar</h2>
+          <h2 className="font-bold">{t('seller.products.images' as any) || 'Rasmlar'}</h2>
           <div>
             <label className="label border-2 border-dashed border-gray-300 p-8 rounded-2xl flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors">
               <Plus className="w-8 h-8 text-gray-400 mb-2" />
-              <span className="text-sm text-gray-500 font-medium">Yangi rasm qo'shish (Max 5 MB)</span>
+              <span className="text-sm text-gray-500 font-medium">{t('seller.products.addImage' as any) || "Yangi rasm qo'shish (Max 5 MB)"}</span>
               <input 
                 type="file" 
                 className="hidden" 
