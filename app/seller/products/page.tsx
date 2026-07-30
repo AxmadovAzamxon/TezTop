@@ -3,9 +3,11 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { Package, Plus, Eye } from 'lucide-react'
 import ProductActions from '@/components/seller/ProductActions'
+import { getServerLanguage } from '@/lib/i18n/server'
 
 export default async function SellerProductsPage() {
   const supabase = await createClient()
+  const { t } = await getServerLanguage()
   const { data: claimsData } = await supabase.auth.getClaims()
   if (!claimsData?.claims) redirect('/login')
   const userId = claimsData.claims.sub as string
@@ -31,11 +33,11 @@ export default async function SellerProductsPage() {
       <div className="flex items-center justify-between mb-8">
         <h1 className="text-2xl font-bold flex items-center gap-2" style={{ fontFamily: 'var(--font-heading)' }}>
           <Package className="w-6 h-6" style={{ color: 'var(--color-accent)' }} />
-          Mahsulotlar
+          {t('seller.products.title' as any) || 'Mahsulotlar'}
         </h1>
         <Link href="/seller/products/new" className="btn-primary">
           <Plus className="w-4 h-4" />
-          Yangi mahsulot
+          {t('seller.products.new' as any) || 'Yangi mahsulot'}
         </Link>
       </div>
 
@@ -71,7 +73,7 @@ export default async function SellerProductsPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className={`text-xs font-medium px-2 py-1 rounded-full ${(p.is_available as boolean) ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                    {(p.is_available as boolean) ? 'Mavjud' : 'Mavjud emas'}
+                    {(p.is_available as boolean) ? (t('seller.dashboard.status.available' as any) || 'Mavjud') : (t('seller.dashboard.status.outOfStock' as any) || 'Mavjud emas')}
                   </span>
                   <ProductActions productId={p.id as string} />
                 </div>
@@ -82,11 +84,11 @@ export default async function SellerProductsPage() {
       ) : (
         <div className="card text-center py-16">
           <Package className="w-12 h-12 mx-auto mb-4 opacity-20" />
-          <p className="font-medium mb-1">Hali mahsulot yo&apos;q</p>
-          <p className="text-sm opacity-60 mb-4">Birinchi mahsulotingizni qo&apos;shing</p>
+          <p className="font-medium mb-1">{t('seller.products.empty' as any) || "Hali mahsulot yo'q"}</p>
+          <p className="text-sm opacity-60 mb-4">{t('seller.products.emptyDesc' as any) || "Birinchi mahsulotingizni qo'shing"}</p>
           <Link href="/seller/products/new" className="btn-primary inline-flex">
             <Plus className="w-4 h-4" />
-            Mahsulot qo&apos;shish
+            {t('seller.products.add' as any) || "Mahsulot qo'shish"}
           </Link>
         </div>
       )}
