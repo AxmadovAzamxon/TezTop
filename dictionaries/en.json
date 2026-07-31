@@ -101,5 +101,18 @@
   "seller.products.condition": "Condition",
   "seller.products.conditionNew": "New",
   "seller.products.conditionUsed": "Used",
-  "seller.products.conditionRefurbished": "Refurbished"
+  "seller.products.conditionRefurbished": "Refurbished",
+  "home.popular": "Popular:",
+  "home.distance": "{} km from you",
+  "home.emptyProducts": "No products yet",
+  "home.emptyProductsDesc": "Products will appear here when sellers add them",
+  "home.trust.title": "TEZTOP Guarantee System",
+  "home.trust.desc": "All stores and products are objectively rated by AI.",
+  "home.trust.button": "Join as a Seller",
+  "search.status.analyzing": "Analyzing all stores...",
+  "search.status.comparing": "Comparing prices and ratings...",
+  "search.status.distances": "Calculating distances...",
+  "search.status.preparing": "Preparing results...",
+  "search.all": "All",
+  "search.resultsCount": "{} results found"
 }

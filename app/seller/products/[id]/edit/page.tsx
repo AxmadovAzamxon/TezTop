@@ -188,9 +188,9 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
             <div>
               <label className="label">{t('seller.products.condition' as any) || 'Holati'}</label>
               <select className="input" value={form.condition} onChange={e => setForm({ ...form, condition: e.target.value })}>
-                <option value="new">{t('seller.products.condition.new' as any) || 'Yangi'}</option>
-                <option value="used">{t('seller.products.condition.used' as any) || 'Ishlatilgan'}</option>
-                <option value="refurbished">{t('seller.products.condition.refurbished' as any) || 'Tiklangan'}</option>
+                <option value="new">{t('seller.products.conditionNew' as any) || 'Yangi'}</option>
+                <option value="used">{t('seller.products.conditionUsed' as any) || 'Ishlatilgan'}</option>
+                <option value="refurbished">{t('seller.products.conditionRefurbished' as any) || 'Tiklangan'}</option>
               </select>
             </div>
             <div>
@@ -208,21 +208,21 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
         {/* Specifications */}
         <div className="card space-y-5">
           <div className="flex items-center justify-between">
-            <h2 className="font-bold">Texnik xususiyatlar</h2>
+            <h2 className="font-bold">{t('seller.products.specifications' as any) || 'Texnik xususiyatlar'}</h2>
             <button
               type="button"
               onClick={() => setSpecs([...specs, { key: '', value: '' }])}
               className="text-sm font-medium flex items-center gap-1"
               style={{ color: 'var(--color-accent)' }}
             >
-              <Plus className="w-3 h-3" /> Qo&apos;shish
+              <Plus className="w-3 h-3" /> {t('common.add' as any) || "Qo'shish"}
             </button>
           </div>
           {specs.map((spec, i) => (
             <div key={i} className="flex gap-3 items-center">
               <input
                 className="input flex-1"
-                placeholder="Xususiyat (masalan: Rang)"
+                placeholder={t('seller.products.specKeyPlaceholder' as any) || "Xususiyat (masalan: Rang)"}
                 value={spec.key}
                 onChange={e => {
                   const newSpecs = [...specs]
@@ -232,7 +232,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
               />
               <input
                 className="input flex-1"
-                placeholder="Qiymat (masalan: Qora)"
+                placeholder={t('seller.products.specValuePlaceholder' as any) || "Qiymat (masalan: Qora)"}
                 value={spec.value}
                 onChange={e => {
                   const newSpecs = [...specs]
@@ -255,7 +255,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
 
         <button type="submit" disabled={loading} className="btn-primary w-full justify-center">
           <Save className="w-4 h-4" />
-          {loading ? "Saqlanmoqda..." : "O'zgarishlarni saqlash"}
+          {loading ? "..." : (t('seller.products.saveChanges' as any) || "O'zgarishlarni saqlash")}
         </button>
       </form>
     </div>

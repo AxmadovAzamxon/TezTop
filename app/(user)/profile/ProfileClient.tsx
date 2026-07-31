@@ -89,7 +89,7 @@ export default function ProfileClient({ user, profile }: { user: User; profile: 
             <div>
               <h3 className="text-sm font-semibold opacity-60 uppercase tracking-wider mb-4 flex items-center gap-2">
                 <MapPin className="w-4 h-4" />
-                Joylashuv (Location)
+                {t('profile.location' as any) || 'Joylashuv (Location)'}
               </h3>
               <ProfileLocation profile={profile} />
             </div>

@@ -101,5 +101,18 @@
   "seller.products.condition": "Holati",
   "seller.products.conditionNew": "Yangi",
   "seller.products.conditionUsed": "Ishlatilgan",
-  "seller.products.conditionRefurbished": "Ta'mirlangan"
+  "seller.products.conditionRefurbished": "Ta'mirlangan",
+  "home.popular": "Ommabop:",
+  "home.distance": "Sizdan {} km",
+  "home.emptyProducts": "Hozircha mahsulotlar yo'q",
+  "home.emptyProductsDesc": "Sotuvchilar yangi mahsulotlar qo'shganda bu yerda ko'rinadi",
+  "home.trust.title": "TEZTOP Garov va Kafolat Tizimi",
+  "home.trust.desc": "Barcha do'konlar va mahsulotlar reytingi AI tomonidan obyektiv baholanadi.",
+  "home.trust.button": "Sotuvchi bo'lib qo'shilish",
+  "search.status.analyzing": "Barcha do'konlar tahlil qilinmoqda...",
+  "search.status.comparing": "Narx va reytinglar solishtirilmoqda...",
+  "search.status.distances": "Masofalar hisoblanmoqda...",
+  "search.status.preparing": "Natijalar tayyorlanmoqda...",
+  "search.all": "Barchasi",
+  "search.resultsCount": "{} ta natija"
 }

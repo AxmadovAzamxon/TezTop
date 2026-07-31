@@ -101,5 +101,18 @@
   "seller.products.condition": "Состояние",
   "seller.products.conditionNew": "Новый",
   "seller.products.conditionUsed": "Б/У",
-  "seller.products.conditionRefurbished": "Восстановленный"
+  "seller.products.conditionRefurbished": "Восстановленный",
+  "home.popular": "Популярное:",
+  "home.distance": "{} км от вас",
+  "home.emptyProducts": "Пока нет товаров",
+  "home.emptyProductsDesc": "Здесь появятся товары, когда продавцы их добавят",
+  "home.trust.title": "Система Гарантий TEZTOP",
+  "home.trust.desc": "Все магазины и товары объективно оцениваются ИИ.",
+  "home.trust.button": "Присоединиться как продавец",
+  "search.status.analyzing": "Анализ всех магазинов...",
+  "search.status.comparing": "Сравнение цен и рейтингов...",
+  "search.status.distances": "Расчет расстояний...",
+  "search.status.preparing": "Подготовка результатов...",
+  "search.all": "Все",
+  "search.resultsCount": "{} результатов"
 }

@@ -121,7 +121,7 @@ export default async function HomePage() {
 
           {/* Quick search tags */}
           <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
-            <span className="text-[var(--color-text)] opacity-50 font-medium mr-1">Ommabop:</span>
+            <span className="text-[var(--color-text)] opacity-50 font-medium mr-1">{t('home.popular')}</span>
             {quickTags.map((tag) => (
               <Link
                 key={tag}
@@ -219,7 +219,7 @@ export default async function HomePage() {
                     </div>
                     {dist !== null && (
                       <p className="text-[10px] text-green-600 font-semibold mt-1 bg-green-50 w-fit px-1.5 py-0.5 rounded">
-                        Sizdan {dist.toFixed(1)} km
+                        {t('home.distance').replace('{}', dist.toFixed(1))}
                       </p>
                     )}
                   </div>
@@ -287,7 +287,7 @@ export default async function HomePage() {
                     </div>
                     {dist !== null && (
                       <p className="text-[10px] text-green-600 font-semibold mt-1 bg-green-50 w-fit px-1.5 py-0.5 rounded">
-                        Sizdan {dist.toFixed(1)} km
+                        {t('home.distance').replace('{}', dist.toFixed(1))}
                       </p>
                     )}
                   </div>
@@ -298,8 +298,8 @@ export default async function HomePage() {
         ) : (
           <div className="card text-center py-16 flex flex-col items-center">
             <img src="https://api.iconify.design/noto/package.svg" alt="Package" className="w-16 h-16 mb-4 drop-shadow-sm" />
-            <p className="font-semibold mb-1">Hozircha mahsulotlar yo&apos;q</p>
-            <p className="text-xs opacity-60">Sotuvchilar yangi mahsulotlar qo&apos;shganda bu yerda ko&apos;rinadi</p>
+            <p className="font-semibold mb-1">{t('home.emptyProducts')}</p>
+            <p className="text-xs opacity-60">{t('home.emptyProductsDesc')}</p>
           </div>
         )}
       </section>
@@ -311,12 +311,12 @@ export default async function HomePage() {
             <ShieldCheck className="w-6 h-6 text-[var(--color-accent)]" />
           </div>
           <div>
-            <h3 className="font-bold text-base">TEZTOP Garov va Kafolat Tizimi</h3>
-            <p className="text-xs opacity-70">Barcha do&apos;konlar va mahsulotlar reytingi AI tomonidan obyektiv baholanadi.</p>
+            <h3 className="font-bold text-base">{t('home.trust.title')}</h3>
+            <p className="text-xs opacity-70">{t('home.trust.desc')}</p>
           </div>
         </div>
         <Link href="/signup?role=seller" className="btn-secondary text-xs py-3 px-5 font-semibold whitespace-nowrap">
-          Sotuvchi bo&apos;lib qo&apos;shilish
+          {t('home.trust.button')}
         </Link>
       </div>
     </div>

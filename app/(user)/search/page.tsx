@@ -27,7 +27,7 @@ function SearchContent() {
 
   const formatPrice = (price: number) => new Intl.NumberFormat('uz-UZ').format(price) + " so'm"
 
-  const [aiStatus, setAiStatus] = useState("Barcha do'konlar tahlil qilinmoqda...")
+  const [aiStatus, setAiStatus] = useState(t('search.status.analyzing' as any) || "Barcha do'konlar tahlil qilinmoqda...")
 
   const [userLocation, setUserLocation] = useState<{lat: number, lon: number} | null>(null)
 
@@ -54,10 +54,10 @@ function SearchContent() {
     if (!loading) return
 
     const statuses = [
-      "Barcha do'konlar tahlil qilinmoqda...",
-      "Narx va reytinglar solishtirilmoqda...",
-      "Masofalar hisoblanmoqda...",
-      "Natijalar tayyorlanmoqda..."
+      t('search.status.analyzing' as any) || "Barcha do'konlar tahlil qilinmoqda...",
+      t('search.status.comparing' as any) || "Narx va reytinglar solishtirilmoqda...",
+      t('search.status.distances' as any) || "Masofalar hisoblanmoqda...",
+      t('search.status.preparing' as any) || "Natijalar tayyorlanmoqda..."
     ]
     let i = 0
     setAiStatus(statuses[0])
@@ -178,7 +178,7 @@ function SearchContent() {
               onChange={(e) => setSelectedCategory(e.target.value)}
               className="input"
             >
-              <option value="">Barchasi</option>
+              <option value="">{t('search.all' as any) || 'Barchasi'}</option>
               {categories.map(cat => (
                 <option key={cat.id} value={cat.slug}>{t(`category.${cat.slug}` as any) || cat.name_uz || cat.name}</option>
               ))}
@@ -204,7 +204,7 @@ function SearchContent() {
       {/* Results count */}
       <div className="flex items-center justify-between mb-4">
         <p className="text-sm opacity-60">
-          {!loading && `${products.length} ta natija`}
+          {!loading && t('search.resultsCount' as any)?.replace('{}', products.length.toString())}
         </p>
       </div>
 
@@ -244,7 +244,7 @@ function SearchContent() {
                   </div>
                   {(product as any).distance_km !== null && (
                     <p className="text-[10px] text-green-600 font-semibold mt-1 bg-green-50 w-fit px-1.5 py-0.5 rounded">
-                      Sizdan {((product as any).distance_km).toFixed(1)} km
+                      {t('home.distance').replace('{}', ((product as any).distance_km).toFixed(1))}
                     </p>
                   )}
                 </div>
@@ -279,7 +279,7 @@ function SearchContent() {
 export default function SearchPage() {
   return (
     <div className="max-w-[1280px] mx-auto px-4 sm:px-8 pt-12 md:pt-20 pb-12">
-      <Suspense fallback={<div className="text-center py-20 opacity-60">Yuklanmoqda...</div>}>
+      <Suspense fallback={<div className="text-center py-20 opacity-60">{"Yuklanmoqda..."}</div>}>
         <SearchContent />
       </Suspense>
     </div>
