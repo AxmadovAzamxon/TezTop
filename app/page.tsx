@@ -544,10 +544,10 @@ export default function LandingPage() {
               </span>
             </div>
             <div className="flex items-center gap-6 text-sm font-medium opacity-70">
-              <a href="#about" className="hover:opacity-100 transition-opacity">Haqida</a>
-              <a href="#how-it-works" className="hover:opacity-100 transition-opacity">Qanday Ishlaydi</a>
-              <a href="#for-sellers" className="hover:opacity-100 transition-opacity">Sotuvchilar</a>
-              <Link href="/login" className="hover:opacity-100 transition-opacity">Kirish</Link>
+              <a href="#about" className="hover:opacity-100 transition-opacity">{t('landing.about' as any) || 'Haqida'}</a>
+              <a href="#how-it-works" className="hover:opacity-100 transition-opacity">{t('landing.howItWorks' as any) || 'Qanday Ishlaydi'}</a>
+              <a href="#for-sellers" className="hover:opacity-100 transition-opacity">{t('landing.forSellers' as any) || 'Sotuvchilar'}</a>
+              <Link href="/login" className="hover:opacity-100 transition-opacity">{t('common.login' as any) || 'Kirish'}</Link>
             </div>
             <p className="text-sm opacity-50">© 2025 TEZTOP. Barcha huquqlar himoyalangan.</p>
           </div>
