@@ -45,9 +45,7 @@ export default function SellerSidebar({ profile, hasStore }: { profile: Profile;
       {/* Logo */}
       <div className="p-6 border-b" style={{ borderColor: 'var(--color-border)' }}>
         <Link href="/seller/dashboard" className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-[var(--color-accent)] flex items-center justify-center">
-            <Icon name="solar:stars-bold" className="w-4 h-4 text-white" />
-          </div>
+          <img src="/logo.png" alt="TezTop Logo" className="w-8 h-8 object-contain drop-shadow-sm hover:scale-105 transition-transform" />
           <div>
             <span className="font-bold text-sm" style={{ fontFamily: 'var(--font-heading)' }}>TEZTOP</span>
             <span className="block text-[10px] opacity-50">Seller Dashboard</span>

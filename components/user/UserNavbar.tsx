@@ -46,9 +46,7 @@ export default function UserNavbar({ profile }: { profile: Profile | null }) {
       <nav className="hidden md:block fixed top-0 left-0 right-0 z-50 border-b shadow-xs" style={{ background: 'var(--color-bg-card)', borderColor: 'var(--color-border)' }}>
         <div className="max-w-[1280px] mx-auto px-8 h-16 flex items-center justify-between">
           <Link href="/home" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-[var(--color-accent)] flex items-center justify-center">
-              <Icon name="solar:minimalistic-magnifer-bold" className="w-4 h-4 text-white" />
-            </div>
+            <img src="/logo.png" alt="TezTop Logo" className="w-8 h-8 object-contain drop-shadow-sm hover:scale-105 transition-transform" />
             <span className="font-bold text-lg" style={{ fontFamily: 'var(--font-heading)' }}>TEZTOP</span>
           </Link>
 

@@ -261,9 +261,7 @@ export default function SignupPage() {
       >
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2 justify-center mb-8">
-          <div className="w-10 h-10 rounded-xl bg-[var(--color-accent)] flex items-center justify-center">
-            <Sparkles className="w-5 h-5 text-white" />
-          </div>
+          <img src="/logo.png" alt="TezTop Logo" className="w-10 h-10 object-contain drop-shadow-sm hover:scale-105 transition-transform" />
           <span className="font-heading text-2xl tracking-tight" style={{ fontFamily: 'var(--font-heading)' }}>
             TEZTOP
           </span>

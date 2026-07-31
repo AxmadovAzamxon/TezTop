@@ -68,9 +68,7 @@ export default function LandingPage() {
         <nav className="relative z-10 w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-6 py-5 flex items-center justify-between">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-xl bg-[#7342E2] flex items-center justify-center shadow-md">
-              <Sparkles className="w-5 h-5 text-white" />
-            </div>
+            <img src="/logo.png" alt="TezTop Logo" className="w-9 h-9 object-contain drop-shadow-sm hover:scale-105 transition-transform" />
             <span className="font-heading text-xl tracking-tight font-bold" style={{ fontFamily: 'var(--font-heading)' }}>
               TEZTOP
             </span>
@@ -536,9 +534,7 @@ export default function LandingPage() {
         <div className="max-w-[1280px] mx-auto px-5 sm:px-8 py-12">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-[#7342E2] flex items-center justify-center shadow-md">
-                <Sparkles className="w-4 h-4 text-white" />
-              </div>
+              <img src="/logo.png" alt="TezTop Logo" className="w-8 h-8 object-contain drop-shadow-sm hover:scale-105 transition-transform" />
               <span className="font-heading text-lg font-bold" style={{ fontFamily: 'var(--font-heading)' }}>
                 TEZTOP
               </span>
