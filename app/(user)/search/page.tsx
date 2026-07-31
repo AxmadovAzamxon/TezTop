@@ -180,7 +180,7 @@ function SearchContent() {
             >
               <option value="">Barchasi</option>
               {categories.map(cat => (
-                <option key={cat.id} value={cat.slug}>{cat.name_uz || cat.name}</option>
+                <option key={cat.id} value={cat.slug}>{t(`category.${cat.slug}` as any) || cat.name_uz || cat.name}</option>
               ))}
             </select>
           </div>

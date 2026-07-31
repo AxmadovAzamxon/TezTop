@@ -6,8 +6,10 @@ import { useRouter } from 'next/navigation'
 import { Store, Save, MapPin, Phone, Clock, Truck } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import type { Store as StoreType } from '@/types/database'
+import { useLanguage } from '@/lib/i18n/LanguageContext'
 
 export default function StoreManagementPage() {
+  const { t } = useLanguage()
   const supabase = createClient()
   const router = useRouter()
   const [loading, setLoading] = useState(true)
@@ -108,10 +110,10 @@ export default function StoreManagementPage() {
 
   const detectLocation = () => {
     if (!navigator.geolocation) {
-      toast.error("Brauzeringiz joylashuvni aniqlashni qo'llab-quvvatlamaydi")
+      toast.error(t('common.error' as any) || "Brauzeringiz joylashuvni aniqlashni qo'llab-quvvatlamaydi")
       return
     }
-    toast.loading("Joylashuv aniqlanmoqda...", { id: 'loc' })
+    toast.loading(t('seller.store.locationDetecting' as any) || "Joylashuv aniqlanmoqda...", { id: 'loc' })
 
     const onSuccess = (position: GeolocationPosition) => {
       setForm(prev => ({
@@ -119,7 +121,7 @@ export default function StoreManagementPage() {
         latitude: position.coords.latitude.toString(),
         longitude: position.coords.longitude.toString()
       }))
-      toast.success("Joylashuv aniqlandi!", { id: 'loc' })
+      toast.success(t('seller.store.locationDetectBtn' as any) || "Joylashuv aniqlandi!", { id: 'loc' })
     }
 
     // First try high accuracy (GPS), fallback to low accuracy (WiFi/IP)
@@ -151,31 +153,31 @@ export default function StoreManagementPage() {
     <div className="max-w-2xl">
       <h1 className="text-2xl font-bold mb-8 flex items-center gap-2" style={{ fontFamily: 'var(--font-heading)' }}>
         <Store className="w-6 h-6" style={{ color: 'var(--color-accent)' }} />
-        {store ? "Do'konni Tahrirlash" : "Do'kon Yaratish"}
+        {store ? t('seller.sidebar.store' as any) : t('seller.store.create' as any) || "Do'kon Yaratish"}
       </h1>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="card space-y-5">
-          <h2 className="font-bold">Asosiy ma&apos;lumotlar</h2>
+          <h2 className="font-bold">{t('seller.store.basicInfo' as any) || "Asosiy ma'lumotlar"}</h2>
 
           <div>
-            <label className="label">Do&apos;kon nomi *</label>
+            <label className="label">{t('seller.store.namePlaceholder' as any) || "Do'kon nomi"} *</label>
             <input
               className="input"
               required
               value={form.name}
               onChange={e => setForm({ ...form, name: e.target.value })}
-              placeholder="Masalan: TechWorld"
+              placeholder={t('seller.store.namePlaceholder' as any) || "Do'kon nomi"}
             />
           </div>
 
           <div>
-            <label className="label">Tavsif</label>
+            <label className="label">{t('seller.store.descPlaceholder' as any) || "Do'kon haqida qisqacha"}</label>
             <textarea
               className="input min-h-[100px] resize-y"
               value={form.description}
               onChange={e => setForm({ ...form, description: e.target.value })}
-              placeholder="Do'koningiz haqida..."
+              placeholder={t('seller.store.descPlaceholder' as any) || "Do'koningiz haqida..."}
             />
           </div>
         </div>
@@ -183,11 +185,11 @@ export default function StoreManagementPage() {
         <div className="card space-y-5">
           <h2 className="font-bold flex items-center gap-2">
             <Phone className="w-4 h-4" style={{ color: 'var(--color-accent)' }} />
-            Aloqa
+            {t('seller.store.contact' as any) || "Aloqa ma'lumotlari"}
           </h2>
 
           <div>
-            <label className="label">Telefon</label>
+            <label className="label">{t('seller.store.phonePlaceholder' as any) || "Telefon raqam"}</label>
             <input
               className="input"
               type="tel"
@@ -202,7 +204,7 @@ export default function StoreManagementPage() {
           <div className="flex items-center justify-between">
             <h2 className="font-bold flex items-center gap-2">
               <MapPin className="w-4 h-4" style={{ color: 'var(--color-accent)' }} />
-              Manzil
+              {t('seller.store.locationTitle' as any) || "Manzil"}
             </h2>
             <button
               type="button"
@@ -210,12 +212,12 @@ export default function StoreManagementPage() {
               className="text-xs font-semibold px-3 py-1.5 rounded-lg border transition-colors hover:bg-[var(--color-accent)] hover:text-white hover:border-transparent"
               style={{ color: 'var(--color-accent)', borderColor: 'var(--color-accent)' }}
             >
-              Joriy joylashuvni aniqlash
+              {t('seller.store.locationDetectBtn' as any) || "Joriy joylashuvni aniqlash"}
             </button>
           </div>
 
           <div>
-            <label className="label">Manzil</label>
+            <label className="label">{t('seller.store.location' as any) || "Manzil"}</label>
             <input
               className="input"
               value={form.address}
@@ -269,11 +271,11 @@ export default function StoreManagementPage() {
         <div className="card space-y-5">
           <h2 className="font-bold flex items-center gap-2">
             <Clock className="w-4 h-4" style={{ color: 'var(--color-accent)' }} />
-            Ish vaqti va yetkazib berish
+            {t('seller.store.workingHoursTitle' as any) || "Ish vaqti va yetkazib berish"}
           </h2>
 
           <div>
-            <label className="label">Ish vaqti (JSON)</label>
+            <label className="label">{t('seller.store.workingHoursTitle' as any) || "Ish vaqti"}</label>
             <textarea
               className="input min-h-[80px] font-mono text-sm"
               value={form.working_hours}
@@ -289,13 +291,13 @@ export default function StoreManagementPage() {
               className="w-5 h-5 rounded accent-[var(--color-accent)]"
             />
             <Truck className="w-4 h-4 opacity-60" />
-            <span className="text-sm font-medium">Yetkazib berish mavjud</span>
+            <span className="text-sm font-medium">{t('seller.store.delivery' as any) || "Yetkazib berish mavjud"}</span>
           </label>
         </div>
 
         <button type="submit" disabled={saving} className="btn-primary w-full justify-center">
           <Save className="w-4 h-4" />
-          {saving ? 'Saqlanmoqda...' : (store ? 'Saqlash' : "Do'kon Yaratish")}
+          {saving ? '...' : (store ? t('common.save' as any) || 'Saqlash' : t('seller.store.create' as any) || "Do'kon Yaratish")}
         </button>
       </form>
     </div>

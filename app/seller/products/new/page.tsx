@@ -13,7 +13,7 @@ export default function NewProductPage() {
   const router = useRouter()
   const { t } = useLanguage()
   const [loading, setLoading] = useState(false)
-  const [categories, setCategories] = useState<{ id: string; name: string; name_uz: string }[]>([])
+  const [categories, setCategories] = useState<{ id: string; name: string; name_uz: string; slug?: string }[]>([])
   const [specs, setSpecs] = useState<{ key: string; value: string }[]>([{ key: '', value: '' }])
   const [images, setImages] = useState<File[]>([])
   const [imageUrls, setImageUrls] = useState<string[]>([])
@@ -24,7 +24,7 @@ export default function NewProductPage() {
   })
 
   useEffect(() => {
-    supabase.from('categories').select('id, name, name_uz').order('name').then(({ data }) => {
+    supabase.from('categories').select('id, name, name_uz, slug').order('name').then(({ data }) => {
       if (data) setCategories(data)
     })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -123,13 +123,13 @@ export default function NewProductPage() {
           <h2 className="font-bold">{t('seller.products.basicInfo' as any) || "Asosiy ma'lumotlar"}</h2>
 
           <div>
-            <label className="label">{t('seller.products.productName' as any) || 'Mahsulot nomi *'}</label>
-            <input className="input" required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="Masalan: Apple AirPods Pro 2" />
+            <label className="label">{t('seller.products.name' as any) || 'Mahsulot nomi *'}</label>
+            <input className="input" required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder={t('seller.products.name' as any) || 'Masalan: Apple AirPods Pro 2'} />
           </div>
 
           <div>
             <label className="label">{t('seller.products.description' as any) || 'Tavsif'}</label>
-            <textarea className="input min-h-[100px] resize-y" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder={t('seller.products.descriptionPlaceholder' as any) || 'Mahsulot haqida batafsil...'} />
+            <textarea className="input min-h-[100px] resize-y" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder={t('seller.products.description' as any) || 'Mahsulot haqida batafsil...'} />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
@@ -144,11 +144,11 @@ export default function NewProductPage() {
           </div>
 
           <div>
-            <label className="label">{t('home.categories' as any) || 'Kategoriya'}</label>
+            <label className="label">{t('seller.products.category' as any) || 'Kategoriya'}</label>
             <select className="input" value={form.category_id} onChange={e => setForm({ ...form, category_id: e.target.value })}>
               <option value="">{t('common.select' as any) || 'Tanlang'}</option>
               {categories.map(c => (
-                <option key={c.id} value={c.id}>{c.name_uz || c.name}</option>
+                <option key={c.id} value={c.id}>{c.slug ? t(`category.${c.slug}` as any) : (c.name_uz || c.name)}</option>
               ))}
             </select>
           </div>
@@ -156,11 +156,11 @@ export default function NewProductPage() {
 
         {/* Pricing */}
         <div className="card space-y-5">
-          <h2 className="font-bold">{t('seller.products.priceStock' as any) || 'Narx va zaxira'}</h2>
+          <h2 className="font-bold">{t('seller.products.price' as any) || 'Narx va zaxira'}</h2>
 
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <label className="label">{t('seller.products.price' as any) || "Narx (so'm) *"}</label>
+              <label className="label">{t('seller.products.price' as any) || "Narx *"}</label>
               <input className="input" type="number" required min="0" step="100" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} placeholder="500000" />
             </div>
             <div>
@@ -177,9 +177,9 @@ export default function NewProductPage() {
             <div>
               <label className="label">{t('seller.products.condition' as any) || 'Holati'}</label>
               <select className="input" value={form.condition} onChange={e => setForm({ ...form, condition: e.target.value })}>
-                <option value="new">{t('seller.products.condition.new' as any) || 'Yangi'}</option>
-                <option value="used">{t('seller.products.condition.used' as any) || 'Ishlatilgan'}</option>
-                <option value="refurbished">{t('seller.products.condition.refurbished' as any) || 'Tiklangan'}</option>
+                <option value="new">{t('seller.products.conditionNew' as any) || 'Yangi'}</option>
+                <option value="used">{t('seller.products.conditionUsed' as any) || 'Ishlatilgan'}</option>
+                <option value="refurbished">{t('seller.products.conditionRefurbished' as any) || 'Tiklangan'}</option>
               </select>
             </div>
             <div>
@@ -251,14 +251,14 @@ export default function NewProductPage() {
         {/* Specifications */}
         <div className="card space-y-5">
           <div className="flex items-center justify-between">
-            <h2 className="font-bold">Texnik xususiyatlar</h2>
+            <h2 className="font-bold">{t('seller.products.specifications' as any) || 'Texnik xususiyatlar'}</h2>
             <button
               type="button"
               onClick={() => setSpecs([...specs, { key: '', value: '' }])}
               className="text-sm font-medium flex items-center gap-1"
               style={{ color: 'var(--color-accent)' }}
             >
-              <Plus className="w-3 h-3" /> Qo&apos;shish
+              <Plus className="w-3 h-3" /> {t('common.add' as any) || "Qo'shish"}
             </button>
           </div>
           {specs.map((spec, i) => (
@@ -298,7 +298,7 @@ export default function NewProductPage() {
 
         <button type="submit" disabled={loading} className="btn-primary w-full justify-center">
           <Save className="w-4 h-4" />
-          {loading ? "Saqlanmoqda..." : "Mahsulot qo'shish"}
+          {loading ? "..." : (t('seller.products.save' as any) || "Mahsulot qo'shish")}
         </button>
       </form>
     </div>

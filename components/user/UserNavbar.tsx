@@ -23,14 +23,19 @@ export default function UserNavbar({ profile }: { profile: Profile | null }) {
   ]
 
   const handleSwitchToSeller = async () => {
-    setSwitching(true)
-    toast.loading("Sotuvchi rejimiga o'tilmoqda...", { id: 'role-switch' })
-    const path = await switchRole('seller')
-    if (path) {
-      toast.success("Sotuvchi rejimiga o'tildi!", { id: 'role-switch' })
-      router.push(path)
-    } else {
-      toast.error("Xatolik yuz berdi", { id: 'role-switch' })
+    try {
+      setSwitching(true)
+      toast.loading(t('common.switchingToSeller' as any) || "Sotuvchi rejimiga o'tilmoqda...", { id: 'role-switch' })
+      const path = await switchRole('seller')
+      if (path) {
+        toast.success(t('common.switchedToSeller' as any) || "Sotuvchi rejimiga o'tildi!", { id: 'role-switch' })
+        router.push(path)
+      } else {
+        toast.error(t('common.error' as any) || "Xatolik yuz berdi", { id: 'role-switch' })
+      }
+    } catch (e) {
+      toast.error(t('common.error' as any) || "Xatolik yuz berdi", { id: 'role-switch' })
+    } finally {
       setSwitching(false)
     }
   }
@@ -78,10 +83,10 @@ export default function UserNavbar({ profile }: { profile: Profile | null }) {
                 color: 'var(--color-accent)',
                 background: 'rgba(115, 66, 226, 0.06)',
               }}
-              title="Sotuvchi rejimiga o'tish"
+              title={t('common.switchToSeller' as any) || "Sotuvchi rejimiga o'tish"}
             >
               <Icon name="solar:shop-linear" className="w-3.5 h-3.5" />
-              <span>{switching ? "O'tilmoqda..." : "Sotuvchi rejimi"}</span>
+              <span>{switching ? (t('common.switching' as any) || "O'tilmoqda...") : (t('common.sellerMode' as any) || "Sotuvchi rejimi")}</span>
               <Icon name="solar:transfer-horizontal-linear" className="w-3 h-3 opacity-60" />
             </button>
 
@@ -113,14 +118,13 @@ export default function UserNavbar({ profile }: { profile: Profile | null }) {
               </Link>
             )
           })}
-          {/* Mobile Mode Switcher */}
           <button
             onClick={handleSwitchToSeller}
             disabled={switching}
             className="flex flex-col items-center gap-1 py-1 px-3 rounded-xl opacity-70 text-[var(--color-accent)]"
           >
             <Icon name="solar:shop-linear" className="w-5 h-5" />
-            <span className="text-[10px] font-medium">Sotuvchi</span>
+            <span className="text-[10px] font-medium">{t('common.seller' as any) || 'Sotuvchi'}</span>
           </button>
         </div>
       </nav>

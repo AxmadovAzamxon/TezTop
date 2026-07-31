@@ -17,7 +17,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
 
   const [initialLoading, setInitialLoading] = useState(true)
   const [loading, setLoading] = useState(false)
-  const [categories, setCategories] = useState<{ id: string; name: string; name_uz: string }[]>([])
+  const [categories, setCategories] = useState<{ id: string; name: string; name_uz: string; slug?: string }[]>([])
   const [specs, setSpecs] = useState<{ key: string; value: string }[]>([{ key: '', value: '' }])
   const [form, setForm] = useState({
     name: '', description: '', brand: '', model: '', category_id: '',
@@ -28,7 +28,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
   useEffect(() => {
     async function loadData() {
       // Load categories
-      const { data: catData } = await supabase.from('categories').select('id, name, name_uz').order('name')
+      const { data: catData } = await supabase.from('categories').select('id, name, name_uz, slug').order('name')
       if (catData) setCategories(catData)
 
       // Load product
@@ -159,7 +159,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
             <select className="input" value={form.category_id} onChange={e => setForm({ ...form, category_id: e.target.value })}>
               <option value="">{t('common.select' as any) || 'Tanlang'}</option>
               {categories.map(c => (
-                <option key={c.id} value={c.id}>{c.name_uz || c.name}</option>
+                <option key={c.id} value={c.id}>{c.slug ? t(`category.${c.slug}` as any) : (c.name_uz || c.name)}</option>
               ))}
             </select>
           </div>

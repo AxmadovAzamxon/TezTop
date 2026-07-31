@@ -157,7 +157,7 @@ export default async function HomePage() {
                 {getCategoryIcon(cat)}
               </div>
               <span className="text-xs font-semibold leading-tight group-hover:text-[var(--color-accent)] transition-colors">
-                {cat.name_uz || cat.name}
+                {t(`category.${cat.slug}` as any) || cat.name_uz || cat.name}
               </span>
             </Link>
           ))}
