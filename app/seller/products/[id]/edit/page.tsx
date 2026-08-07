@@ -19,10 +19,12 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
   const [loading, setLoading] = useState(false)
   const [categories, setCategories] = useState<{ id: string; name: string; name_uz: string; slug?: string }[]>([])
   const [specs, setSpecs] = useState<{ key: string; value: string }[]>([{ key: '', value: '' }])
+  const [categoryFields, setCategoryFields] = useState<any[]>([])
+  const [dynamicSpecs, setDynamicSpecs] = useState<Record<string, string>>({})
   const [form, setForm] = useState({
     name: '', description: '', brand: '', model: '', category_id: '',
     price: '', discount_percent: '0', stock_count: '1',
-    condition: 'new', warranty: '', barcode: '', is_available: true,
+    condition: 'new', warranty: '', is_available: true,
   })
 
   useEffect(() => {
@@ -45,28 +47,85 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
           stock_count: p.stock_count?.toString() || '1',
           condition: p.condition || 'new',
           warranty: p.warranty || '',
-          barcode: p.barcode || '',
           is_available: p.is_available ?? true,
         })
 
+        let specsObj: Record<string, string> = {}
         if (p.specifications && typeof p.specifications === 'object') {
-          const loadedSpecs = Object.entries(p.specifications).map(([key, value]) => ({
-            key,
-            value: String(value),
-          }))
-          if (loadedSpecs.length > 0) setSpecs(loadedSpecs)
+          specsObj = p.specifications
         }
+
+        // Fetch category fields if category_id exists
+        if (p.category_id) {
+          const { data: fieldsData } = await supabase.from('category_fields')
+            .select('*')
+            .eq('category_id', p.category_id)
+            .order('display_order')
+            
+          if (fieldsData) {
+            setCategoryFields(fieldsData)
+            const initialDynSpecs: Record<string, string> = {}
+            fieldsData.forEach(f => {
+              // try to extract from specsObj if it exists, matching either key or name
+              const val = specsObj[f.field_name] || specsObj[f.field_key] || ''
+              initialDynSpecs[f.field_key] = val
+              
+              // remove from specsObj so it doesn't appear in manual specs
+              delete specsObj[f.field_name]
+              delete specsObj[f.field_key]
+            })
+            setDynamicSpecs(initialDynSpecs)
+          }
+        }
+
+        // The remaining specs are manual specs
+        const manualSpecs = Object.entries(specsObj).map(([key, value]) => ({
+          key,
+          value: String(value),
+        }))
+        if (manualSpecs.length > 0) setSpecs(manualSpecs)
       }
       setInitialLoading(false)
     }
     loadData()
   }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Handle category change to load dynamic fields
+  useEffect(() => {
+    if (form.category_id && !initialLoading) {
+      supabase.from('category_fields')
+        .select('*')
+        .eq('category_id', form.category_id)
+        .order('display_order')
+        .then(({ data }) => {
+          if (data) {
+            setCategoryFields(data)
+            const initial: Record<string, string> = {}
+            data.forEach(field => {
+              // preserve existing if switching back, or empty
+              initial[field.field_key] = dynamicSpecs[field.field_key] || ''
+            })
+            setDynamicSpecs(initial)
+          }
+        })
+    }
+  }, [form.category_id, initialLoading]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
 
     const specifications: Record<string, string> = {}
+    
+    // Add dynamic specs
+    categoryFields.forEach(field => {
+      const val = dynamicSpecs[field.field_key]
+      if (val) {
+        specifications[field.field_name] = val
+      }
+    })
+
+    // Add manual specs
     specs.filter(s => s.key && s.value).forEach(s => { specifications[s.key] = s.value })
 
     const { error } = await supabase.from('products').update({
@@ -80,7 +139,6 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
       stock_count: parseInt(form.stock_count) || 0,
       condition: form.condition,
       warranty: form.warranty || null,
-      barcode: form.barcode || null,
       is_available: form.is_available,
       specifications: Object.keys(specifications).length > 0 ? specifications : null,
     }).eq('id', id)
@@ -199,11 +257,44 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
             </div>
           </div>
 
-          <div>
-            <label className="label">{t('seller.products.barcode' as any) || 'Shtrix-kod'}</label>
-            <input className="input" value={form.barcode} onChange={e => setForm({ ...form, barcode: e.target.value })} />
           </div>
         </div>
+
+        {/* Dynamic Category Fields */}
+        {categoryFields.length > 0 && (
+          <div className="card space-y-5">
+            <h2 className="text-xl font-bold mb-4">{t('seller.newProduct.categorySpecifications' as any) || "Kategoriya bo'yicha xususiyatlar"}</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {categoryFields.map((field) => (
+                <div key={field.id}>
+                  <label className="label">{field.field_name} {field.is_required && '*'}</label>
+                  {field.field_type === 'select' && field.options ? (
+                    <select 
+                      className="input" 
+                      required={field.is_required}
+                      value={dynamicSpecs[field.field_key] || ''} 
+                      onChange={e => setDynamicSpecs({ ...dynamicSpecs, [field.field_key]: e.target.value })}
+                    >
+                      <option value="">Tanlang</option>
+                      {field.options.map((opt: string) => (
+                        <option key={opt} value={opt}>{opt}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input 
+                      className="input" 
+                      type={field.field_type === 'number' ? 'number' : 'text'}
+                      required={field.is_required}
+                      value={dynamicSpecs[field.field_key] || ''} 
+                      onChange={e => setDynamicSpecs({ ...dynamicSpecs, [field.field_key]: e.target.value })}
+                      placeholder={field.field_name}
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Specifications */}
         <div className="card space-y-5">
