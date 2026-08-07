@@ -311,14 +311,6 @@ function SearchContent() {
                           -{product.discount_percent}%
                         </span>
                       )}
-                      {/* AI Score badge */}
-                      <span
-                        className="absolute top-2 right-2 text-white text-[10px] sm:text-xs font-bold px-2 py-1 rounded-lg flex items-center gap-1"
-                        style={{ background: getScoreColor(product.ai_score) }}
-                      >
-                        <Sparkles className="w-3 h-3" />
-                        {product.ai_score}
-                      </span>
                     </div>
                     <div className="p-3">
                       <p className="text-xs opacity-50 mb-1">{product.store?.name}</p>

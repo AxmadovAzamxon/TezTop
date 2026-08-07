@@ -205,13 +205,6 @@ export default async function HomePage() {
                         -{p.discount_percent}%
                       </span>
                     )}
-                    <span
-                      className="absolute top-2 right-2 text-white text-[10px] font-bold px-2 py-0.5 rounded-lg shadow-sm flex items-center gap-1"
-                      style={{ background: getScoreColor(aiScore) }}
-                    >
-                      <Sparkles className="w-3 h-3" />
-                      {aiScore}
-                    </span>
                   </div>
                   <div className="p-3.5">
                     <p className="text-[11px] opacity-50 font-medium mb-1 truncate">{p.store?.name}</p>
@@ -273,13 +266,6 @@ export default async function HomePage() {
                         -{p.discount_percent}%
                       </span>
                     )}
-                    <span
-                      className="absolute top-2 right-2 text-white text-[10px] font-bold px-2 py-0.5 rounded-lg shadow-sm flex items-center gap-1"
-                      style={{ background: getScoreColor(aiScore) }}
-                    >
-                      <Sparkles className="w-3 h-3" />
-                      {aiScore}
-                    </span>
                   </div>
                   <div className="p-3.5">
                     <p className="text-[11px] opacity-50 font-medium mb-1 truncate">{p.store?.name}</p>
