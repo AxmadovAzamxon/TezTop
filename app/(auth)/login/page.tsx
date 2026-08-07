@@ -84,11 +84,19 @@ function LoginContent() {
           </div>
         </div>
 
-        <div className="flex justify-end">
+        <div className="flex justify-end mb-2">
           <Link href="/forgot-password" className="text-xs font-semibold text-[var(--color-accent)] hover:underline">
             Parolni unutdingizmi?
           </Link>
         </div>
+
+        <p className="text-xs opacity-60 text-center leading-snug pb-2">
+          Tizimga kirish orqali siz TEZTOP platformasining{' '}
+          <Link href="/terms" target="_blank" className="font-medium hover:underline text-[var(--color-accent)]">Foydalanish shartlari</Link>
+          {' '}va{' '}
+          <Link href="/privacy" target="_blank" className="font-medium hover:underline text-[var(--color-accent)]">Maxfiylik siyosati</Link>
+          ga rozi bo'lasiz.
+        </p>
 
         <button
           type="submit"

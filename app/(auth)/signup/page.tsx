@@ -198,6 +198,25 @@ function SignupContent() {
           </div>
         </div>
 
+        <label className="flex items-start gap-3 cursor-pointer">
+          <input 
+            type="checkbox" 
+            required 
+            className="mt-1 flex-shrink-0 w-4 h-4 rounded border-gray-300 text-[var(--color-accent)] focus:ring-[var(--color-accent)]" 
+          />
+          <span className="text-sm opacity-80 leading-snug">
+            Ro'yxatdan o'tish orqali siz TEZTOP platformasining{' '}
+            <Link href="/terms" target="_blank" className="font-semibold text-[var(--color-accent)] hover:underline">
+              Foydalanish shartlari
+            </Link>{' '}
+            va{' '}
+            <Link href="/privacy" target="_blank" className="font-semibold text-[var(--color-accent)] hover:underline">
+              Maxfiylik siyosati
+            </Link>
+            ga rozi ekanligingizni tasdiqlaysiz.
+          </span>
+        </label>
+
         <button
           type="submit"
           disabled={loading}
