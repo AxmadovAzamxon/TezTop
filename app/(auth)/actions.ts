@@ -65,7 +65,9 @@ export async function signup(formData: FormData) {
 
   if (error) {
     let msg = error.message
-    if (msg.toLowerCase().includes('already registered')) {
+    if (msg === '{}') {
+      msg = "So'rovlar soni oshib ketdi yoki xatolik yuz berdi. Iltimos, birozdan so'ng qayta urinib ko'ring yoki kiritilgan email band emasligini tekshiring."
+    } else if (msg.toLowerCase().includes('already registered')) {
       msg = 'Bu akkaunt allaqachon mavjud. Iltimos, login qiling.'
     }
     redirect('/signup?error=' + encodeURIComponent(msg))
