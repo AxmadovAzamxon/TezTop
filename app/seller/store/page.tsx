@@ -227,6 +227,16 @@ export default function StoreManagementPage() {
             </button>
           </div>
 
+          <div>
+            <label className="label">{t('seller.store.addressPlaceholder' as any) || "To'liq manzil"}</label>
+            <textarea
+              className="input min-h-[80px] resize-y"
+              value={form.address}
+              onChange={e => setForm({ ...form, address: e.target.value })}
+              placeholder={t('seller.store.addressPlaceholder' as any) || "Viloyat, shahar, ko'cha, uy..."}
+            />
+          </div>
+
           {/* Hidden lat/lng inputs */}
           <input type="hidden" name="latitude" value={form.latitude} />
           <input type="hidden" name="longitude" value={form.longitude} />
