@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import UserNavbar from '@/components/user/UserNavbar'
@@ -23,9 +24,24 @@ export default async function UserLayout({
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: 'var(--color-bg)' }}>
-      <main className="flex-1 pb-20 md:pb-0">
+      <main className="flex-1 pb-20 md:pb-0 min-h-screen">
         {children}
       </main>
+      
+      <footer className="w-full bg-white border-t border-black/5 py-8 mt-12 md:pb-8 pb-28">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-8 text-center text-sm opacity-60">
+          <div className="flex justify-center gap-6 mb-4">
+            <Link href="/terms" className="hover:opacity-100 hover:text-[var(--color-accent)] transition-colors">
+              Foydalanish shartlari
+            </Link>
+            <Link href="/privacy" className="hover:opacity-100 hover:text-[var(--color-accent)] transition-colors">
+              Maxfiylik siyosati
+            </Link>
+          </div>
+          <p>© {new Date().getFullYear()} TEZTOP. Barcha huquqlar himoyalangan.</p>
+        </div>
+      </footer>
+
       <UserNavbar profile={profile} />
     </div>
   )

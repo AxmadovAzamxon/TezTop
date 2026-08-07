@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { MapPin } from 'lucide-react'
 import { toast } from 'react-hot-toast'
@@ -29,6 +29,39 @@ export default function ProfileLocation({ profile }: { profile: Profile }) {
     }
   }
 
+  const hasLocation = profile.latitude && profile.longitude
+
+  useEffect(() => {
+    if (!hasLocation) {
+      // Silently try to get location via IP without prompting the user
+      fetch('https://ipapi.co/json/')
+        .then(res => res.json())
+        .then(data => {
+          if (data && data.latitude && data.longitude) {
+            saveLocation(data.latitude, data.longitude)
+          }
+        })
+        .catch(() => {
+          // Ignore error on silent auto-detect
+        })
+    }
+  }, [hasLocation]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const fallbackToIP = async () => {
+    try {
+      const res = await fetch('https://ipapi.co/json/')
+      const data = await res.json()
+      if (data && data.latitude && data.longitude) {
+        saveLocation(data.latitude, data.longitude)
+        return
+      }
+      throw new Error('IP dan aniqlab bo\'lmadi')
+    } catch (err) {
+      setLoading(false)
+      toast.error("Joylashuvni aniqlab bo'lmadi.", { id: 'loc' })
+    }
+  }
+
   const handleDetectLocation = () => {
     if (!navigator.geolocation) {
       toast.error(t('common.error' as any) || "Brauzeringiz joylashuvni aniqlashni qo'llab-quvvatlamaydi")
@@ -38,29 +71,23 @@ export default function ProfileLocation({ profile }: { profile: Profile }) {
     setLoading(true)
     toast.loading(t('seller.store.locationDetecting' as any) || "Joylashuv aniqlanmoqda...", { id: 'loc' })
     
-    // First try high accuracy (GPS), fallback to low accuracy (WiFi/IP)
+    // First try high accuracy (GPS), fallback to low accuracy (WiFi/IP), then fallback to ipapi
     navigator.geolocation.getCurrentPosition(
       (position) => saveLocation(position.coords.latitude, position.coords.longitude),
       () => {
         // GPS failed, try low accuracy (WiFi/IP based)
         navigator.geolocation.getCurrentPosition(
           (position) => saveLocation(position.coords.latitude, position.coords.longitude),
-          (error) => {
-            setLoading(false)
-            let errMsg = error.message
-            if (error.code === 1) errMsg = "Ruxsat berilmadi. Brauzer sozlamalaridan joylashuvga ruxsat bering."
-            if (error.code === 2) errMsg = "Joylashuvni aniqlab bo'lmadi. Internet ulanganligini tekshiring."
-            if (error.code === 3) errMsg = "Vaqt tugadi. Qaytadan urinib ko'ring."
-            toast.error("Joylashuv xatoligi: " + errMsg, { id: 'loc' })
+          () => {
+            // Browser geolocation failed, try IP
+            fallbackToIP()
           },
-          { enableHighAccuracy: false, timeout: 30000, maximumAge: 60000 }
+          { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
         )
       },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
     )
   }
-
-  const hasLocation = profile.latitude && profile.longitude
 
   return (
     <div className="card mb-6 p-5 border-2" style={{ borderColor: 'rgba(115, 66, 226, 0.1)' }}>

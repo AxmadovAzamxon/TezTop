@@ -124,24 +124,35 @@ export default function StoreManagementPage() {
       toast.success(t('seller.store.locationDetectBtn' as any) || "Joylashuv aniqlandi!", { id: 'loc' })
     }
 
-    // First try high accuracy (GPS), fallback to low accuracy (WiFi/IP)
+    const fallbackToIP = async () => {
+      try {
+        const res = await fetch('https://ipapi.co/json/')
+        const data = await res.json()
+        if (data && data.latitude && data.longitude) {
+          onSuccess({ coords: { latitude: data.latitude, longitude: data.longitude } } as any)
+          return
+        }
+        throw new Error('IP dan aniqlab bo\'lmadi')
+      } catch (err) {
+        toast.error("Joylashuvni aniqlab bo'lmadi. Iltimos, manzilni o'zingiz yozing.", { id: 'loc' })
+      }
+    }
+
+    // First try high accuracy (GPS), fallback to low accuracy (WiFi/IP), then fallback to ipapi
     navigator.geolocation.getCurrentPosition(
       onSuccess,
       () => {
         // GPS failed, try low accuracy (WiFi/IP based)
         navigator.geolocation.getCurrentPosition(
           onSuccess,
-          (error) => {
-            let errMsg = error.message
-            if (error.code === 1) errMsg = "Ruxsat berilmadi. Brauzer sozlamalaridan joylashuvga ruxsat bering."
-            if (error.code === 2) errMsg = "Joylashuvni aniqlab bo'lmadi. Internet ulanganligini tekshiring."
-            if (error.code === 3) errMsg = "Vaqt tugadi. Qaytadan urinib ko'ring."
-            toast.error("Joylashuv xatoligi: " + errMsg, { id: 'loc' })
+          () => {
+            // Browser geolocation failed completely, fallback to IP API
+            fallbackToIP()
           },
-          { enableHighAccuracy: false, timeout: 30000, maximumAge: 60000 }
+          { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
         )
       },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
     )
   }
 
