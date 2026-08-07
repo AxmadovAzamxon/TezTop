@@ -92,7 +92,7 @@ export default function StoreClient({
                 <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-2 flex items-center gap-3" style={{ fontFamily: 'var(--font-heading)' }}>
                   {store.name}
                   {store.is_verified && (
-                    <Shield className="w-6 h-6 text-blue-500 fill-blue-500/20" title="Tasdiqlangan do'kon" />
+                    <span title="Tasdiqlangan do'kon"><Shield className="w-6 h-6 text-blue-500 fill-blue-500/20" /></span>
                   )}
                 </h1>
                 <div className="flex items-center gap-3 flex-wrap">
