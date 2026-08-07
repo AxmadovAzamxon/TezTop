@@ -65,8 +65,8 @@ export async function signup(formData: FormData) {
 
   if (error) {
     let msg = error.message
-    if (msg === '{}') {
-      msg = "So'rovlar soni oshib ketdi yoki xatolik yuz berdi. Iltimos, birozdan so'ng qayta urinib ko'ring yoki kiritilgan email band emasligini tekshiring."
+    if (msg === '{}' || !msg) {
+      msg = "XATO: " + JSON.stringify(error)
     } else if (msg.toLowerCase().includes('already registered')) {
       msg = 'Bu akkaunt allaqachon mavjud. Iltimos, login qiling.'
     }
