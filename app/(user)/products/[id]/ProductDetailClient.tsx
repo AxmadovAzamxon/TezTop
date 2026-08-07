@@ -195,7 +195,7 @@ export default function ProductDetailClient({
               <span className="text-sm font-semibold opacity-80">{avgRating.toFixed(1)} ({reviews.length} sharh)</span>
             </div>
 
-            {/* Price */}
+            {/* Price and Stock */}
             <div className="mb-8">
               {product.discount_percent > 0 ? (
                 <div className="flex items-center gap-4">
@@ -212,9 +212,13 @@ export default function ProductDetailClient({
               ) : (
                 <span className="text-4xl font-black tracking-tight">{formatPrice(product.price)}</span>
               )}
+              
+              <div className="mt-4">
+                <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold ${product.stock_count > 0 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                  {product.stock_count > 0 ? `Omborda: ${product.stock_count} ta qoldi` : "Sotuvda qolmagan"}
+                </span>
+              </div>
             </div>
-
-
 
             {/* Specs */}
             {product.specifications && Object.keys(product.specifications).length > 0 && (
@@ -236,13 +240,17 @@ export default function ProductDetailClient({
 
             {/* Store & CTA */}
             <div className="flex flex-col gap-4 mt-8 pt-8 border-t border-gray-100">
-              <div className="flex items-center justify-between mb-2">
+              <Link href={`/store/${store?.id}`} className="flex items-center justify-between mb-2 group transition-transform hover:-translate-y-0.5">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-2xl bg-[var(--color-accent)]/10 flex items-center justify-center">
-                    <Store className="w-6 h-6" style={{ color: 'var(--color-accent)' }} />
+                  <div className="w-12 h-12 rounded-2xl bg-[var(--color-accent)]/10 flex items-center justify-center overflow-hidden border border-[var(--color-accent)]/20 shadow-sm">
+                    {store?.logo_url ? (
+                      <img src={store.logo_url} alt={store.name} className="w-full h-full object-cover" />
+                    ) : (
+                      <Store className="w-6 h-6" style={{ color: 'var(--color-accent)' }} />
+                    )}
                   </div>
                   <div>
-                    <p className="font-bold flex items-center gap-2">
+                    <p className="font-bold flex items-center gap-2 group-hover:text-[var(--color-accent)] transition-colors">
                       {store?.name}
                       <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-700 flex items-center gap-1">
                         <Star className="w-3 h-3 fill-yellow-500 text-yellow-500" />
@@ -263,7 +271,8 @@ export default function ProductDetailClient({
                     </div>
                   </div>
                 </div>
-              </div>
+                <ChevronRight className="w-5 h-5 opacity-40 group-hover:opacity-100 transition-opacity text-[var(--color-accent)]" />
+              </Link>
 
               {/* Simplified Store Contact */}
 
