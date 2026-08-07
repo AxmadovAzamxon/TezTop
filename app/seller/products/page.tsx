@@ -14,7 +14,7 @@ export default async function SellerProductsPage() {
 
   const { data: store } = await supabase
     .from('stores')
-    .select('id')
+    .select('id, is_verified')
     .eq('seller_id', userId)
     .single()
 
@@ -35,11 +35,19 @@ export default async function SellerProductsPage() {
           <Package className="w-6 h-6" style={{ color: 'var(--color-accent)' }} />
           {t('seller.products.title' as any) || "Mahsulotlar"}
         </h1>
-        <Link href="/seller/products/new" className="btn-primary">
-          <Plus className="w-4 h-4" />
-          {t('seller.products.add' as any) || "Yangi mahsulot"}
-        </Link>
+        {store.is_verified && (
+          <Link href="/seller/products/new" className="btn-primary">
+            <Plus className="w-4 h-4" />
+            {t('seller.products.add' as any) || "Yangi mahsulot"}
+          </Link>
+        )}
       </div>
+
+      {!store.is_verified && (
+        <div className="mb-6 p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 text-sm">
+          {t('seller.dashboard.pendingDesc' as any) || "Do'kon ma'lumotlari adminlar tomonidan tasdiqlanishini kuting. Tasdiqlanmaguncha yangi mahsulot qo'sha olmaysiz."}
+        </div>
+      )}
 
       {products && products.length > 0 ? (
         <div className="grid gap-4">
@@ -86,10 +94,12 @@ export default async function SellerProductsPage() {
           <Package className="w-12 h-12 mx-auto mb-4 opacity-20" />
           <p className="font-medium mb-1">{t('seller.products.empty' as any) || "Hali mahsulot yo'q"}</p>
           <p className="text-sm opacity-60 mb-4">{t('seller.products.emptyDesc' as any) || "Birinchi mahsulotingizni qo'shing"}</p>
-          <Link href="/seller/products/new" className="btn-primary inline-flex">
-            <Plus className="w-4 h-4" />
-            {t('seller.products.add' as any) || "Mahsulot qo'shish"}
-          </Link>
+          {store.is_verified && (
+            <Link href="/seller/products/new" className="btn-primary inline-flex">
+              <Plus className="w-4 h-4" />
+              {t('seller.products.add' as any) || "Mahsulot qo'shish"}
+            </Link>
+          )}
         </div>
       )}
     </div>

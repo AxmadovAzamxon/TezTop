@@ -66,6 +66,17 @@ export default function StoreManagementPage() {
     loadStore()
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Debounced auto-search for address
+  useEffect(() => {
+    if (!form.address.trim() || loading || !form.name) return
+    const timer = setTimeout(() => {
+      // Only auto search if we don't already have exact coordinates for this address
+      // (avoid searching on initial load)
+      searchAddress(true)
+    }, 1500)
+    return () => clearTimeout(timer)
+  }, [form.address]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setSaving(true)
@@ -156,24 +167,24 @@ export default function StoreManagementPage() {
     )
   }
 
-  const searchAddress = async () => {
+  const searchAddress = async (isSilent = false) => {
     if (!form.address.trim()) {
-      toast.error("Iltimos, manzilni kiriting")
+      if (!isSilent) toast.error("Iltimos, manzilni kiriting")
       return
     }
-    toast.loading("Manzil qidirilmoqda...", { id: 'geocode' })
+    if (!isSilent) toast.loading("Manzil qidirilmoqda...", { id: 'geocode' })
     try {
       const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(form.address)}`)
       const data = await res.json()
       if (data && data.length > 0) {
         const { lat, lon } = data[0]
         setForm(prev => ({ ...prev, latitude: lat, longitude: lon }))
-        toast.success("Manzil topildi!", { id: 'geocode' })
+        if (!isSilent) toast.success("Manzil topildi!", { id: 'geocode' })
       } else {
-        toast.error("Manzil topilmadi, iltimos to'liqroq yozing", { id: 'geocode' })
+        if (!isSilent) toast.error("Manzil topilmadi, iltimos to'liqroq yozing", { id: 'geocode' })
       }
     } catch (error) {
-      toast.error("Qidirishda xatolik yuz berdi", { id: 'geocode' })
+      if (!isSilent) toast.error("Qidirishda xatolik yuz berdi", { id: 'geocode' })
     }
   }
 
@@ -255,12 +266,12 @@ export default function StoreManagementPage() {
                 className="input flex-1"
                 value={form.address}
                 onChange={e => setForm({ ...form, address: e.target.value })}
-                onKeyDown={e => { if(e.key === 'Enter') { e.preventDefault(); searchAddress(); } }}
+                onKeyDown={e => { if(e.key === 'Enter') { e.preventDefault(); searchAddress(false); } }}
                 placeholder="Toshkent sh., Chilonzor t., ..."
               />
               <button 
                 type="button" 
-                onClick={searchAddress}
+                onClick={() => searchAddress(false)}
                 className="btn-primary py-2 px-4 whitespace-nowrap bg-black text-white rounded-xl"
               >
                 Xaritadan topish
@@ -268,30 +279,9 @@ export default function StoreManagementPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="label">Kenglik (Latitude)</label>
-              <input
-                className="input"
-                type="number"
-                step="any"
-                value={form.latitude}
-                onChange={e => setForm({ ...form, latitude: e.target.value })}
-                placeholder="41.2995"
-              />
-            </div>
-            <div>
-              <label className="label">Uzunlik (Longitude)</label>
-              <input
-                className="input"
-                type="number"
-                step="any"
-                value={form.longitude}
-                onChange={e => setForm({ ...form, longitude: e.target.value })}
-                placeholder="69.2401"
-              />
-            </div>
-          </div>
+          {/* Hidden lat/lng inputs */}
+          <input type="hidden" name="latitude" value={form.latitude} />
+          <input type="hidden" name="longitude" value={form.longitude} />
 
           {form.latitude && form.longitude && !isNaN(Number(form.latitude)) && !isNaN(Number(form.longitude)) && (
             <div className="mt-4 rounded-xl overflow-hidden border border-gray-100 shadow-sm">

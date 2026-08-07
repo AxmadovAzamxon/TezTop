@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import { Eye, Search, Sparkles, Package, TrendingUp } from 'lucide-react'
+import { Eye, Search, Sparkles, Package, TrendingUp, AlertTriangle } from 'lucide-react'
 import Link from 'next/link'
 import { getServerLanguage } from '@/lib/i18n/server'
 
@@ -50,6 +50,19 @@ export default async function SellerDashboard() {
       <h1 className="text-2xl font-bold mb-8" style={{ fontFamily: 'var(--font-heading)' }}>
         {t('seller.dashboard' as any) || 'Dashboard'} — {store.name}
       </h1>
+
+      {/* Verification Warning */}
+      {!store.is_verified && (
+        <div className="mb-8 p-5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-700 flex items-start gap-4">
+          <AlertTriangle className="w-6 h-6 flex-shrink-0 text-amber-600" />
+          <div>
+            <h3 className="font-bold text-amber-800 mb-1">{t('seller.dashboard.pending' as any) || "Do'koningiz tekshiruvda"}</h3>
+            <p className="text-sm opacity-80 leading-relaxed">
+              {t('seller.dashboard.pendingDesc' as any) || "Do'kon ma'lumotlari adminlar tomonidan tasdiqlanishini kuting. Tasdiqlanmaguncha yangi mahsulot qo'sha olmaysiz."}
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Stats cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
@@ -187,7 +200,11 @@ export default async function SellerDashboard() {
         ) : (
           <div className="text-center py-8 opacity-60">
             <p>{t('seller.dashboard.noProducts' as any) || "Hali mahsulot yo'q"}</p>
-            <Link href="/seller/products/new" className="btn-primary mt-4 inline-flex">{t('seller.dashboard.addProduct' as any) || "Mahsulot qo'shish"}</Link>
+            {store.is_verified && (
+              <Link href="/seller/products/new" className="btn-primary mt-4 inline-flex">
+                {t('seller.dashboard.addProduct' as any) || "Mahsulot qo'shish"}
+              </Link>
+            )}
           </div>
         )}
       </div>

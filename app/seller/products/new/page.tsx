@@ -70,11 +70,17 @@ export default function NewProductPage() {
 
     const { data: store } = await supabase
       .from('stores')
-      .select('id')
+      .select('id, is_verified')
       .eq('seller_id', userId)
       .single()
 
     if (!store) return
+
+    if (!store.is_verified) {
+      toast.error("Do'koningiz tasdiqlanmagan. Mahsulot qo'sha olmaysiz.")
+      setLoading(false)
+      return
+    }
 
     // Combine manual specs and dynamic specs
     const specifications: Record<string, string> = {}

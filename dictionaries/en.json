@@ -102,6 +102,7 @@
   "seller.products.conditionNew": "New",
   "seller.products.conditionUsed": "Used",
   "seller.products.conditionRefurbished": "Refurbished",
+  "seller.products.warranty": "Warranty",
   "home.popular": "Popular:",
   "home.distance": "{} km from you",
   "home.emptyProducts": "No products yet",
@@ -166,5 +167,12 @@
   "seller.products.specifications": "Specifications",
   "seller.products.uploadingImages": "Uploading images...",
   "seller.products.addSuccess": "Product added",
-  "seller.products.saveChanges": "Save changes"
+  "seller.products.saveChanges": "Save changes",
+  "seller.products.priceStock": "Price and stock",
+  "seller.products.availability": "Availability",
+  "seller.products.availabilityDesc": "Show or hide product in search results",
+  "seller.products.productName": "Product Name *",
+  "seller.newProduct.categorySpecifications": "Category Specifications",
+  "seller.products.specKeyPlaceholder": "Property (e.g. Color)",
+  "seller.products.specValuePlaceholder": "Value (e.g. Black)"
 }

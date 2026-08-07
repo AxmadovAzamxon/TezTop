@@ -256,8 +256,6 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
               <input className="input" value={form.warranty} onChange={e => setForm({ ...form, warranty: e.target.value })} />
             </div>
           </div>
-
-          </div>
         </div>
 
         {/* Dynamic Category Fields */}
