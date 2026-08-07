@@ -137,9 +137,10 @@ function SignupContent() {
       </div>
 
       <form
-        action={(formData) => {
+        action={async (formData) => {
           setLoading(true)
-          signup(formData)
+          await signup(formData)
+          setLoading(false)
         }}
         className="space-y-5"
       >
