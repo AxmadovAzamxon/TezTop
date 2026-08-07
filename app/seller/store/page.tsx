@@ -227,16 +227,6 @@ export default function StoreManagementPage() {
             </button>
           </div>
 
-          <div>
-            <label className="label">{t('seller.store.location' as any) || "Manzil"}</label>
-            <input
-              className="input w-full"
-              value={form.address}
-              onChange={e => setForm({ ...form, address: e.target.value })}
-              placeholder="Toshkent sh., Chilonzor t., ..."
-            />
-          </div>
-
           {/* Hidden lat/lng inputs */}
           <input type="hidden" name="latitude" value={form.latitude} />
           <input type="hidden" name="longitude" value={form.longitude} />
