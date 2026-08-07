@@ -14,13 +14,20 @@ export default function NewProductPage() {
   const { t } = useLanguage()
   const [loading, setLoading] = useState(false)
   const [categories, setCategories] = useState<{ id: string; name: string; name_uz: string; slug?: string }[]>([])
+  
+  // Custom manual specs
   const [specs, setSpecs] = useState<{ key: string; value: string }[]>([{ key: '', value: '' }])
+  
+  // Dynamic category fields
+  const [categoryFields, setCategoryFields] = useState<any[]>([])
+  const [dynamicSpecs, setDynamicSpecs] = useState<Record<string, string>>({})
+
   const [images, setImages] = useState<File[]>([])
   const [imageUrls, setImageUrls] = useState<string[]>([])
   const [form, setForm] = useState({
     name: '', description: '', brand: '', model: '', category_id: '',
     price: '', discount_percent: '0', stock_count: '1',
-    condition: 'new', warranty: '', barcode: '',
+    condition: 'new', warranty: ''
   })
 
   useEffect(() => {
@@ -29,13 +36,37 @@ export default function NewProductPage() {
     })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Fetch category fields when category_id changes
+  useEffect(() => {
+    if (form.category_id) {
+      supabase.from('category_fields')
+        .select('*')
+        .eq('category_id', form.category_id)
+        .order('display_order')
+        .then(({ data }) => {
+          if (data) {
+            setCategoryFields(data)
+            // Initialize dynamic specs state
+            const initial: Record<string, string> = {}
+            data.forEach(field => {
+              initial[field.field_key] = ''
+            })
+            setDynamicSpecs(initial)
+          }
+        })
+    } else {
+      setCategoryFields([])
+      setDynamicSpecs({})
+    }
+  }, [form.category_id]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
 
-    const { data: claimsData } = await supabase.auth.getClaims()
-    if (!claimsData?.claims) return
-    const userId = claimsData.claims.sub as string
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return
+    const userId = user.id as string
 
     const { data: store } = await supabase
       .from('stores')
@@ -45,8 +76,22 @@ export default function NewProductPage() {
 
     if (!store) return
 
+    // Combine manual specs and dynamic specs
     const specifications: Record<string, string> = {}
-    specs.filter(s => s.key && s.value).forEach(s => { specifications[s.key] = s.value })
+    
+    // Add dynamic specs (mapping field_name for display purposes if needed, but usually we just store keys or labels)
+    // Here we'll store the field_name as the key in the JSONB so it displays nicely
+    categoryFields.forEach(field => {
+      const val = dynamicSpecs[field.field_key]
+      if (val) {
+        specifications[field.field_name] = val
+      }
+    })
+
+    // Add manual specs
+    specs.filter(s => s.key && s.value).forEach(s => { 
+      specifications[s.key] = s.value 
+    })
 
     const { data, error } = await supabase.from('products').insert({
       store_id: store.id,
@@ -60,7 +105,6 @@ export default function NewProductPage() {
       stock_count: parseInt(form.stock_count) || 0,
       condition: form.condition,
       warranty: form.warranty || null,
-      barcode: form.barcode || null,
       specifications: Object.keys(specifications).length > 0 ? specifications : null,
     }).select().single()
 
@@ -102,8 +146,6 @@ export default function NewProductPage() {
       }
       toast.dismiss('image-upload')
     }
-
-
 
     toast.success(t('seller.products.addSuccess' as any) || 'Yangi mahsulot qo\'shildi!')
     router.push('/seller/products')
@@ -187,11 +229,90 @@ export default function NewProductPage() {
               <input className="input" value={form.warranty} onChange={e => setForm({ ...form, warranty: e.target.value })} placeholder="1 yil" />
             </div>
           </div>
+        </div>
 
-          <div>
-            <label className="label">{t('seller.products.barcode' as any) || 'Shtrix-kod'}</label>
-            <input className="input" value={form.barcode} onChange={e => setForm({ ...form, barcode: e.target.value })} placeholder="1234567890123" />
+        {/* Dynamic Category Fields */}
+        {categoryFields.length > 0 && (
+          <div className="card space-y-5">
+            <h2 className="text-xl font-bold mb-4">{t('seller.newProduct.categorySpecifications' as any) || "Kategoriya bo'yicha xususiyatlar"}</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {categoryFields.map((field) => (
+                <div key={field.id}>
+                  <label className="label">{field.field_name} {field.is_required && '*'}</label>
+                  {field.field_type === 'select' && field.options ? (
+                    <select 
+                      className="input" 
+                      required={field.is_required}
+                      value={dynamicSpecs[field.field_key] || ''} 
+                      onChange={e => setDynamicSpecs({ ...dynamicSpecs, [field.field_key]: e.target.value })}
+                    >
+                      <option value="">Tanlang</option>
+                      {field.options.map((opt: string) => (
+                        <option key={opt} value={opt}>{opt}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input 
+                      className="input" 
+                      type={field.field_type === 'number' ? 'number' : 'text'}
+                      required={field.is_required}
+                      value={dynamicSpecs[field.field_key] || ''} 
+                      onChange={e => setDynamicSpecs({ ...dynamicSpecs, [field.field_key]: e.target.value })}
+                      placeholder={field.field_name}
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
+        )}
+
+        {/* Specifications */}
+        <div className="card space-y-5">
+          <div className="flex items-center justify-between">
+            <h2 className="font-bold">{t('seller.products.specifications' as any) || 'Boshqa xususiyatlar (ixtiyoriy)'}</h2>
+            <button
+              type="button"
+              onClick={() => setSpecs([...specs, { key: '', value: '' }])}
+              className="text-sm font-medium flex items-center gap-1"
+              style={{ color: 'var(--color-accent)' }}
+            >
+              <Plus className="w-3 h-3" /> {t('common.add' as any) || "Qo'shish"}
+            </button>
+          </div>
+          {specs.map((spec, i) => (
+            <div key={i} className="flex gap-3 items-center">
+              <input
+                className="input flex-1"
+                placeholder="Rang, Og'irlik, ..."
+                value={spec.key}
+                onChange={e => {
+                  const newSpecs = [...specs]
+                  newSpecs[i].key = e.target.value
+                  setSpecs(newSpecs)
+                }}
+              />
+              <input
+                className="input flex-1"
+                placeholder="Qora, 1.5kg, ..."
+                value={spec.value}
+                onChange={e => {
+                  const newSpecs = [...specs]
+                  newSpecs[i].value = e.target.value
+                  setSpecs(newSpecs)
+                }}
+              />
+              {specs.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setSpecs(specs.filter((_, j) => j !== i))}
+                  className="p-2 text-red-400 hover:text-red-600"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          ))}
         </div>
 
         {/* Images */}
@@ -246,54 +367,6 @@ export default function NewProductPage() {
               ))}
             </div>
           )}
-        </div>
-
-        {/* Specifications */}
-        <div className="card space-y-5">
-          <div className="flex items-center justify-between">
-            <h2 className="font-bold">{t('seller.products.specifications' as any) || 'Texnik xususiyatlar'}</h2>
-            <button
-              type="button"
-              onClick={() => setSpecs([...specs, { key: '', value: '' }])}
-              className="text-sm font-medium flex items-center gap-1"
-              style={{ color: 'var(--color-accent)' }}
-            >
-              <Plus className="w-3 h-3" /> {t('common.add' as any) || "Qo'shish"}
-            </button>
-          </div>
-          {specs.map((spec, i) => (
-            <div key={i} className="flex gap-3 items-center">
-              <input
-                className="input flex-1"
-                placeholder="Rang, Og'irlik, ..."
-                value={spec.key}
-                onChange={e => {
-                  const newSpecs = [...specs]
-                  newSpecs[i].key = e.target.value
-                  setSpecs(newSpecs)
-                }}
-              />
-              <input
-                className="input flex-1"
-                placeholder="Qora, 1.5kg, ..."
-                value={spec.value}
-                onChange={e => {
-                  const newSpecs = [...specs]
-                  newSpecs[i].value = e.target.value
-                  setSpecs(newSpecs)
-                }}
-              />
-              {specs.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => setSpecs(specs.filter((_, j) => j !== i))}
-                  className="p-2 text-red-400 hover:text-red-600"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-          ))}
         </div>
 
         <button type="submit" disabled={loading} className="btn-primary w-full justify-center">

@@ -28,11 +28,14 @@ export default function ProductDetailClient({
   const [favorited, setFavorited] = useState(initialFavorited)
   const [currentImage, setCurrentImage] = useState(0)
   
+  // Report store modal state
+  const [isReportModalOpen, setIsReportModalOpen] = useState(false)
+  const [reportReason, setReportReason] = useState('')
+  const [isSubmittingReport, setIsSubmittingReport] = useState(false)
+  
   // Review forms state
   const [reviewForm, setReviewForm] = useState({ rating: 5, comment: '' })
   const [isSubmittingReview, setIsSubmittingReview] = useState(false)
-  const [storeReviewForm, setStoreReviewForm] = useState({ rating: 5, comment: '' })
-  const [isSubmittingStoreReview, setIsSubmittingStoreReview] = useState(false)
 
   const router = useRouter()
   const supabase = createClient()
@@ -86,22 +89,26 @@ export default function ProductDetailClient({
     }
   }
 
-  const submitStoreReview = async (e: React.FormEvent) => {
+  const submitStoreReport = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!userId) return toast.error("Tizimga kiring")
-    setIsSubmittingStoreReview(true)
-    const { error } = await supabase.from('store_reviews').insert({
+    if (!reportReason.trim()) return toast.error("Sababini kiriting")
+    
+    setIsSubmittingReport(true)
+    const { error } = await supabase.from('deletion_requests').insert({
       store_id: store.id,
       user_id: userId,
-      rating: storeReviewForm.rating,
-      comment: storeReviewForm.comment
+      reason: reportReason,
+      status: 'pending'
     })
-    setIsSubmittingStoreReview(false)
-    if (error) toast.error(error.message)
-    else {
-      toast.success("Saqlandi")
-      setStoreReviewForm({ rating: 5, comment: '' })
-      router.refresh()
+    setIsSubmittingReport(false)
+    
+    if (error) {
+      toast.error(error.message)
+    } else {
+      toast.success("Shikoyatingiz qabul qilindi. Adminga yuborildi.")
+      setIsReportModalOpen(false)
+      setReportReason('')
     }
   }
 
@@ -273,51 +280,7 @@ export default function ProductDetailClient({
                 </div>
               </div>
 
-              {/* Map Preview */}
-              {store?.latitude && store?.longitude && (
-                <div className="mb-4 rounded-xl overflow-hidden border border-gray-100 shadow-sm">
-                  <iframe 
-                    width="100%" 
-                    height="180" 
-                    frameBorder="0" 
-                    scrolling="no" 
-                    marginHeight={0} 
-                    marginWidth={0} 
-                    src={`https://www.openstreetmap.org/export/embed.html?bbox=${store.longitude - 0.01}%2C${store.latitude - 0.01}%2C${store.longitude + 0.01}%2C${store.latitude + 0.01}&layer=mapnik&marker=${store.latitude}%2C${store.longitude}`} 
-                    className="w-full"
-                    style={{ border: 'none' }}
-                  ></iframe>
-                </div>
-              )}
-
-              {/* Store Review Form */}
-              <form onSubmit={submitStoreReview} className="bg-gray-50 p-4 rounded-2xl border border-gray-100">
-                <p className="text-sm font-bold mb-2">Do'konni baholash</p>
-                <div className="flex gap-1 mb-3">
-                  {[1, 2, 3, 4, 5].map(n => (
-                    <button
-                      key={n}
-                      type="button"
-                      onClick={() => setStoreReviewForm({ ...storeReviewForm, rating: n })}
-                      className="focus:outline-none"
-                    >
-                      <Star className={`w-5 h-5 ${n <= storeReviewForm.rating ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`} />
-                    </button>
-                  ))}
-                </div>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    placeholder="Qisqacha fikringiz (ixtiyoriy)"
-                    className="input py-2 text-sm flex-1"
-                    value={storeReviewForm.comment}
-                    onChange={(e) => setStoreReviewForm({ ...storeReviewForm, comment: e.target.value })}
-                  />
-                  <button type="submit" disabled={isSubmittingStoreReview} className="btn-primary py-2 px-4 text-sm whitespace-nowrap">
-                    Jo'natish
-                  </button>
-                </div>
-              </form>
+              {/* Simplified Store Contact */}
 
               <div className="flex gap-3">
                 <a 
@@ -326,6 +289,15 @@ export default function ProductDetailClient({
                 >
                   Sotuvchi bilan bog'lanish
                 </a>
+              </div>
+
+              <div className="mt-2 text-center">
+                <button 
+                  onClick={() => setIsReportModalOpen(true)}
+                  className="text-xs font-semibold text-red-500 opacity-70 hover:opacity-100 transition-opacity flex items-center justify-center gap-1 w-full py-2"
+                >
+                  Do'kon ustidan shikoyat qilish
+                </button>
               </div>
             </div>
           </div>
@@ -395,6 +367,42 @@ export default function ProductDetailClient({
           </div>
         )}
       </section>
+
+      {/* Report Store Modal */}
+      {isReportModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl">
+            <h3 className="text-lg font-bold mb-2">Do'kon ustidan shikoyat</h3>
+            <p className="text-sm opacity-60 mb-4">Ushbu do'kon qoidabuzarlik qilgan bo'lsa yoki firibgarlikka yo'l qo'ygan bo'lsa, adminga shikoyat qilishingiz mumkin. Bu do'konning butunlay o'chirilishiga olib kelishi mumkin.</p>
+            
+            <form onSubmit={submitStoreReport}>
+              <textarea 
+                className="input w-full min-h-[100px] mb-4"
+                placeholder="Shikoyat sababi (masalan: Aldov, yolg'on ma'lumot...)"
+                value={reportReason}
+                onChange={(e) => setReportReason(e.target.value)}
+                required
+              />
+              <div className="flex gap-3">
+                <button 
+                  type="button" 
+                  onClick={() => setIsReportModalOpen(false)}
+                  className="flex-1 py-3 font-semibold rounded-xl bg-gray-100 text-gray-700"
+                >
+                  Bekor qilish
+                </button>
+                <button 
+                  type="submit" 
+                  disabled={isSubmittingReport}
+                  className="flex-1 py-3 font-semibold rounded-xl bg-red-500 text-white"
+                >
+                  {isSubmittingReport ? '...' : 'Yuborish'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

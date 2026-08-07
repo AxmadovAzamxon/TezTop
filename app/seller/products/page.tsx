@@ -8,9 +8,9 @@ import { getServerLanguage } from '@/lib/i18n/server'
 export default async function SellerProductsPage() {
   const { t } = await getServerLanguage()
   const supabase = await createClient()
-  const { data: claimsData } = await supabase.auth.getClaims()
-  if (!claimsData?.claims) redirect('/login')
-  const userId = claimsData.claims.sub as string
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) redirect('/login')
+  const userId = user.id as string
 
   const { data: store } = await supabase
     .from('stores')

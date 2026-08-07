@@ -5,13 +5,13 @@ import { revalidatePath } from 'next/cache'
 
 export async function switchRole(newRole: 'user' | 'seller') {
   const supabase = await createClient()
-  const { data: claimsData } = await supabase.auth.getClaims()
+  const { data: { user } } = await supabase.auth.getUser()
 
-  if (!claimsData?.claims) {
+  if (!user) {
     return null
   }
 
-  const userId = claimsData.claims.sub as string
+  const userId = user.id as string
 
   // Update profile role in Supabase
   const { error } = await supabase

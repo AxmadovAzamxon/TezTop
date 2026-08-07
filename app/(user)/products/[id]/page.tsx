@@ -65,8 +65,8 @@ export default async function ProductDetailPage({ params }: Props) {
   await supabase.rpc('increment_product_views', { product_uuid: id })
 
   // Get current user
-  const { data: claimsData } = await supabase.auth.getClaims()
-  const userId = claimsData?.claims?.sub as string | undefined
+  const { data: { user } } = await supabase.auth.getUser()
+  const userId = user?.id as string | undefined
 
   // Check if favorited
   let isFavorited = false

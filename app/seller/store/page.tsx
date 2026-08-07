@@ -24,9 +24,9 @@ export default function StoreManagementPage() {
 
   useEffect(() => {
     async function loadStore() {
-      const { data: claimsData } = await supabase.auth.getClaims()
-      if (!claimsData?.claims) return
-      const userId = claimsData.claims.sub as string
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) return
+      const userId = user.id as string
 
       const { data } = await supabase
         .from('stores')
@@ -70,9 +70,9 @@ export default function StoreManagementPage() {
     e.preventDefault()
     setSaving(true)
 
-    const { data: claimsData } = await supabase.auth.getClaims()
-    if (!claimsData?.claims) return
-    const userId = claimsData.claims.sub as string
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return
+    const userId = user.id as string
 
     // Store as a JSON object with a text field so it works with JSONB column
     const workingHoursObj = { text: form.working_hours }

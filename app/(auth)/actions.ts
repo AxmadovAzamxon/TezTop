@@ -24,8 +24,8 @@ export async function login(formData: FormData) {
   }
 
   // Check user role to redirect appropriately
-  const { data: claimsData } = await supabase.auth.getClaims()
-  const userId = claimsData?.claims?.sub as string
+  const { data: { user } } = await supabase.auth.getUser()
+  const userId = user?.id as string
 
   if (userId) {
     const { data: profile } = await supabase

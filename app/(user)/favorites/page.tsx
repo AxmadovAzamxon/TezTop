@@ -6,11 +6,11 @@ import { getServerLanguage } from '@/lib/i18n/server'
 
 export default async function FavoritesPage() {
   const supabase = await createClient()
-  const { data: claimsData } = await supabase.auth.getClaims()
+  const { data: { user } } = await supabase.auth.getUser()
   const { t } = await getServerLanguage()
 
-  if (!claimsData?.claims) redirect('/login')
-  const userId = claimsData.claims.sub as string
+  if (!user) redirect('/login')
+  const userId = user.id as string
 
   const { data: favorites } = await supabase
     .from('favorites')

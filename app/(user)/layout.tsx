@@ -8,13 +8,13 @@ export default async function UserLayout({
   children: React.ReactNode
 }) {
   const supabase = await createClient()
-  const { data: claimsData } = await supabase.auth.getClaims()
+  const { data: { user } } = await supabase.auth.getUser()
 
-  if (!claimsData?.claims) {
+  if (!user) {
     redirect('/login')
   }
 
-  const userId = claimsData.claims.sub as string
+  const userId = user.id as string
   const { data: profile } = await supabase
     .from('profiles')
     .select('*')
