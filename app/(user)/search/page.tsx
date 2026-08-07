@@ -283,7 +283,7 @@ function SearchContent() {
               <div className="relative z-10">
                 <div className="flex items-center gap-2 mb-3">
                   <Sparkles className="w-5 h-5" style={{ color: 'var(--color-accent)' }} />
-                  <h3 className="font-bold" style={{ color: 'var(--color-accent)' }}>Gemini AI Tavsiyasi</h3>
+                  <h3 className="font-bold" style={{ color: 'var(--color-accent)' }}>AI Tavsiyasi</h3>
                 </div>
                 <p className="text-sm font-medium opacity-80 leading-relaxed max-w-3xl">
                   {aiRecommendation.aiReasoning}
