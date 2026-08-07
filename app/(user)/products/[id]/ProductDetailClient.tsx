@@ -223,20 +223,7 @@ export default function ProductDetailClient({
               )}
             </div>
 
-            {/* AI Recommendation */}
-            <div className="card mb-8 border border-[var(--color-accent)]/20 shadow-md relative overflow-hidden group">
-              <div className="absolute inset-0 bg-gradient-to-br from-[var(--color-accent)]/5 to-transparent pointer-events-none" />
-              <div className="relative z-10 flex items-center gap-3 mb-3">
-                <Sparkles className="w-5 h-5 group-hover:scale-110 transition-transform" style={{ color: scoreColor }} />
-                <span className="font-bold tracking-tight" style={{ color: scoreColor }}>AI Tavsiyasi — {scoreLabel}</span>
-              </div>
-              <p className="relative z-10 text-sm opacity-80 leading-relaxed font-medium">
-                Bu mahsulot narx va sifat nisbati bo&apos;yicha <strong style={{ color: scoreColor }}>{scoreLabel.toLowerCase()}</strong> baholandi.
-                {product.warranty && ` Kafolat: ${product.warranty}.`}
-                {product.discount_percent > 0 && ` Hozirda ${product.discount_percent}% chegirmada.`}
-                {reviews.length > 0 && ` Foydalanuvchilar o'rtacha ${avgRating.toFixed(1)}/5 baho berishgan.`}
-              </p>
-            </div>
+
 
             {/* Specs */}
             {product.specifications && Object.keys(product.specifications).length > 0 && (
