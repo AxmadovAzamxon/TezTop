@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import UserNavbar from '@/components/user/UserNavbar'
+import AutoLocationTracker from '@/components/user/AutoLocationTracker'
 
 export default async function UserLayout({
   children,
@@ -43,6 +44,7 @@ export default async function UserLayout({
       </footer>
 
       <UserNavbar profile={profile} />
+      <AutoLocationTracker />
     </div>
   )
 }
