@@ -166,5 +166,12 @@
   "seller.products.specifications": "Xususiyatlar",
   "seller.products.uploadingImages": "Rasmlar yuklanmoqda...",
   "seller.products.addSuccess": "Mahsulot qo'shildi",
-  "seller.products.saveChanges": "O'zgarishlarni saqlash"
+  "seller.products.saveChanges": "O'zgarishlarni saqlash",
+  "seller.products.priceStock": "Narx va zaxira",
+  "seller.products.availability": "Sotuvda mavjudligi",
+  "seller.products.availabilityDesc": "Mahsulotni qidiruv natijalarida ko'rsatish yoki yashirish",
+  "seller.products.productName": "Mahsulot nomi *",
+  "seller.newProduct.categorySpecifications": "Kategoriya bo'yicha xususiyatlar",
+  "seller.products.specKeyPlaceholder": "Xususiyat (masalan: Rang)",
+  "seller.products.specValuePlaceholder": "Qiymat (masalan: Qora)"
 }

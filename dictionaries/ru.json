@@ -166,5 +166,12 @@
   "seller.products.specifications": "Характеристики",
   "seller.products.uploadingImages": "Загрузка фото...",
   "seller.products.addSuccess": "Товар добавлен",
-  "seller.products.saveChanges": "Сохранить изменения"
+  "seller.products.saveChanges": "Сохранить изменения",
+  "seller.products.priceStock": "Цена и наличие",
+  "seller.products.availability": "Наличие в продаже",
+  "seller.products.availabilityDesc": "Показывать или скрывать товар в результатах поиска",
+  "seller.products.productName": "Название товара *",
+  "seller.newProduct.categorySpecifications": "Характеристики категории",
+  "seller.products.specKeyPlaceholder": "Свойство (например: Цвет)",
+  "seller.products.specValuePlaceholder": "Значение (например: Черный)"
 }
