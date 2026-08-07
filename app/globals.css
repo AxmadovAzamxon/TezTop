@@ -144,13 +144,21 @@ body {
   gap: 10px;
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
   transform: scale(1.04);
   filter: brightness(1.1);
 }
 
 .btn-primary:active {
   transform: scale(0.96);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  filter: grayscale(0.5);
+  box-shadow: none;
 }
 
 .btn-secondary {
@@ -168,9 +176,15 @@ body {
   gap: 10px;
 }
 
-.btn-secondary:hover {
+.btn-secondary:hover:not(:disabled) {
   transform: scale(1.04);
   background: var(--color-border);
+}
+
+.btn-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
 }
 
 @layer components {
