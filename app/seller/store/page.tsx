@@ -145,6 +145,27 @@ export default function StoreManagementPage() {
     )
   }
 
+  const searchAddress = async () => {
+    if (!form.address.trim()) {
+      toast.error("Iltimos, manzilni kiriting")
+      return
+    }
+    toast.loading("Manzil qidirilmoqda...", { id: 'geocode' })
+    try {
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(form.address)}`)
+      const data = await res.json()
+      if (data && data.length > 0) {
+        const { lat, lon } = data[0]
+        setForm(prev => ({ ...prev, latitude: lat, longitude: lon }))
+        toast.success("Manzil topildi!", { id: 'geocode' })
+      } else {
+        toast.error("Manzil topilmadi, iltimos to'liqroq yozing", { id: 'geocode' })
+      }
+    } catch (error) {
+      toast.error("Qidirishda xatolik yuz berdi", { id: 'geocode' })
+    }
+  }
+
   if (loading) {
     return <div className="text-center py-20 opacity-60">Yuklanmoqda...</div>
   }
@@ -218,12 +239,22 @@ export default function StoreManagementPage() {
 
           <div>
             <label className="label">{t('seller.store.location' as any) || "Manzil"}</label>
-            <input
-              className="input"
-              value={form.address}
-              onChange={e => setForm({ ...form, address: e.target.value })}
-              placeholder="Toshkent sh., Chilonzor t., ..."
-            />
+            <div className="flex gap-2">
+              <input
+                className="input flex-1"
+                value={form.address}
+                onChange={e => setForm({ ...form, address: e.target.value })}
+                onKeyDown={e => { if(e.key === 'Enter') { e.preventDefault(); searchAddress(); } }}
+                placeholder="Toshkent sh., Chilonzor t., ..."
+              />
+              <button 
+                type="button" 
+                onClick={searchAddress}
+                className="btn-primary py-2 px-4 whitespace-nowrap bg-black text-white rounded-xl"
+              >
+                Xaritadan topish
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
