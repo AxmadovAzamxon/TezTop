@@ -174,5 +174,7 @@
   "seller.products.productName": "Product Name *",
   "seller.newProduct.categorySpecifications": "Category Specifications",
   "seller.products.specKeyPlaceholder": "Property (e.g. Color)",
-  "seller.products.specValuePlaceholder": "Value (e.g. Black)"
+  "seller.products.specValuePlaceholder": "Value (e.g. Black)",
+  "seller.dashboard.pending": "Your store is under review",
+  "seller.dashboard.pendingDesc": "Please wait for your store details to be approved by administrators. You cannot add new products until verified."
 }

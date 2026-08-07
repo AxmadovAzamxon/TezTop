@@ -174,5 +174,7 @@
   "seller.products.productName": "Mahsulot nomi *",
   "seller.newProduct.categorySpecifications": "Kategoriya bo'yicha xususiyatlar",
   "seller.products.specKeyPlaceholder": "Xususiyat (masalan: Rang)",
-  "seller.products.specValuePlaceholder": "Qiymat (masalan: Qora)"
+  "seller.products.specValuePlaceholder": "Qiymat (masalan: Qora)",
+  "seller.dashboard.pending": "Do'koningiz tekshiruvda",
+  "seller.dashboard.pendingDesc": "Do'kon ma'lumotlari adminlar tomonidan tasdiqlanishini kuting. Tasdiqlanmaguncha yangi mahsulot qo'sha olmaysiz."
 }

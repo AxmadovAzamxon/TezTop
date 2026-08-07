@@ -174,5 +174,7 @@
   "seller.products.productName": "Название товара *",
   "seller.newProduct.categorySpecifications": "Характеристики категории",
   "seller.products.specKeyPlaceholder": "Свойство (например: Цвет)",
-  "seller.products.specValuePlaceholder": "Значение (например: Черный)"
+  "seller.products.specValuePlaceholder": "Значение (например: Черный)",
+  "seller.dashboard.pending": "Ваш магазин на проверке",
+  "seller.dashboard.pendingDesc": "Ожидайте подтверждения данных магазина администраторами. До подтверждения вы не можете добавлять товары."
 }
