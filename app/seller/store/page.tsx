@@ -66,17 +66,6 @@ export default function StoreManagementPage() {
     loadStore()
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Debounced auto-search for address
-  useEffect(() => {
-    if (!form.address.trim() || loading || !form.name) return
-    const timer = setTimeout(() => {
-      // Only auto search if we don't already have exact coordinates for this address
-      // (avoid searching on initial load)
-      searchAddress(true)
-    }, 1500)
-    return () => clearTimeout(timer)
-  }, [form.address]) // eslint-disable-line react-hooks/exhaustive-deps
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setSaving(true)
@@ -167,27 +156,6 @@ export default function StoreManagementPage() {
     )
   }
 
-  const searchAddress = async (isSilent = false) => {
-    if (!form.address.trim()) {
-      if (!isSilent) toast.error("Iltimos, manzilni kiriting")
-      return
-    }
-    if (!isSilent) toast.loading("Manzil qidirilmoqda...", { id: 'geocode' })
-    try {
-      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(form.address)}`)
-      const data = await res.json()
-      if (data && data.length > 0) {
-        const { lat, lon } = data[0]
-        setForm(prev => ({ ...prev, latitude: lat, longitude: lon }))
-        if (!isSilent) toast.success("Manzil topildi!", { id: 'geocode' })
-      } else {
-        if (!isSilent) toast.error("Manzil topilmadi, iltimos to'liqroq yozing", { id: 'geocode' })
-      }
-    } catch (error) {
-      if (!isSilent) toast.error("Qidirishda xatolik yuz berdi", { id: 'geocode' })
-    }
-  }
-
   if (loading) {
     return <div className="text-center py-20 opacity-60">Yuklanmoqda...</div>
   }
@@ -261,22 +229,12 @@ export default function StoreManagementPage() {
 
           <div>
             <label className="label">{t('seller.store.location' as any) || "Manzil"}</label>
-            <div className="flex gap-2">
-              <input
-                className="input flex-1"
-                value={form.address}
-                onChange={e => setForm({ ...form, address: e.target.value })}
-                onKeyDown={e => { if(e.key === 'Enter') { e.preventDefault(); searchAddress(false); } }}
-                placeholder="Toshkent sh., Chilonzor t., ..."
-              />
-              <button 
-                type="button" 
-                onClick={() => searchAddress(false)}
-                className="btn-primary py-2 px-4 whitespace-nowrap bg-black text-white rounded-xl"
-              >
-                Xaritadan topish
-              </button>
-            </div>
+            <input
+              className="input w-full"
+              value={form.address}
+              onChange={e => setForm({ ...form, address: e.target.value })}
+              placeholder="Toshkent sh., Chilonzor t., ..."
+            />
           </div>
 
           {/* Hidden lat/lng inputs */}
