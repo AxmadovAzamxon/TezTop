@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { Heart, MapPin, Store, Shield, Sparkles, Star, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Heart, MapPin, Store, Shield, Sparkles, Star, ChevronLeft, ChevronRight, Truck } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { toast } from 'react-hot-toast'
@@ -258,11 +258,18 @@ export default function ProductDetailClient({
                         {avgStoreRating.toFixed(1)}
                       </span>
                     </p>
-                    {store?.address && (
-                      <p className="text-xs opacity-60 flex items-center gap-1 font-medium mt-0.5">
-                        <MapPin className="w-3 h-3" /> {store.address}
+                    <div className="flex flex-col gap-1 mt-1">
+                      <p className="text-xs opacity-80 flex items-start gap-1.5 font-medium">
+                        <MapPin className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" /> 
+                        <span>{store?.address || "Manzil kiritilmagan"}</span>
                       </p>
-                    )}
+                      <p className="text-xs opacity-80 flex items-center gap-1.5 font-medium">
+                        <Truck className="w-3.5 h-3.5 flex-shrink-0" /> 
+                        <span className={store?.delivery_available ? "text-green-600 font-bold" : ""}>
+                          {store?.delivery_available ? 'Yetkazib berish mavjud' : 'Yetkazib berish yo\'q'}
+                        </span>
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
