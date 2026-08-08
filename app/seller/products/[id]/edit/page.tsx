@@ -351,7 +351,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
 
         {/* Images */}
         <div className="card space-y-5">
-          <h2 className="font-bold">{t('seller.products.images' as any) || 'Rasmlar'}</h2>
+          <h2 className="font-bold">{t('seller.products.images' as any) || 'Rasmlar'} *</h2>
           
           {/* Existing Images */}
           {existingImages.filter(img => !imagesToDelete.includes(img.id)).length > 0 && (

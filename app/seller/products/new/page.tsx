@@ -397,7 +397,7 @@ export default function NewProductPage() {
             {/* Images */}
             <div className="card space-y-5">
               <h2 className="font-bold">
-                {t("seller.products.images" as any) || "Rasmlar"}
+                {t("seller.products.images" as any) || "Rasmlar"} *
               </h2>
               <div>
                 <label className="label border-2 border-dashed border-gray-300 p-8 rounded-2xl flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors">
