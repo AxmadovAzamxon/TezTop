@@ -176,5 +176,14 @@
   "seller.products.specKeyPlaceholder": "Property (e.g. Color)",
   "seller.products.specValuePlaceholder": "Value (e.g. Black)",
   "seller.dashboard.pending": "Your store is under review",
-  "seller.dashboard.pendingDesc": "Please wait for your store details to be approved by administrators. You cannot add new products until verified."
+  "seller.dashboard.pendingDesc": "Please wait for your store details to be approved by administrators. You cannot add new products until verified.",
+  "seller.products.storeNotVerified": "Do'koningiz tasdiqlanmagan. Mahsulot qo'sha olmaysiz.",
+  "seller.products.imageRequired": "Iltimos, kamida bitta rasm yuklang.",
+  "seller.products.imageSize": "hajmi 5MB dan katta",
+  "seller.products.imageFormat": "noto'g'ri formatda. Faqat JPG, PNG, WEBP",
+  "seller.products.imageKeepOne": "Iltimos, kamida bitta rasm qoldiring yoki yuklang.",
+  "seller.products.updateSuccess": "Mahsulot ma'lumotlari yangilandi!",
+  "seller.products.currentImages": "Joriy rasmlar:",
+  "seller.products.addImageMax": "Yangi rasm qo'shish (Max 5 MB)",
+  "common.main": "Asosiy"
 }

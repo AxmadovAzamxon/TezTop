@@ -148,7 +148,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
 
     const remainingImages = existingImages.filter(img => !imagesToDelete.includes(img.id)).length;
     if (remainingImages + newImages.length === 0) {
-      toast.error("Iltimos, kamida bitta rasm qoldiring yoki yuklang.");
+      toast.error(t('seller.products.imageKeepOne' as any) || "Iltimos, kamida bitta rasm qoldiring yoki yuklang.");
       setLoading(false);
       return;
     }
@@ -356,7 +356,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
           {/* Existing Images */}
           {existingImages.filter(img => !imagesToDelete.includes(img.id)).length > 0 && (
             <div className="mb-4">
-              <p className="text-sm opacity-60 mb-2">Joriy rasmlar:</p>
+              <p className="text-sm opacity-60 mb-2">{t('seller.products.currentImages' as any) || 'Joriy rasmlar:'}</p>
               <div className="grid grid-cols-4 sm:grid-cols-5 gap-3">
                 {existingImages.filter(img => !imagesToDelete.includes(img.id)).map((img) => (
                   <div key={img.id} className="relative aspect-square rounded-xl overflow-hidden group border border-gray-200">
@@ -369,7 +369,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                       <X className="w-3 h-3" />
                     </button>
                     {img.is_primary && (
-                      <span className="absolute bottom-1 left-1 bg-black/60 text-white text-[10px] px-1.5 py-0.5 rounded font-medium">Asosiy</span>
+                      <span className="absolute bottom-1 left-1 bg-black/60 text-white text-[10px] px-1.5 py-0.5 rounded font-medium">{t('common.main' as any) || 'Asosiy'}</span>
                     )}
                   </div>
                 ))}
@@ -380,7 +380,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
           <div>
             <label className="label border-2 border-dashed border-gray-300 p-8 rounded-2xl flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors">
               <Plus className="w-8 h-8 text-gray-400 mb-2" />
-              <span className="text-sm text-gray-500 font-medium">{t('seller.products.addImage' as any) || "Yangi rasm qo'shish (Max 5 MB)"}</span>
+              <span className="text-sm text-gray-500 font-medium">{t('seller.products.addImage' as any) || t('seller.products.addImageMax' as any) || "Yangi rasm qo'shish (Max 5 MB)"}</span>
               <input 
                 type="file" 
                 className="hidden" 
@@ -391,11 +391,11 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                     const newFiles = Array.from(e.target.files)
                     const validFiles = newFiles.filter(f => {
                       if (f.size > 5 * 1024 * 1024) {
-                        toast.error(`${f.name} hajmi 5MB dan katta`)
+                        toast.error(`${f.name} ${t('seller.products.imageSize' as any) || 'hajmi 5MB dan katta'}`)
                         return false
                       }
                       if (!['image/jpeg', 'image/png', 'image/webp', 'image/jpg'].includes(f.type)) {
-                        toast.error(`${f.name} noto'g'ri formatda. Faqat JPG, PNG, WEBP`)
+                        toast.error(`${f.name} ${t('seller.products.imageFormat' as any) || "noto'g'ri formatda. Faqat JPG, PNG, WEBP"}`)
                         return false
                       }
                       return true

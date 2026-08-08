@@ -96,13 +96,13 @@ export default function NewProductPage() {
     if (!store) return;
 
     if (!store.is_verified) {
-      toast.error("Do'koningiz tasdiqlanmagan. Mahsulot qo'sha olmaysiz.");
+      toast.error(t('seller.products.storeNotVerified' as any) || "Do'koningiz tasdiqlanmagan. Mahsulot qo'sha olmaysiz.");
       setLoading(false);
       return;
     }
 
     if (images.length === 0) {
-      toast.error("Iltimos, kamida bitta rasm yuklang.");
+      toast.error(t('seller.products.imageRequired' as any) || "Iltimos, kamida bitta rasm yuklang.");
       setLoading(false);
       return;
     }
@@ -147,7 +147,7 @@ export default function NewProductPage() {
       .single();
 
     if (error) {
-      toast.error("Xatolik: " + error.message);
+      toast.error(`${t('common.error' as any) || 'Xatolik'}: ` + error.message);
       setLoading(false);
       return;
     }
@@ -403,7 +403,7 @@ export default function NewProductPage() {
                   <Plus className="w-8 h-8 text-gray-400 mb-2" />
                   <span className="text-sm text-gray-500 font-medium">
                     {t("seller.products.addImage" as any) ||
-                      "Yangi rasm qo'shish (Max 5 MB)"}
+                      t('seller.products.addImageMax' as any) || "Yangi rasm qo'shish (Max 5 MB)"}
                   </span>
                   <input
                     type="file"
@@ -416,7 +416,7 @@ export default function NewProductPage() {
 
                         const validFiles = newFiles.filter((f) => {
                           if (f.size > 5 * 1024 * 1024) {
-                            toast.error(`${f.name} hajmi 5MB dan katta`);
+                            toast.error(`${f.name} ${t('seller.products.imageSize' as any) || 'hajmi 5MB dan katta'}`);
                             return false;
                           }
                           if (
@@ -428,7 +428,7 @@ export default function NewProductPage() {
                             ].includes(f.type)
                           ) {
                             toast.error(
-                              `${f.name} noto'g'ri formatda. Faqat JPG, PNG, WEBP`,
+                              `${f.name} ${t('seller.products.imageFormat' as any) || "noto'g'ri formatda. Faqat JPG, PNG, WEBP"}`,
                             );
                             return false;
                           }
@@ -475,9 +475,7 @@ export default function NewProductPage() {
                         <X className="w-3 h-3" />
                       </button>
                       {i === 0 && (
-                        <span className="absolute bottom-1 left-1 bg-black/60 text-white text-[10px] px-1.5 py-0.5 rounded font-medium">
-                          Asosiy
-                        </span>
+                        <span className="absolute bottom-1 left-1 bg-black/60 text-white text-[10px] px-1.5 py-0.5 rounded font-medium">{t('common.main' as any) || 'Asosiy'}</span>
                       )}
                     </div>
                   ))}

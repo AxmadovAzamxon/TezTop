@@ -176,5 +176,14 @@
   "seller.products.specKeyPlaceholder": "Xususiyat (masalan: Rang)",
   "seller.products.specValuePlaceholder": "Qiymat (masalan: Qora)",
   "seller.dashboard.pending": "Do'koningiz tekshiruvda",
-  "seller.dashboard.pendingDesc": "Do'kon ma'lumotlari adminlar tomonidan tasdiqlanishini kuting. Tasdiqlanmaguncha yangi mahsulot qo'sha olmaysiz."
+  "seller.dashboard.pendingDesc": "Do'kon ma'lumotlari adminlar tomonidan tasdiqlanishini kuting. Tasdiqlanmaguncha yangi mahsulot qo'sha olmaysiz.",
+  "seller.products.storeNotVerified": "Do'koningiz tasdiqlanmagan. Mahsulot qo'sha olmaysiz.",
+  "seller.products.imageRequired": "Iltimos, kamida bitta rasm yuklang.",
+  "seller.products.imageSize": "hajmi 5MB dan katta",
+  "seller.products.imageFormat": "noto'g'ri formatda. Faqat JPG, PNG, WEBP",
+  "seller.products.imageKeepOne": "Iltimos, kamida bitta rasm qoldiring yoki yuklang.",
+  "seller.products.updateSuccess": "Mahsulot ma'lumotlari yangilandi!",
+  "seller.products.currentImages": "Joriy rasmlar:",
+  "seller.products.addImageMax": "Yangi rasm qo'shish (Max 5 MB)",
+  "common.main": "Asosiy"
 }
