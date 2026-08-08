@@ -272,13 +272,13 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
           <h2 className="font-bold">{t('seller.products.basicInfo' as any) || "Asosiy ma'lumotlar"}</h2>
 
           <div>
-            <label className="label">{t('seller.products.productName' as any) || 'Mahsulot nomi *'}</label>
+            <label className="label">{t('seller.products.productName' as any) || 'Mahsulot nomi'} *</label>
             <input className="input" required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
           </div>
 
           <div>
             <label className="label">{t('seller.products.description' as any) || 'Tavsif'} *</label>
-            <textarea className="input min-h-[100px] resize-y" required value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
+            <textarea required className="input min-h-[100px] resize-y" required value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
           </div>
 
           <div>
@@ -334,7 +334,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
 
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <label className="label">{t('seller.products.price' as any) || "Narx (so'm) *"}</label>
+              <label className="label">{t('seller.products.price' as any) || "Narx (so'm)"} *</label>
               <input className="input" type="number" required min="0" step="100" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} />
             </div>
             <div>

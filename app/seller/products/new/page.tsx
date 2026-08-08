@@ -249,7 +249,7 @@ export default function NewProductPage() {
 
               <div>
                 <label className="label">
-                  {t("seller.products.name" as any) || "Mahsulot nomi *"}
+                  {t("seller.products.name" as any) || "Mahsulot nomi"} *
                 </label>
                 <input
                   className="input"
@@ -265,9 +265,10 @@ export default function NewProductPage() {
 
               <div>
                 <label className="label">
-                  {t("seller.products.description" as any) || "Tavsif"}
+                  {t("seller.products.description" as any) || "Tavsif"} *
                 </label>
                 <textarea
+                  required
                   className="input min-h-[100px] resize-y"
                   value={form.description}
                   onChange={(e) =>
@@ -345,7 +346,7 @@ export default function NewProductPage() {
               <div className="grid grid-cols-3 gap-4">
                 <div>
                   <label className="label">
-                    {t("seller.products.price" as any) || "Narx *"}
+                    {t("seller.products.price" as any) || "Narx"} *
                   </label>
                   <input
                     className="input"
@@ -362,7 +363,7 @@ export default function NewProductPage() {
                 </div>
                 <div>
                   <label className="label">
-                    {t("seller.products.discount" as any) || "Chegirma %"}
+                    {t("seller.products.discount" as any) || "Chegirma %"} *
                   </label>
                   <input
                     className="input"
@@ -377,7 +378,7 @@ export default function NewProductPage() {
                 </div>
                 <div>
                   <label className="label">
-                    {t("seller.products.stock" as any) || "Zaxira soni"}
+                    {t("seller.products.stock" as any) || "Zaxira soni"} *
                   </label>
                   <input
                     className="input"
