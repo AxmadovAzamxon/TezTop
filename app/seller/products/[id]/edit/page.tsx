@@ -278,7 +278,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
 
           <div>
             <label className="label">{t('seller.products.description' as any) || 'Tavsif'} *</label>
-            <textarea required className="input min-h-[100px] resize-y" required value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
+            <textarea required className="input min-h-[100px] resize-y" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
           </div>
 
           <div>
