@@ -8,6 +8,7 @@ import { toast } from 'react-hot-toast'
 import Link from 'next/link'
 
 import { useLanguage } from '@/lib/i18n/LanguageContext'
+import { CATEGORY_FIELDS_BY_SLUG, DEFAULT_CATEGORY_FIELDS } from "@/lib/constants/categoryFields";
 
 export default function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
@@ -83,25 +84,28 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
         }
 
         // Fetch category fields if category_id exists
-        if (p.category_id) {
-          const { data: fieldsData } = await supabase.from('category_fields')
-            .select('*')
-            .eq('category_id', p.category_id)
-            
-          if (fieldsData) {
-            setCategoryFields(fieldsData)
-            const initialDynSpecs: Record<string, string> = {}
-            fieldsData.forEach(f => {
-              // try to extract from specsObj if it exists, matching either key or name
-              const val = specsObj[f.field_name] || specsObj[f.field_key] || ''
-              initialDynSpecs[f.field_key] = val
-              
-              // remove from specsObj so it doesn't appear in manual specs
-              delete specsObj[f.field_name]
-              delete specsObj[f.field_key]
-            })
-            setDynamicSpecs(initialDynSpecs)
+        if (p.category_id && catData) {
+          const selectedCategory = catData.find(c => c.id === p.category_id);
+          
+          let fieldsData: any[] = [];
+          if (selectedCategory && selectedCategory.slug) {
+            fieldsData = CATEGORY_FIELDS_BY_SLUG[selectedCategory.slug] || DEFAULT_CATEGORY_FIELDS;
+          } else {
+            fieldsData = DEFAULT_CATEGORY_FIELDS;
           }
+
+          setCategoryFields(fieldsData)
+          const initialDynSpecs: Record<string, string> = {}
+          fieldsData.forEach(f => {
+            // try to extract from specsObj if it exists, matching either key or name
+            const val = specsObj[f.field_name] || specsObj[f.field_key] || ''
+            initialDynSpecs[f.field_key] = val
+            
+            // remove from specsObj so it doesn't appear in manual specs
+            delete specsObj[f.field_name]
+            delete specsObj[f.field_key]
+          })
+          setDynamicSpecs(initialDynSpecs)
         }
 
         // The remaining specs are manual specs
@@ -118,23 +122,25 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
 
   // Handle category change to load dynamic fields
   useEffect(() => {
-    if (form.category_id && !initialLoading) {
-      supabase.from('category_fields')
-        .select('*')
-        .eq('category_id', form.category_id)
-        .then(({ data }) => {
-          if (data) {
-            setCategoryFields(data)
-            const initial: Record<string, string> = {}
-            data.forEach(field => {
-              // preserve existing if switching back, or empty
-              initial[field.field_key] = dynamicSpecs[field.field_key] || ''
-            })
-            setDynamicSpecs(initial)
-          }
-        })
+    if (form.category_id && !initialLoading && categories.length > 0) {
+      const selectedCategory = categories.find(c => c.id === form.category_id);
+      
+      let fields: any[] = [];
+      if (selectedCategory && selectedCategory.slug) {
+        fields = CATEGORY_FIELDS_BY_SLUG[selectedCategory.slug] || DEFAULT_CATEGORY_FIELDS;
+      } else {
+        fields = DEFAULT_CATEGORY_FIELDS;
+      }
+
+      setCategoryFields(fields)
+      const initial: Record<string, string> = {}
+      fields.forEach(field => {
+        // preserve existing if switching back, or empty
+        initial[field.field_key] = dynamicSpecs[field.field_key] || ''
+      })
+      setDynamicSpecs(initial)
     }
-  }, [form.category_id, initialLoading]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [form.category_id, initialLoading, categories]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

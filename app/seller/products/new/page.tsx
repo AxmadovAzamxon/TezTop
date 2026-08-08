@@ -7,6 +7,7 @@ import { Package, Save, Plus, X } from "lucide-react";
 import { toast } from "react-hot-toast";
 
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { CATEGORY_FIELDS_BY_SLUG, DEFAULT_CATEGORY_FIELDS } from "@/lib/constants/categoryFields";
 
 export default function NewProductPage() {
   const supabase = createClient();
@@ -53,27 +54,28 @@ export default function NewProductPage() {
 
   // Fetch category fields when category_id changes
   useEffect(() => {
-    if (form.category_id) {
-      supabase
-        .from("category_fields")
-        .select("*")
-        .eq("category_id", form.category_id)
-        .then(({ data }) => {
-          if (data) {
-            setCategoryFields(data);
-            // Initialize dynamic specs state
-            const initial: Record<string, string> = {};
-            data.forEach((field) => {
-              initial[field.field_key] = "";
-            });
-            setDynamicSpecs(initial);
-          }
-        });
+    if (form.category_id && categories.length > 0) {
+      const selectedCategory = categories.find(c => c.id === form.category_id);
+      
+      let fields: any[] = [];
+      if (selectedCategory && selectedCategory.slug) {
+        fields = CATEGORY_FIELDS_BY_SLUG[selectedCategory.slug] || DEFAULT_CATEGORY_FIELDS;
+      } else {
+        fields = DEFAULT_CATEGORY_FIELDS;
+      }
+
+      setCategoryFields(fields);
+      // Initialize dynamic specs state
+      const initial: Record<string, string> = {};
+      fields.forEach((field) => {
+        initial[field.field_key] = "";
+      });
+      setDynamicSpecs(initial);
     } else {
       setCategoryFields([]);
       setDynamicSpecs({});
     }
-  }, [form.category_id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [form.category_id, categories]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
