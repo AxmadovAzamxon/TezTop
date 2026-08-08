@@ -58,7 +58,6 @@ export default function NewProductPage() {
         .from("category_fields")
         .select("*")
         .eq("category_id", form.category_id)
-        .order("display_order")
         .then(({ data }) => {
           if (data) {
             setCategoryFields(data);

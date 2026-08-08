@@ -87,7 +87,6 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
           const { data: fieldsData } = await supabase.from('category_fields')
             .select('*')
             .eq('category_id', p.category_id)
-            .order('display_order')
             
           if (fieldsData) {
             setCategoryFields(fieldsData)
