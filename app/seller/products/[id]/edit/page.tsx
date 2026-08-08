@@ -294,8 +294,8 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
 
         {/* Dynamic Category Fields */}
         {categoryFields.length > 0 && (
-          <div className="card space-y-5 border-l-4 border-blue-500">
-            <h2 className="text-xl font-bold mb-4">{t('seller.newProduct.categorySpecifications' as any) || "2-Qadam: Kategoriya bo'yicha xususiyatlar"}</h2>
+          <div className="card space-y-5">
+            <h2 className="font-bold">{t('seller.products.specifications' as any) || 'Xususiyatlar'}</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {categoryFields.map((field) => (
                 <div key={field.id}>

@@ -240,12 +240,53 @@ export default function NewProductPage() {
 
         {form.category_id && (
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            {/* Basic info */}
+            <div className="card space-y-5">
+              <h2 className="font-bold">
+                {t("seller.products.basicInfo" as any) ||
+                  "3-Qadam: Asosiy ma'lumotlar"}
+              </h2>
+
+              <div>
+                <label className="label">
+                  {t("seller.products.name" as any) || "Mahsulot nomi *"}
+                </label>
+                <input
+                  className="input"
+                  required
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  placeholder={
+                    t("seller.products.name" as any) ||
+                    "Masalan: Apple AirPods Pro 2"
+                  }
+                />
+              </div>
+
+              <div>
+                <label className="label">
+                  {t("seller.products.description" as any) || "Tavsif"}
+                </label>
+                <textarea
+                  className="input min-h-[100px] resize-y"
+                  value={form.description}
+                  onChange={(e) =>
+                    setForm({ ...form, description: e.target.value })
+                  }
+                  placeholder={
+                    t("seller.products.description" as any) ||
+                    "Mahsulot haqida batafsil..."
+                  }
+                />
+              </div>
+            </div>
+
             {/* Dynamic Category Fields */}
             {categoryFields.length > 0 && (
-              <div className="card space-y-5 border-l-4 border-blue-500">
-                <h2 className="text-xl font-bold mb-4">
-                  {t("seller.newProduct.categorySpecifications" as any) ||
-                    "2-Qadam: Kategoriya bo'yicha xususiyatlar"}
+              <div className="card space-y-5">
+                <h2 className="font-bold">
+                  {t("seller.products.specifications" as any) ||
+                    "Xususiyatlar"}
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {categoryFields.map((field) => (
@@ -294,47 +335,6 @@ export default function NewProductPage() {
                 </div>
               </div>
             )}
-
-            {/* Basic info */}
-            <div className="card space-y-5">
-              <h2 className="font-bold">
-                {t("seller.products.basicInfo" as any) ||
-                  "3-Qadam: Asosiy ma'lumotlar"}
-              </h2>
-
-              <div>
-                <label className="label">
-                  {t("seller.products.name" as any) || "Mahsulot nomi *"}
-                </label>
-                <input
-                  className="input"
-                  required
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder={
-                    t("seller.products.name" as any) ||
-                    "Masalan: Apple AirPods Pro 2"
-                  }
-                />
-              </div>
-
-              <div>
-                <label className="label">
-                  {t("seller.products.description" as any) || "Tavsif"}
-                </label>
-                <textarea
-                  className="input min-h-[100px] resize-y"
-                  value={form.description}
-                  onChange={(e) =>
-                    setForm({ ...form, description: e.target.value })
-                  }
-                  placeholder={
-                    t("seller.products.description" as any) ||
-                    "Mahsulot haqida batafsil..."
-                  }
-                />
-              </div>
-            </div>
 
             {/* Pricing */}
             <div className="card space-y-5">
