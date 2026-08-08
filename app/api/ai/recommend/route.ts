@@ -1,8 +1,17 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { askGeminiForRecommendations } from '@/lib/ai/gemini'
 
+import { createClient } from '@/lib/supabase/server'
+
 export async function POST(req: NextRequest) {
   try {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
     const { query, products } = await req.json()
     if (!query) {
       return NextResponse.json({ error: 'Query is required' }, { status: 400 })

@@ -21,10 +21,7 @@ export default async function SellerLayout({
     .eq('id', userId)
     .single()
 
-  // Verify seller role
-  if (profile?.role !== 'seller') {
-    redirect('/home')
-  }
+  // Role check is relaxed to allow users to create a store first
 
   // Get seller's store
   const { data: store } = await supabase

@@ -1,7 +1,32 @@
-import { type NextRequest } from 'next/server'
+import { type NextRequest, NextResponse } from 'next/server'
 import { updateSession } from '@/lib/supabase/proxy'
 
+const rateLimitMap = new Map<string, { count: number, timestamp: number }>()
+
 export async function middleware(request: NextRequest) {
+  // Basic rate limiting for sensitive routes
+  const path = request.nextUrl.pathname
+  if (path.startsWith('/api/') || path.startsWith('/login') || path.startsWith('/signup')) {
+    const ip = request.headers.get('x-forwarded-for') || 'unknown'
+    const now = Date.now()
+    const windowMs = 60000 // 1 minute
+    const limit = path.startsWith('/api/ai') ? 10 : 30 // AI gets 10/min, Auth gets 30/min
+    
+    const record = rateLimitMap.get(ip)
+    if (record) {
+      if (now - record.timestamp > windowMs) {
+        rateLimitMap.set(ip, { count: 1, timestamp: now })
+      } else {
+        record.count++
+        if (record.count > limit) {
+          return new NextResponse('Too Many Requests. Iltimos, birozdan so\'ng qayta urinib ko\'ring.', { status: 429 })
+        }
+      }
+    } else {
+      rateLimitMap.set(ip, { count: 1, timestamp: now })
+    }
+  }
+
   return await updateSession(request)
 }
 

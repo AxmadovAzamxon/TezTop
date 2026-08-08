@@ -258,7 +258,7 @@ export default async function HomePage() {
                       <img src={primaryImage} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center bg-gray-50/50">
-                        <img src="https://api.iconify.design/noto/open-box.svg" alt="Empty" className="w-12 h-12 opacity-50" />
+                        <img src="https://api.iconify.design/noto/package.svg" alt="Empty" className="w-12 h-12 opacity-50" />
                       </div>
                     )}
                     {p.discount_percent > 0 && (

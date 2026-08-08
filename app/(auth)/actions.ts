@@ -4,20 +4,37 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { headers } from 'next/headers'
+import { z } from 'zod'
+
+const loginSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(6),
+})
+
+const signupSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(6),
+  full_name: z.string().min(2).max(100),
+})
 
 export async function login(formData: FormData) {
   const supabase = await createClient()
 
-  const data = {
+  const rawData = {
     email: formData.get('email') as string,
     password: formData.get('password') as string,
   }
 
-  const { error } = await supabase.auth.signInWithPassword(data)
+  const result = loginSchema.safeParse(rawData)
+  if (!result.success) {
+    redirect('/login?error=' + encodeURIComponent('Yaroqsiz email yoki parol formati'))
+  }
+
+  const { error } = await supabase.auth.signInWithPassword(result.data)
 
   if (error) {
-    let msg = error.message
-    if (msg.includes('Invalid login credentials')) {
+    let msg = 'Xatolik yuz berdi. Iltimos, qaytadan urinib ko\'ring.'
+    if (error.message.includes('Invalid login credentials')) {
       msg = 'Email yoki parol xato'
     }
     redirect('/login?error=' + encodeURIComponent(msg))
@@ -48,48 +65,45 @@ export async function login(formData: FormData) {
 export async function signup(formData: FormData) {
   const supabase = await createClient()
 
-  const email = formData.get('email') as string
-  const password = formData.get('password') as string
-  const fullName = formData.get('full_name') as string
-  const role = (formData.get('role') as string) || 'user'
+  const rawData = {
+    email: formData.get('email') as string,
+    password: formData.get('password') as string,
+    full_name: formData.get('full_name') as string,
+  }
+
+  const result = signupSchema.safeParse(rawData)
+  if (!result.success) {
+    redirect('/signup?error=' + encodeURIComponent('Iltimos, barcha maydonlarni to\'g\'ri to\'ldiring'))
+  }
+
+  const { email, password, full_name } = result.data
 
   const { error, data: authData } = await supabase.auth.signUp({
     email,
     password,
     options: {
       data: {
-        full_name: fullName,
+        full_name,
       },
     },
   })
 
   if (error) {
-    let msg = error.message
-    if (msg === '{}' || !msg) {
-      msg = "So'rovlar soni oshib ketdi yoki xatolik yuz berdi. Iltimos, birozdan so'ng qayta urinib ko'ring yoki kiritilgan email band emasligini tekshiring."
-    } else if (msg.toLowerCase().includes('already registered')) {
+    let msg = 'Xatolik yuz berdi. Iltimos, birozdan so\'ng qayta urinib ko\'ring.'
+    if (error.message.toLowerCase().includes('already registered')) {
       msg = 'Bu akkaunt allaqachon mavjud. Iltimos, login qiling.'
     }
     redirect('/signup?error=' + encodeURIComponent(msg))
   }
 
-  // Update profile role if seller
-  if (authData.user && role === 'seller') {
-    await supabase
-      .from('profiles')
-      .update({ role: 'seller' })
-      .eq('id', authData.user.id)
-  }
-
   // Redirect to verify step
-  redirect(`/signup?verify=true&email=${encodeURIComponent(email)}&role=${role}`)
+  redirect(`/signup?verify=true&email=${encodeURIComponent(email)}`)
 }
 
 export async function verifySignupOtp(formData: FormData) {
   const supabase = await createClient()
   const email = formData.get('email') as string
   const token = formData.get('code') as string
-  const role = formData.get('role') as string
 
   const { error } = await supabase.auth.verifyOtp({
     email,
@@ -98,28 +112,23 @@ export async function verifySignupOtp(formData: FormData) {
   })
 
   if (error) {
-    redirect(`/signup?verify=true&email=${encodeURIComponent(email)}&role=${role}&error=${encodeURIComponent('Kod xato yoki eskirgan')}`)
+    redirect(`/signup?verify=true&email=${encodeURIComponent(email)}&error=${encodeURIComponent('Kod xato yoki eskirgan')}`)
   }
 
   revalidatePath('/', 'layout')
-
-  if (role === 'seller') {
-    redirect('/seller/dashboard')
-  }
   redirect('/home')
 }
 
 export async function resendSignupOtp(formData: FormData) {
   const supabase = await createClient()
   const email = formData.get('email') as string
-  const role = formData.get('role') as string
 
   await supabase.auth.resend({
     type: 'signup',
     email,
   })
 
-  redirect(`/signup?verify=true&email=${encodeURIComponent(email)}&role=${role}&message=${encodeURIComponent('Yangi kod yuborildi')}`)
+  redirect(`/signup?verify=true&email=${encodeURIComponent(email)}&message=${encodeURIComponent('Yangi kod yuborildi')}`)
 }
 
 export async function signInWithGoogle() {

@@ -33,8 +33,9 @@ export async function askGeminiForRecommendations(
       : 'Baho berilmagan',
   }))
 
+  const sanitizedQuery = userQuery.replace(/[{}[\]"'`\\]/g, '').substring(0, 200)
   const prompt = `Siz TEZTOP platformasining aqlli AI xarid yordamchisiz.
-Foydalanuvchi so'rovi: "${userQuery}"
+Foydalanuvchi so'rovi: "${sanitizedQuery}"
 
 Mavjud mahsulotlar ro'yxati:
 ${JSON.stringify(formattedProducts, null, 2)}
@@ -57,10 +58,13 @@ Javobni FAQAT QUYIDAGI JSON formatida qaytaring (hech qanday boshqa matn qo'shma
   const modelName = process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite'
   try {
     let res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`,
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
@@ -74,10 +78,13 @@ Javobni FAQAT QUYIDAGI JSON formatida qaytaring (hech qanday boshqa matn qo'shma
     // Fallback if 2.0-flash is not available for standard API key
     if (!res.ok) {
       res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent`,
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey
+          },
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
             generationConfig: {

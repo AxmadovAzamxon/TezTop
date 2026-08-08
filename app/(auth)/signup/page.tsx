@@ -14,13 +14,11 @@ function SignupContent() {
   const searchParams = useSearchParams()
   const error = searchParams.get('error')
   const message = searchParams.get('message')
-  const defaultRole = searchParams.get('role') || 'user'
   const isVerify = searchParams.get('verify') === 'true'
   const email = searchParams.get('email') || ''
 
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [role, setRole] = useState(defaultRole)
   const [timer, setTimer] = useState(120)
   const [agreed, setAgreed] = useState(false)
 
@@ -55,7 +53,6 @@ function SignupContent() {
 
         <form action={(formData) => { setLoading(true); verifySignupOtp(formData) }} className="space-y-5">
           <input type="hidden" name="email" value={email} />
-          <input type="hidden" name="role" value={role} />
           
           <div>
             <label htmlFor="code" className="label text-center">6 xonali kod</label>
@@ -77,7 +74,6 @@ function SignupContent() {
 
         <form action={(formData) => { setTimer(120); resendSignupOtp(formData) }} className="mt-6 text-center">
           <input type="hidden" name="email" value={email} />
-          <input type="hidden" name="role" value={role} />
           <button 
             type="submit" 
             disabled={timer > 0} 
@@ -108,34 +104,6 @@ function SignupContent() {
         </div>
       )}
 
-      {/* Role selector */}
-      <div className="flex gap-3 mb-6">
-        <button
-          type="button"
-          onClick={() => setRole('user')}
-          className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl border-2 transition-all text-sm font-medium ${
-            role === 'user'
-              ? 'border-[var(--color-accent)] bg-[var(--color-accent)]/5'
-              : 'border-[var(--color-border)] hover:border-[var(--color-accent)]/30'
-          }`}
-        >
-          <User className="w-4 h-4" />
-          Xaridor
-        </button>
-        <button
-          type="button"
-          onClick={() => setRole('seller')}
-          className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl border-2 transition-all text-sm font-medium ${
-            role === 'seller'
-              ? 'border-[var(--color-accent)] bg-[var(--color-accent)]/5'
-              : 'border-[var(--color-border)] hover:border-[var(--color-accent)]/30'
-          }`}
-        >
-          <Store className="w-4 h-4" />
-          Sotuvchi
-        </button>
-      </div>
-
       <form
         action={async (formData) => {
           setLoading(true)
@@ -144,7 +112,6 @@ function SignupContent() {
         }}
         className="space-y-5"
       >
-        <input type="hidden" name="role" value={role} />
 
         <div>
           <label htmlFor="full_name" className="label">To&apos;liq ism</label>

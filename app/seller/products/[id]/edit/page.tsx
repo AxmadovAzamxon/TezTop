@@ -26,15 +26,36 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
     price: '', discount_percent: '0', stock_count: '1',
     condition: 'new', warranty: '', is_available: true,
   })
+  
+  // Image states
+  const [existingImages, setExistingImages] = useState<any[]>([])
+  const [imagesToDelete, setImagesToDelete] = useState<string[]>([])
+  const [newImages, setNewImages] = useState<File[]>([])
+  const [newImageUrls, setNewImageUrls] = useState<string[]>([])
 
   useEffect(() => {
     async function loadData() {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) return
+
+      const { data: store } = await supabase.from('stores').select('id').eq('seller_id', user.id).single()
+      if (!store) {
+        router.push('/seller/dashboard')
+        return
+      }
+
       // Load categories
       const { data: catData } = await supabase.from('categories').select('id, name, name_uz, slug').order('name')
       if (catData) setCategories(catData)
 
       // Load product
-      const { data: p } = await supabase.from('products').select('*').eq('id', id).single()
+      const { data: p } = await supabase.from('products').select('*').eq('id', id).eq('store_id', store.id).single()
+      if (!p) {
+        toast.error("Mahsulot topilmadi yoki sizga tegishli emas")
+        router.push('/seller/products')
+        return
+      }
+      
       if (p) {
         setForm({
           name: p.name || '',
@@ -49,6 +70,12 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
           warranty: p.warranty || '',
           is_available: p.is_available ?? true,
         })
+
+        // Fetch existing images
+        const { data: imgData } = await supabase.from('product_images').select('*').eq('product_id', id).order('sort_order')
+        if (imgData) {
+          setExistingImages(imgData)
+        }
 
         let specsObj: Record<string, string> = {}
         if (p.specifications && typeof p.specifications === 'object') {
@@ -147,6 +174,48 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
       toast.error('Xatolik: ' + error.message)
       setLoading(false)
       return
+    }
+
+    // Handle Image Deletions
+    if (imagesToDelete.length > 0) {
+      // Delete from storage
+      const { data: filesToDelete } = await supabase.from('product_images').select('image_url').in('id', imagesToDelete)
+      if (filesToDelete) {
+        const filePaths = filesToDelete.map(f => {
+          const urlParts = f.image_url.split('/')
+          return `${id}/${urlParts[urlParts.length - 1]}`
+        })
+        if (filePaths.length > 0) {
+          await supabase.storage.from('products').remove(filePaths)
+        }
+      }
+      // Delete from DB
+      await supabase.from('product_images').delete().in('id', imagesToDelete)
+    }
+
+    // Handle New Image Uploads
+    if (newImages.length > 0) {
+      toast.loading('Yangi rasmlar yuklanmoqda...', { id: 'image-upload' })
+      const currentImageCount = existingImages.filter(img => !imagesToDelete.includes(img.id)).length
+
+      for (let i = 0; i < newImages.length; i++) {
+        const file = newImages[i]
+        const fileExt = file.name.split('.').pop()
+        const fileName = `${id}/${Math.random()}.${fileExt}`
+
+        const { error: uploadError } = await supabase.storage.from('products').upload(fileName, file)
+        if (uploadError) continue
+
+        const { data: { publicUrl } } = supabase.storage.from('products').getPublicUrl(fileName)
+
+        await supabase.from('product_images').insert({
+          product_id: id,
+          image_url: publicUrl,
+          is_primary: currentImageCount === 0 && i === 0,
+          sort_order: currentImageCount + i
+        })
+      }
+      toast.dismiss('image-upload')
     }
 
     toast.success(t('seller.products.addSuccess' as any) || 'Mahsulot ma\'lumotlari yangilandi!')
@@ -340,6 +409,94 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
               )}
             </div>
           ))}
+        </div>
+
+        {/* Images */}
+        <div className="card space-y-5">
+          <h2 className="font-bold">{t('seller.products.images' as any) || 'Rasmlar'}</h2>
+          
+          {/* Existing Images */}
+          {existingImages.filter(img => !imagesToDelete.includes(img.id)).length > 0 && (
+            <div className="mb-4">
+              <p className="text-sm opacity-60 mb-2">Joriy rasmlar:</p>
+              <div className="grid grid-cols-4 sm:grid-cols-5 gap-3">
+                {existingImages.filter(img => !imagesToDelete.includes(img.id)).map((img) => (
+                  <div key={img.id} className="relative aspect-square rounded-xl overflow-hidden group border border-gray-200">
+                    <img src={img.image_url} alt="Product" className="w-full h-full object-cover" />
+                    <button 
+                      type="button"
+                      onClick={() => setImagesToDelete([...imagesToDelete, img.id])}
+                      className="absolute top-1 right-1 w-6 h-6 bg-red-500 rounded-full text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                    {img.is_primary && (
+                      <span className="absolute bottom-1 left-1 bg-black/60 text-white text-[10px] px-1.5 py-0.5 rounded font-medium">Asosiy</span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div>
+            <label className="label border-2 border-dashed border-gray-300 p-8 rounded-2xl flex flex-col items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors">
+              <Plus className="w-8 h-8 text-gray-400 mb-2" />
+              <span className="text-sm text-gray-500 font-medium">{t('seller.products.addImage' as any) || "Yangi rasm qo'shish (Max 5 MB)"}</span>
+              <input 
+                type="file" 
+                className="hidden" 
+                multiple 
+                accept="image/jpeg, image/png, image/webp"
+                onChange={(e) => {
+                  if (e.target.files) {
+                    const newFiles = Array.from(e.target.files)
+                    const validFiles = newFiles.filter(f => {
+                      if (f.size > 5 * 1024 * 1024) {
+                        toast.error(`${f.name} hajmi 5MB dan katta`)
+                        return false
+                      }
+                      if (!['image/jpeg', 'image/png', 'image/webp', 'image/jpg'].includes(f.type)) {
+                        toast.error(`${f.name} noto'g'ri formatda. Faqat JPG, PNG, WEBP`)
+                        return false
+                      }
+                      return true
+                    })
+                    setNewImages([...newImages, ...validFiles])
+                    const newUrls = validFiles.map(f => URL.createObjectURL(f))
+                    setNewImageUrls([...newImageUrls, ...newUrls])
+                  }
+                }} 
+              />
+            </label>
+          </div>
+          
+          {newImageUrls.length > 0 && (
+            <div className="mt-4">
+              <p className="text-sm opacity-60 mb-2">Yangi qo'shiladigan rasmlar:</p>
+              <div className="grid grid-cols-4 sm:grid-cols-5 gap-3">
+                {newImageUrls.map((url, i) => (
+                  <div key={i} className="relative aspect-square rounded-xl overflow-hidden group border border-gray-200">
+                    <img src={url} alt={`Preview ${i}`} className="w-full h-full object-cover" />
+                    <button 
+                      type="button"
+                      onClick={() => {
+                        const updatedImages = [...newImages]
+                        const updatedUrls = [...newImageUrls]
+                        updatedImages.splice(i, 1)
+                        updatedUrls.splice(i, 1)
+                        setNewImages(updatedImages)
+                        setNewImageUrls(updatedUrls)
+                      }}
+                      className="absolute top-1 right-1 w-6 h-6 bg-red-500 rounded-full text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         <button type="submit" disabled={loading} className="btn-primary w-full justify-center">

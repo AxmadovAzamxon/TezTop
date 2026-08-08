@@ -13,7 +13,22 @@ export async function switchRole(newRole: 'user' | 'seller') {
 
   const userId = user.id as string
 
-  // Update profile role in Supabase
+  if (newRole === 'seller') {
+    // Check if store exists
+    const { data: store } = await supabase
+      .from('stores')
+      .select('id')
+      .eq('seller_id', userId)
+      .single()
+
+    if (!store) {
+      // User doesn't have a store yet, so don't update role.
+      // Redirect them to dashboard where they'll be prompted to create one.
+      return '/seller/dashboard'
+    }
+  }
+
+  // Only update profile role if they have a store (or if switching to 'user')
   const { error } = await supabase
     .from('profiles')
     .update({ role: newRole })
@@ -27,18 +42,7 @@ export async function switchRole(newRole: 'user' | 'seller') {
   revalidatePath('/', 'layout')
 
   if (newRole === 'seller') {
-    // Check if store exists
-    const { data: store } = await supabase
-      .from('stores')
-      .select('id')
-      .eq('seller_id', userId)
-      .single()
-
-    if (!store) {
-      return '/seller/store'
-    } else {
-      return '/seller/dashboard'
-    }
+    return '/seller/dashboard'
   } else {
     return '/home'
   }

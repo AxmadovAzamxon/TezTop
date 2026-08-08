@@ -12,7 +12,13 @@ export default function ProductActions({ productId }: { productId: string }) {
 
   const handleDelete = async () => {
     if (!confirm("Bu mahsulotni o'chirishni xohlaysizmi?")) return
-    const { error } = await supabase.from('products').delete().eq('id', productId)
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return
+
+    const { data: store } = await supabase.from('stores').select('id').eq('seller_id', user.id).single()
+    if (!store) return
+
+    const { error } = await supabase.from('products').delete().eq('id', productId).eq('store_id', store.id)
     if (error) {
       toast.error("O'chirishda xatolik yuz berdi: " + error.message)
     } else {

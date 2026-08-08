@@ -147,7 +147,7 @@ export default function NewProductPage() {
           product_id: newProduct.id,
           image_url: publicUrl,
           is_primary: i === 0,
-          display_order: i
+          sort_order: i
         })
       }
       toast.dismiss('image-upload')
@@ -332,14 +332,27 @@ export default function NewProductPage() {
                 type="file" 
                 className="hidden" 
                 multiple 
-                accept="image/*"
+                accept="image/jpeg, image/png, image/webp"
                 onChange={(e) => {
                   if (e.target.files) {
                     const newFiles = Array.from(e.target.files)
-                    setImages([...images, ...newFiles])
+                    
+                    const validFiles = newFiles.filter(f => {
+                      if (f.size > 5 * 1024 * 1024) {
+                        toast.error(`${f.name} hajmi 5MB dan katta`)
+                        return false
+                      }
+                      if (!['image/jpeg', 'image/png', 'image/webp', 'image/jpg'].includes(f.type)) {
+                        toast.error(`${f.name} noto'g'ri formatda. Faqat JPG, PNG, WEBP`)
+                        return false
+                      }
+                      return true
+                    })
+
+                    setImages([...images, ...validFiles])
                     
                     // Create preview URLs
-                    const newUrls = newFiles.map(f => URL.createObjectURL(f))
+                    const newUrls = validFiles.map(f => URL.createObjectURL(f))
                     setImageUrls([...imageUrls, ...newUrls])
                   }
                 }} 

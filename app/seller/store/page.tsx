@@ -96,6 +96,9 @@ export default function StoreManagementPage() {
     } else {
       const res = await supabase.from('stores').insert(storeData)
       error = res.error
+      if (!error) {
+        await supabase.from('profiles').update({ role: 'seller' }).eq('id', userId)
+      }
     }
 
     setSaving(false)
