@@ -118,11 +118,26 @@ export default function StoreManagementPage() {
     }
     toast.loading(t('seller.store.locationDetecting' as any) || "Joylashuv aniqlanmoqda...", { id: 'loc' })
 
-    const onSuccess = (position: GeolocationPosition) => {
+    const onSuccess = async (position: GeolocationPosition) => {
+      const lat = position.coords.latitude.toString();
+      const lon = position.coords.longitude.toString();
+      
+      let detectedAddress = '';
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`);
+        const data = await res.json();
+        if (data && data.display_name) {
+          detectedAddress = data.display_name;
+        }
+      } catch (err) {
+        console.error('Failed to reverse geocode', err);
+      }
+
       setForm(prev => ({
         ...prev,
-        latitude: position.coords.latitude.toString(),
-        longitude: position.coords.longitude.toString()
+        latitude: lat,
+        longitude: lon,
+        ...(detectedAddress ? { address: detectedAddress } : {})
       }))
       toast.success(t('seller.store.locationDetectBtn' as any) || "Joylashuv aniqlandi!", { id: 'loc' })
     }
@@ -230,15 +245,12 @@ export default function StoreManagementPage() {
             </button>
           </div>
 
-          <div>
-            <label className="label">{t('seller.store.addressPlaceholder' as any) || "To'liq manzil"}</label>
-            <textarea
-              className="input min-h-[80px] resize-y"
-              value={form.address}
-              onChange={e => setForm({ ...form, address: e.target.value })}
-              placeholder={t('seller.store.addressPlaceholder' as any) || "Viloyat, shahar, ko'cha, uy..."}
-            />
-          </div>
+          {form.address && (
+            <div className="text-sm font-medium p-3 bg-gray-50 border border-gray-100 rounded-lg">
+              <span className="opacity-60 block mb-1">Aniqlangan manzil:</span>
+              {form.address}
+            </div>
+          )}
 
           {/* Hidden lat/lng inputs */}
           <input type="hidden" name="latitude" value={form.latitude} />
