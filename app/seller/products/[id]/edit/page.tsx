@@ -312,10 +312,13 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
           </div>
         </div>
 
+        {/* Specifications */}
         {/* Dynamic Category Fields */}
         {categoryFields.length > 0 && (
           <div className="card space-y-5">
-            <h2 className="text-xl font-bold mb-4">{t('seller.newProduct.categorySpecifications' as any) || "Kategoriya bo'yicha xususiyatlar"}</h2>
+            <div className="flex items-center justify-between">
+              <h2 className="font-bold">{t('seller.products.specifications' as any) || 'Xususiyatlar'}</h2>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {categoryFields.map((field) => (
                 <div key={field.id}>
@@ -347,54 +350,6 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
             </div>
           </div>
         )}
-
-        {/* Specifications */}
-        <div className="card space-y-5">
-          <div className="flex items-center justify-between">
-            <h2 className="font-bold">{t('seller.products.specifications' as any) || 'Texnik xususiyatlar'}</h2>
-            <button
-              type="button"
-              onClick={() => setSpecs([...specs, { key: '', value: '' }])}
-              className="text-sm font-medium flex items-center gap-1"
-              style={{ color: 'var(--color-accent)' }}
-            >
-              <Plus className="w-3 h-3" /> {t('common.add' as any) || "Qo'shish"}
-            </button>
-          </div>
-          {specs.map((spec, i) => (
-            <div key={i} className="flex gap-3 items-center">
-              <input
-                className="input flex-1"
-                placeholder={t('seller.products.specKeyPlaceholder' as any) || "Xususiyat (masalan: Rang)"}
-                value={spec.key}
-                onChange={e => {
-                  const newSpecs = [...specs]
-                  newSpecs[i].key = e.target.value
-                  setSpecs(newSpecs)
-                }}
-              />
-              <input
-                className="input flex-1"
-                placeholder={t('seller.products.specValuePlaceholder' as any) || "Qiymat (masalan: Qora)"}
-                value={spec.value}
-                onChange={e => {
-                  const newSpecs = [...specs]
-                  newSpecs[i].value = e.target.value
-                  setSpecs(newSpecs)
-                }}
-              />
-              {specs.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => setSpecs(specs.filter((_, j) => j !== i))}
-                  className="p-2 text-red-400 hover:text-red-600"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
 
         {/* Images */}
         <div className="card space-y-5">
