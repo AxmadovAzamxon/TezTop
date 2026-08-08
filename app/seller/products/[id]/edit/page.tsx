@@ -146,6 +146,13 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
     e.preventDefault()
     setLoading(true)
 
+    const remainingImages = existingImages.filter(img => !imagesToDelete.includes(img.id)).length;
+    if (remainingImages + newImages.length === 0) {
+      toast.error("Iltimos, kamida bitta rasm qoldiring yoki yuklang.");
+      setLoading(false);
+      return;
+    }
+
     const specifications: Record<string, string> = {}
     
     // Add dynamic specs
@@ -274,17 +281,6 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
             <textarea className="input min-h-[100px] resize-y" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="label">{t('seller.products.brand' as any) || 'Brend'}</label>
-              <input className="input" value={form.brand} onChange={e => setForm({ ...form, brand: e.target.value })} />
-            </div>
-            <div>
-              <label className="label">{t('seller.products.model' as any) || 'Model'}</label>
-              <input className="input" value={form.model} onChange={e => setForm({ ...form, model: e.target.value })} />
-            </div>
-          </div>
-
           <div>
             <label className="label">{t('home.categories' as any) || 'Kategoriya'}</label>
             <select className="input" value={form.category_id} onChange={e => setForm({ ...form, category_id: e.target.value })}>
@@ -312,21 +308,6 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
             <div>
               <label className="label">{t('seller.products.stock' as any) || 'Zaxira soni'}</label>
               <input className="input" type="number" min="0" value={form.stock_count} onChange={e => setForm({ ...form, stock_count: e.target.value })} />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="label">{t('seller.products.condition' as any) || 'Holati'}</label>
-              <select className="input" value={form.condition} onChange={e => setForm({ ...form, condition: e.target.value })}>
-                <option value="new">{t('seller.products.conditionNew' as any) || 'Yangi'}</option>
-                <option value="used">{t('seller.products.conditionUsed' as any) || 'Ishlatilgan'}</option>
-                <option value="refurbished">{t('seller.products.conditionRefurbished' as any) || 'Tiklangan'}</option>
-              </select>
-            </div>
-            <div>
-              <label className="label">{t('seller.products.warranty' as any) || 'Kafolat'}</label>
-              <input className="input" value={form.warranty} onChange={e => setForm({ ...form, warranty: e.target.value })} />
             </div>
           </div>
         </div>

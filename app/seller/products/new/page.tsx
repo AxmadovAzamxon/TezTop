@@ -101,6 +101,12 @@ export default function NewProductPage() {
       return;
     }
 
+    if (images.length === 0) {
+      toast.error("Iltimos, kamida bitta rasm yuklang.");
+      setLoading(false);
+      return;
+    }
+
     // Combine manual specs and dynamic specs
     const specifications: Record<string, string> = {};
 
@@ -328,35 +334,6 @@ export default function NewProductPage() {
                   }
                 />
               </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="label">
-                    {t("seller.products.brand" as any) || "Brend"}
-                  </label>
-                  <input
-                    className="input"
-                    value={form.brand}
-                    onChange={(e) =>
-                      setForm({ ...form, brand: e.target.value })
-                    }
-                    placeholder="Masalan: Apple"
-                  />
-                </div>
-                <div>
-                  <label className="label">
-                    {t("seller.products.model" as any) || "Model"}
-                  </label>
-                  <input
-                    className="input"
-                    value={form.model}
-                    onChange={(e) =>
-                      setForm({ ...form, model: e.target.value })
-                    }
-                    placeholder="Masalan: AirPods Pro 2"
-                  />
-                </div>
-              </div>
             </div>
 
             {/* Pricing */}
@@ -410,46 +387,6 @@ export default function NewProductPage() {
                     onChange={(e) =>
                       setForm({ ...form, stock_count: e.target.value })
                     }
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="label">
-                    {t("seller.products.condition" as any) || "Holati"}
-                  </label>
-                  <select
-                    className="input"
-                    value={form.condition}
-                    onChange={(e) =>
-                      setForm({ ...form, condition: e.target.value })
-                    }
-                  >
-                    <option value="new">
-                      {t("seller.products.conditionNew" as any) || "Yangi"}
-                    </option>
-                    <option value="used">
-                      {t("seller.products.conditionUsed" as any) ||
-                        "Ishlatilgan"}
-                    </option>
-                    <option value="refurbished">
-                      {t("seller.products.conditionRefurbished" as any) ||
-                        "Tiklangan"}
-                    </option>
-                  </select>
-                </div>
-                <div>
-                  <label className="label">
-                    {t("seller.products.warranty" as any) || "Kafolat"}
-                  </label>
-                  <input
-                    className="input"
-                    value={form.warranty}
-                    onChange={(e) =>
-                      setForm({ ...form, warranty: e.target.value })
-                    }
-                    placeholder="1 yil"
                   />
                 </div>
               </div>
