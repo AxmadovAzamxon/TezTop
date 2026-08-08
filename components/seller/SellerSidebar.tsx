@@ -17,7 +17,7 @@ export default function SellerSidebar({ profile, hasStore }: { profile: Profile;
   const [switching, setSwitching] = useState(false)
 
   const navItems = [
-    { href: '/seller/dashboard', label: t('seller.sidebar.dashboard' as any) || 'Asosiy oyna', icon: 'solar:widget-linear' },
+    { href: '/seller/dashboard', label: t('seller.sidebar.dashboard' as any) || 'Asosiy sahifa', icon: 'solar:widget-linear' },
     { href: '/seller/store', label: t('seller.sidebar.store' as any) || "Do'kon ma'lumotlari", icon: 'solar:shop-linear' },
     { href: '/seller/products', label: t('seller.sidebar.products' as any) || 'Mahsulotlar', icon: 'solar:box-linear' },
   ]
@@ -25,10 +25,10 @@ export default function SellerSidebar({ profile, hasStore }: { profile: Profile;
   const handleSwitchToUser = async () => {
     try {
       setSwitching(true)
-      toast.loading(t('common.switchingToUser' as any) || "Xaridor rejimiga o'tilmoqda...", { id: 'role-switch' })
+      toast.loading(t('common.switchingToUser' as any) || "Xaridor bo'limiga o'tilmoqda...", { id: 'role-switch' })
       const path = await switchRole('user')
       if (path) {
-        toast.success(t('common.switchedToUser' as any) || "Xaridor rejimiga o'tildi!", { id: 'role-switch' })
+        toast.success(t('common.switchedToUser' as any) || "Xaridor bo'limiga o'tildi!", { id: 'role-switch' })
         router.push(path)
       } else {
         toast.error(t('common.error' as any) || "Xatolik yuz berdi", { id: 'role-switch' })
@@ -91,7 +91,7 @@ export default function SellerSidebar({ profile, hasStore }: { profile: Profile;
           >
             <div className="flex items-center gap-2">
               <Icon name="solar:user-bold" className="w-4 h-4 text-[var(--color-accent)]" />
-              <span>{switching ? (t('common.switching' as any) || "O'tilmoqda...") : (t('common.userMode' as any) || "Xaridor rejimi")}</span>
+              <span>{switching ? (t('common.switching' as any) || "O'tilmoqda...") : (t('common.userMode' as any) || "Xaridor bo'limi")}</span>
             </div>
             <Icon name="solar:transfer-horizontal-linear" className="w-3.5 h-3.5 opacity-50" />
           </button>

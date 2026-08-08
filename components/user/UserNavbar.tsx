@@ -25,10 +25,10 @@ export default function UserNavbar({ profile }: { profile: Profile | null }) {
   const handleSwitchToSeller = async () => {
     try {
       setSwitching(true)
-      toast.loading(t('common.switchingToSeller' as any) || "Sotuvchi rejimiga o'tilmoqda...", { id: 'role-switch' })
+      toast.loading(t('common.switchingToSeller' as any) || "Sotuvchi bo'limiga o'tilmoqda...", { id: 'role-switch' })
       const path = await switchRole('seller')
       if (path) {
-        toast.success(t('common.switchedToSeller' as any) || "Sotuvchi rejimiga o'tildi!", { id: 'role-switch' })
+        toast.success(t('common.switchedToSeller' as any) || "Sotuvchi bo'limiga o'tildi!", { id: 'role-switch' })
         router.push(path)
       } else {
         toast.error(t('common.error' as any) || "Xatolik yuz berdi", { id: 'role-switch' })
@@ -81,10 +81,10 @@ export default function UserNavbar({ profile }: { profile: Profile | null }) {
                 color: 'var(--color-accent)',
                 background: 'rgba(115, 66, 226, 0.06)',
               }}
-              title={t('common.switchToSeller' as any) || "Sotuvchi rejimiga o'tish"}
+              title={t('common.switchToSeller' as any) || "Sotuvchi bo'limiga o'tish"}
             >
               <Icon name="solar:shop-linear" className="w-3.5 h-3.5" />
-              <span>{switching ? (t('common.switching' as any) || "O'tilmoqda...") : (t('common.sellerMode' as any) || "Sotuvchi rejimi")}</span>
+              <span>{switching ? (t('common.switching' as any) || "O'tilmoqda...") : (t('common.sellerMode' as any) || "Sotuvchi bo'limi")}</span>
               <Icon name="solar:transfer-horizontal-linear" className="w-3 h-3 opacity-60" />
             </button>
 
