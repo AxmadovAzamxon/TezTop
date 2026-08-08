@@ -240,6 +240,61 @@ export default function NewProductPage() {
 
         {form.category_id && (
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            {/* Dynamic Category Fields */}
+            {categoryFields.length > 0 && (
+              <div className="card space-y-5 border-l-4 border-blue-500">
+                <h2 className="text-xl font-bold mb-4">
+                  {t("seller.newProduct.categorySpecifications" as any) ||
+                    "2-Qadam: Kategoriya bo'yicha xususiyatlar"}
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {categoryFields.map((field) => (
+                    <div key={field.id}>
+                      <label className="label">
+                        {field.field_name} {field.is_required && "*"}
+                      </label>
+                      {field.field_type === "select" && field.options ? (
+                        <select
+                          className="input"
+                          required={field.is_required}
+                          value={dynamicSpecs[field.field_key] || ""}
+                          onChange={(e) =>
+                            setDynamicSpecs({
+                              ...dynamicSpecs,
+                              [field.field_key]: e.target.value,
+                            })
+                          }
+                        >
+                          <option value="">Tanlang</option>
+                          {field.options.map((opt: string) => (
+                            <option key={opt} value={opt}>
+                              {opt}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          className="input"
+                          type={
+                            field.field_type === "number" ? "number" : "text"
+                          }
+                          required={field.is_required}
+                          value={dynamicSpecs[field.field_key] || ""}
+                          onChange={(e) =>
+                            setDynamicSpecs({
+                              ...dynamicSpecs,
+                              [field.field_key]: e.target.value,
+                            })
+                          }
+                          placeholder={field.field_name}
+                        />
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Basic info */}
             <div className="card space-y-5">
               <h2 className="font-bold">
@@ -337,62 +392,6 @@ export default function NewProductPage() {
               </div>
             </div>
 
-            {/* Dynamic Category Fields */}
-            {categoryFields.length > 0 && (
-              <div className="card space-y-5">
-                <div className="flex items-center justify-between">
-                  <h2 className="font-bold">
-                    {t("seller.products.specifications" as any) ||
-                      "Xususiyatlar"}
-                  </h2>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {categoryFields.map((field) => (
-                    <div key={field.id}>
-                      <label className="label">
-                        {field.field_name} {field.is_required && "*"}
-                      </label>
-                      {field.field_type === "select" && field.options ? (
-                        <select
-                          className="input"
-                          required={field.is_required}
-                          value={dynamicSpecs[field.field_key] || ""}
-                          onChange={(e) =>
-                            setDynamicSpecs({
-                              ...dynamicSpecs,
-                              [field.field_key]: e.target.value,
-                            })
-                          }
-                        >
-                          <option value="">Tanlang</option>
-                          {field.options.map((opt: string) => (
-                            <option key={opt} value={opt}>
-                              {opt}
-                            </option>
-                          ))}
-                        </select>
-                      ) : (
-                        <input
-                          className="input"
-                          type={
-                            field.field_type === "number" ? "number" : "text"
-                          }
-                          required={field.is_required}
-                          value={dynamicSpecs[field.field_key] || ""}
-                          onChange={(e) =>
-                            setDynamicSpecs({
-                              ...dynamicSpecs,
-                              [field.field_key]: e.target.value,
-                            })
-                          }
-                          placeholder={field.field_name}
-                        />
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
 
             {/* Images */}
             <div className="card space-y-5">

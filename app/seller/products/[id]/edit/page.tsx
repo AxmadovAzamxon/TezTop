@@ -277,8 +277,8 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
           </div>
 
           <div>
-            <label className="label">{t('seller.products.description' as any) || 'Tavsif'}</label>
-            <textarea className="input min-h-[100px] resize-y" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
+            <label className="label">{t('seller.products.description' as any) || 'Tavsif'} *</label>
+            <textarea className="input min-h-[100px] resize-y" required value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
           </div>
 
           <div>
@@ -292,33 +292,10 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
           </div>
         </div>
 
-        {/* Pricing */}
-        <div className="card space-y-5">
-          <h2 className="font-bold">{t('seller.products.priceStock' as any) || 'Narx va zaxira'}</h2>
-
-          <div className="grid grid-cols-3 gap-4">
-            <div>
-              <label className="label">{t('seller.products.price' as any) || "Narx (so'm) *"}</label>
-              <input className="input" type="number" required min="0" step="100" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} />
-            </div>
-            <div>
-              <label className="label">{t('seller.products.discount' as any) || 'Chegirma %'}</label>
-              <input className="input" type="number" min="0" max="100" value={form.discount_percent} onChange={e => setForm({ ...form, discount_percent: e.target.value })} />
-            </div>
-            <div>
-              <label className="label">{t('seller.products.stock' as any) || 'Zaxira soni'}</label>
-              <input className="input" type="number" min="0" value={form.stock_count} onChange={e => setForm({ ...form, stock_count: e.target.value })} />
-            </div>
-          </div>
-        </div>
-
-        {/* Specifications */}
         {/* Dynamic Category Fields */}
         {categoryFields.length > 0 && (
-          <div className="card space-y-5">
-            <div className="flex items-center justify-between">
-              <h2 className="font-bold">{t('seller.products.specifications' as any) || 'Xususiyatlar'}</h2>
-            </div>
+          <div className="card space-y-5 border-l-4 border-blue-500">
+            <h2 className="text-xl font-bold mb-4">{t('seller.newProduct.categorySpecifications' as any) || "2-Qadam: Kategoriya bo'yicha xususiyatlar"}</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {categoryFields.map((field) => (
                 <div key={field.id}>
@@ -350,6 +327,27 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
             </div>
           </div>
         )}
+
+        {/* Pricing */}
+        <div className="card space-y-5">
+          <h2 className="font-bold">{t('seller.products.priceStock' as any) || 'Narx va zaxira'}</h2>
+
+          <div className="grid grid-cols-3 gap-4">
+            <div>
+              <label className="label">{t('seller.products.price' as any) || "Narx (so'm) *"}</label>
+              <input className="input" type="number" required min="0" step="100" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} />
+            </div>
+            <div>
+              <label className="label">{t('seller.products.discount' as any) || 'Chegirma %'} *</label>
+              <input className="input" type="number" required min="0" max="100" value={form.discount_percent} onChange={e => setForm({ ...form, discount_percent: e.target.value })} />
+            </div>
+            <div>
+              <label className="label">{t('seller.products.stock' as any) || 'Zaxira soni'} *</label>
+              <input className="input" type="number" required min="0" value={form.stock_count} onChange={e => setForm({ ...form, stock_count: e.target.value })} />
+            </div>
+          </div>
+        </div>
+
 
         {/* Images */}
         <div className="card space-y-5">
