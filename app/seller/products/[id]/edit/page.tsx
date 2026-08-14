@@ -31,6 +31,8 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
   // Image states
   const [existingImages, setExistingImages] = useState<any[]>([])
   const [imagesToDelete, setImagesToDelete] = useState<string[]>([])
+  const [stockAdd, setStockAdd] = useState('')
+  const [stockSub, setStockSub] = useState('')
   const [newImages, setNewImages] = useState<File[]>([])
   const [newImageUrls, setNewImageUrls] = useState<string[]>([])
 
@@ -343,7 +345,57 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
             </div>
             <div>
               <label className="label">{t('seller.products.stock' as any) || 'Zaxira soni'} *</label>
-              <input className="input" type="number" required min="0" value={form.stock_count} onChange={e => setForm({ ...form, stock_count: e.target.value })} />
+              <input className="input mb-2" type="number" required min="0" value={form.stock_count} onChange={e => setForm({ ...form, stock_count: e.target.value })} />
+              
+              <div className="flex gap-2">
+                <div className="flex-1 flex items-center border border-red-200 bg-red-50/50 rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-red-500/20">
+                  <input 
+                    type="number" 
+                    min="1"
+                    placeholder={t('seller.products.sold' as any) || "Sotildi"} 
+                    className="w-full px-3 py-1.5 text-sm bg-transparent outline-none text-red-900 placeholder:text-red-300"
+                    value={stockSub}
+                    onChange={e => setStockSub(e.target.value)}
+                  />
+                  <button 
+                    type="button" 
+                    onClick={() => {
+                      if (!stockSub) return;
+                      const val = parseInt(stockSub) || 0;
+                      const current = parseInt(form.stock_count.toString() || '0');
+                      setForm({ ...form, stock_count: Math.max(0, current - val).toString() });
+                      setStockSub('');
+                    }} 
+                    className="bg-red-100 text-red-700 px-3 py-1.5 text-sm font-bold hover:bg-red-200 transition-colors"
+                  >
+                    -
+                  </button>
+                </div>
+
+                <div className="flex-1 flex items-center border border-green-200 bg-green-50/50 rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-green-500/20">
+                  <input 
+                    type="number" 
+                    min="1"
+                    placeholder={t('seller.products.arrived' as any) || "Keldi"} 
+                    className="w-full px-3 py-1.5 text-sm bg-transparent outline-none text-green-900 placeholder:text-green-300"
+                    value={stockAdd}
+                    onChange={e => setStockAdd(e.target.value)}
+                  />
+                  <button 
+                    type="button" 
+                    onClick={() => {
+                      if (!stockAdd) return;
+                      const val = parseInt(stockAdd) || 0;
+                      const current = parseInt(form.stock_count.toString() || '0');
+                      setForm({ ...form, stock_count: (current + val).toString() });
+                      setStockAdd('');
+                    }} 
+                    className="bg-green-100 text-green-700 px-3 py-1.5 text-sm font-bold hover:bg-green-200 transition-colors"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
