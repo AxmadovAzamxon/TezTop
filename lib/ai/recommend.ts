@@ -30,27 +30,30 @@ export function generateRecommendations(
     const finalScore = Math.min(100, scoreBreakdown.total + budgetBonus)
     const reasons: string[] = []
 
-    // Generate reasons
-    if (scoreBreakdown.price >= 20) {
-      reasons.push('Narxi raqobatbardosh')
+    // Generate reasons based on the new pillars
+    if (scoreBreakdown.narx >= 15) {
+      reasons.push('Narxi va qiymati juda yaxshi')
     }
-    if (scoreBreakdown.discount >= 10) {
+    if (product.discount_percent > 0) {
       reasons.push(`${product.discount_percent}% chegirma mavjud`)
     }
-    if (scoreBreakdown.rating >= 20) {
+    if (scoreBreakdown.reyting >= 15) {
       const avgRating = product.reviews.length > 0
         ? (product.reviews.reduce((s, r) => s + r.rating, 0) / product.reviews.length).toFixed(1)
         : '0'
-      reasons.push(`Reyting: ${avgRating}/5`)
+      reasons.push(`Yuqori reyting: ${avgRating}/5`)
     }
-    if (scoreBreakdown.warranty > 0) {
+    if (product.warranty) {
       reasons.push(`Kafolat: ${product.warranty}`)
     }
-    if (product.brand) {
-      reasons.push(`Brend: ${product.brand}`)
+    if (scoreBreakdown.mahsulot >= 15) {
+      reasons.push(`Mahsulot haqida to'liq ma'lumot berilgan`)
     }
-    if (product.reviews.length >= 5) {
-      reasons.push(`${product.reviews.length} ta sharh`)
+    if (scoreBreakdown.sifat >= 15) {
+      reasons.push(`Holati va sifati yuqori baholangan`)
+    }
+    if (scoreBreakdown.masofa >= 15) {
+      reasons.push(`Sizga juda yaqin`)
     }
     if (userBudget && product.price <= userBudget) {
       reasons.push('Byudjetingizga mos')

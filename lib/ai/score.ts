@@ -2,15 +2,11 @@ import type { Product, Review } from '@/types/database'
 
 export interface AIScoreBreakdown {
   total: number
-  price: number
-  discount: number
-  rating: number
-  reviews: number
-  warranty: number
-  availability: number
-  brand: number
-  storeRating: number
-  distance: number
+  mahsulot: number // Product info quality (max 20)
+  narx: number // Price & value (max 20)
+  sifat: number // Condition & Warranty (max 20)
+  reyting: number // Rating & Reviews (max 20)
+  masofa: number // Distance (max 20)
 }
 
 export function calculateAIScore(
@@ -22,96 +18,77 @@ export function calculateAIScore(
 ): AIScoreBreakdown {
   const breakdown: AIScoreBreakdown = {
     total: 0,
-    price: 0,
-    discount: 0,
-    rating: 0,
-    reviews: 0,
-    warranty: 0,
-    availability: 0,
-    brand: 0,
-    storeRating: 0,
-    distance: 0,
+    mahsulot: 0,
+    narx: 0,
+    sifat: 0,
+    reyting: 0,
+    masofa: 0,
   }
 
-  // Price competitiveness (max 20 points)
-  const priceRatio = 1 - Math.min(product.price / maxPriceInCategory, 1)
-  breakdown.price = Math.round(priceRatio * 20)
+  // 1. Mahsulot (Product Completeness) - max 20
+  if (product.description && product.description.length > 50) breakdown.mahsulot += 10
+  else if (product.description && product.description.length > 10) breakdown.mahsulot += 5
+  if (product.specifications && Object.keys(product.specifications).length > 0) breakdown.mahsulot += 5
+  if (product.brand || product.model) breakdown.mahsulot += 5
 
-  // Discount bonus (max 10 points)
-  breakdown.discount = Math.round((product.discount_percent / 100) * 10)
+  // 2. Narx (Price competitiveness & Discount) - max 20
+  const priceRatio = Math.min(product.price / Math.max(1, maxPriceInCategory), 1)
+  const priceScore = Math.round(Math.max(0, 15 - priceRatio * 15))
+  const discountScore = Math.min(5, Math.round((product.discount_percent || 0) / 4))
+  breakdown.narx = priceScore + discountScore
 
-  // Rating (max 15 points)
+  // 3. Sifat (Quality, Condition, Warranty, Stock) - max 20
+  if (product.condition === 'new') breakdown.sifat += 8
+  else if (product.condition === 'refurbished') breakdown.sifat += 4
+  else breakdown.sifat += 1
+
+  if (product.warranty) breakdown.sifat += 5
+  if (product.is_available && product.stock_count > 0) breakdown.sifat += 7
+  else if (product.is_available) breakdown.sifat += 2
+
+  // 4. Reyting (Product Rating, Review Count, Views) - max 20
   const avgRating = reviews.length > 0
     ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
     : 0
-  breakdown.rating = Math.round((avgRating / 5) * 15)
+  const ratingScore = Math.round((avgRating / 5) * 10)
+  const reviewCountScore = Math.min(5, reviews.length)
+  const popularityScore = Math.min(5, Math.round((product.views_count || 0) / 10))
+  breakdown.reyting = ratingScore + reviewCountScore + popularityScore
 
-  // Review count trust (max 10 points)
-  breakdown.reviews = Math.min(10, reviews.length)
-
-  // Warranty (max 5 points)
-  breakdown.warranty = product.warranty ? 5 : 0
-
-  // Availability (max 5 points)
-  if (product.is_available && product.stock_count > 0) {
-    breakdown.availability = 5
-  } else if (product.is_available) {
-    breakdown.availability = 2
-  }
-
-  // Brand bonus (max 5 points)
-  breakdown.brand = product.brand ? 5 : 0
-
-  // Store Rating bonus (max 15 points)
-  const avgStoreRating = storeReviews.length > 0
-    ? storeReviews.reduce((sum, r) => sum + r.rating, 0) / storeReviews.length
-    : 0
-  breakdown.storeRating = Math.round((avgStoreRating / 5) * 15)
-
-  // Distance bonus (max 15 points)
+  // 5. Masofa (Distance) - max 20
   if (distanceKm !== undefined && distanceKm !== null) {
-    if (distanceKm <= 2) breakdown.distance = 15
-    else if (distanceKm <= 5) breakdown.distance = 12
-    else if (distanceKm <= 10) breakdown.distance = 8
-    else if (distanceKm <= 20) breakdown.distance = 4
-    else breakdown.distance = 0
+    if (distanceKm <= 2) breakdown.masofa = 20
+    else if (distanceKm <= 5) breakdown.masofa = 15
+    else if (distanceKm <= 10) breakdown.masofa = 10
+    else if (distanceKm <= 20) breakdown.masofa = 5
+    else breakdown.masofa = 2
   } else {
-    // If no location provided, give average bonus so products don't sink completely
-    breakdown.distance = 7
+    // Default if no distance
+    breakdown.masofa = 10
   }
 
-  // Calculate total
-  breakdown.total = Math.min(
-    100,
-    Math.max(
-      0,
-      breakdown.price +
-      breakdown.discount +
-      breakdown.rating +
-      breakdown.reviews +
-      breakdown.warranty +
-      breakdown.availability +
-      breakdown.brand +
-      breakdown.storeRating +
-      breakdown.distance
-    )
-  )
+  // Limit each to 20 just in case
+  breakdown.mahsulot = Math.min(20, breakdown.mahsulot)
+  breakdown.narx = Math.min(20, breakdown.narx)
+  breakdown.sifat = Math.min(20, breakdown.sifat)
+  breakdown.reyting = Math.min(20, breakdown.reyting)
+  breakdown.masofa = Math.min(20, breakdown.masofa)
+
+  breakdown.total = breakdown.mahsulot + breakdown.narx + breakdown.sifat + breakdown.reyting + breakdown.masofa
 
   return breakdown
 }
 
-export function getScoreLabel(score: number): string {
-  if (score >= 90) return 'Ajoyib'
-  if (score >= 75) return 'Juda yaxshi'
-  if (score >= 60) return 'Yaxshi'
-  if (score >= 40) return "O'rtacha"
-  return 'Past'
+export function getScoreColor(score: number): string {
+  if (score >= 80) return 'text-green-500'
+  if (score >= 60) return 'text-blue-500'
+  if (score >= 40) return 'text-yellow-500'
+  return 'text-gray-500'
 }
 
-export function getScoreColor(score: number): string {
-  if (score >= 90) return '#22C55E'
-  if (score >= 75) return '#7342E2'
-  if (score >= 60) return '#3B82F6'
-  if (score >= 40) return '#F59E0B'
-  return '#EF4444'
+export function getScoreLabel(score: number): string {
+  if (score >= 80) return 'Ajoyib'
+  if (score >= 60) return 'Yaxshi'
+  if (score >= 40) return 'O\'rtacha'
+  return 'Tavsiya etilmaydi'
 }
