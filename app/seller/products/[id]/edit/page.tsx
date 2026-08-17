@@ -48,7 +48,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
       }
 
       // Load categories
-      const { data: catData } = await supabase.from('categories').select('id, name, name_uz, slug').in('slug', ['clothing', 'electronics']).order('name')
+      const { data: catData } = await supabase.from('categories').select('id, name, name_uz, slug').in('slug', ['clothing', 'electronics', 'phones-tablets']).order('name')
       if (catData) setCategories(catData)
 
       // Load product
