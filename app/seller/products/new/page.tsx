@@ -45,8 +45,9 @@ export default function NewProductPage() {
   useEffect(() => {
     supabase
       .from("categories")
-      .select("id, name, name_uz, slug")
-      .order("name")
+        .select("id, name, name_uz, slug")
+        .in('slug', ['clothing', 'electronics'])
+        .order("name")
       .then(({ data }) => {
         if (data) setCategories(data);
       });

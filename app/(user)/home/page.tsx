@@ -137,34 +137,7 @@ export default async function HomePage() {
         </div>
       </div>
 
-      {/* Categories Grid */}
-      <section className="mb-12">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold flex items-center gap-2" style={{ fontFamily: 'var(--font-heading)' }}>
-            <Grid3X3 className="w-5 h-5 text-[var(--color-accent)]" />
-            {t('home.categories')}
-          </h2>
-        </div>
-        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3 sm:gap-4">
-          {categories?.map((cat) => (
-            <Link
-              key={cat.id}
-              href={`/search?category=${cat.slug}`}
-              className="card flex flex-col items-center gap-2.5 p-4 text-center hover:border-[var(--color-accent)] hover:shadow-lg transition-all group"
-            >
-              <div
-                className="w-12 h-12 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-110"
-                style={{ background: 'rgba(115, 66, 226, 0.08)' }}
-              >
-                {getCategoryIcon(cat)}
-              </div>
-              <span className="text-xs font-semibold leading-tight group-hover:text-[var(--color-accent)] transition-colors">
-                {t(`category.${cat.slug}` as any) || cat.name_uz || cat.name}
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
+
 
       {/* Trending Products */}
       {trendingProducts && trendingProducts.length > 0 && (
