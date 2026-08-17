@@ -120,20 +120,6 @@ export default async function HomePage() {
               </div>
             </div>
           </Link>
-
-          {/* Quick search tags */}
-          <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
-            <span className="text-[var(--color-text)] opacity-50 font-medium mr-1">{t('home.popular')}</span>
-            {quickTags.map((tag) => (
-              <Link
-                key={tag}
-                href={`/search?q=${encodeURIComponent(tag)}`}
-                className="px-3 py-1.5 rounded-full bg-[var(--color-bg-muted)] text-[var(--color-text)] opacity-80 hover:bg-[var(--color-accent)] hover:text-white hover:opacity-100 transition-colors"
-              >
-                {tag}
-              </Link>
-            ))}
-          </div>
         </div>
       </div>
 
