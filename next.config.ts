@@ -45,7 +45,7 @@ const nextConfig: NextConfig = {
           },
           {
             key: 'Content-Security-Policy',
-            value: "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://yebvsglyyltlhfuvkmht.supabase.co https://api.iconify.design; connect-src 'self' https://yebvsglyyltlhfuvkmht.supabase.co; frame-src 'self';"
+            value: "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://yebvsglyyltlhfuvkmht.supabase.co https://api.iconify.design; media-src 'self' https://d8j0ntlcm91z4.cloudfront.net blob: data:; connect-src 'self' https://yebvsglyyltlhfuvkmht.supabase.co; frame-src 'self';"
           }
         ],
       },
