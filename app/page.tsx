@@ -48,18 +48,18 @@ export default function LandingPage() {
   const navLinks = [t('landing.howItWorks' as any) || 'Qanday Ishlaydi', t('landing.forSellers' as any) || 'Sotuvchilar', t('landing.about' as any) || 'Haqida']
 
   return (
-    <div className="w-full min-h-screen bg-[#EBEAEB] text-[#192837] overflow-x-hidden selection:bg-[#7342E2] selection:text-white">
+    <div className="w-full min-h-screen text-[#192837] overflow-x-hidden selection:bg-[#7342E2] selection:text-white">
       
       {/* HEADER & HERO WRAPPER */}
-      <div className="relative w-full overflow-hidden min-h-screen flex flex-col">
-        {/* FULL BLEED BACKGROUND VIDEO — EXACT VAULTSHIELD MATCH */}
+      <div className="relative w-full overflow-hidden min-h-screen flex flex-col bg-transparent">
+        {/* FULL BLEED BACKGROUND VIDEO */}
         <div className="absolute inset-0 z-0 pointer-events-none">
           <video
             autoPlay
-            loop
             muted
+            loop
             playsInline
-            className="w-full h-full object-cover object-[70%_center] md:object-right opacity-100"
+            className="absolute inset-0 w-full h-full object-cover"
             src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260518_003132_8b7edcb6-c64d-4a52-a9ca-879942e122ad.mp4"
           />
         </div>
