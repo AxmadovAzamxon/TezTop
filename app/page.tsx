@@ -55,12 +55,12 @@ export default function LandingPage() {
         {/* FULL BLEED BACKGROUND VIDEO — EXACT VAULTSHIELD MATCH */}
         <div className="absolute inset-0 z-0 pointer-events-none">
           <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-full h-full object-cover object-[70%_center] md:object-right opacity-100"
+            className="absolute inset-0 object-cover w-full h-full"
             src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260518_003132_8b7edcb6-c64d-4a52-a9ca-879942e122ad.mp4"
+            autoPlay
+            muted
+            loop
+            playsInline
           />
         </div>
 
