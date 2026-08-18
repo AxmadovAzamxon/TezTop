@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Search,
@@ -43,31 +43,121 @@ const staggerContainer = {
 
 export default function LandingPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const videoRef = useRef<HTMLVideoElement>(null)
   const { t } = useLanguage()
 
   const navLinks = [t('landing.howItWorks' as any) || 'Qanday Ishlaydi', t('landing.forSellers' as any) || 'Sotuvchilar', t('landing.about' as any) || 'Haqida']
 
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+
+    video.defaultMuted = true
+    video.muted = true
+
+    const playVideo = () => {
+      video.play().catch(() => {
+        const handleInteraction = () => {
+          video.play().catch(() => {})
+          window.removeEventListener('click', handleInteraction)
+          window.removeEventListener('touchstart', handleInteraction)
+          window.removeEventListener('scroll', handleInteraction)
+        }
+        window.addEventListener('click', handleInteraction, { once: true })
+        window.addEventListener('touchstart', handleInteraction, { once: true })
+        window.addEventListener('scroll', handleInteraction, { once: true })
+      })
+    }
+
+    playVideo()
+  }, [])
+
   return (
     <div className="w-full min-h-screen text-[#192837] overflow-x-hidden selection:bg-[#7342E2] selection:text-white">
       
+      {/* Mobile Drawer */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm md:hidden"
+              onClick={() => setMobileMenuOpen(false)}
+            />
+            <motion.div
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+              className="fixed right-0 top-0 bottom-0 z-50 w-[280px] bg-white shadow-2xl p-6 flex flex-col justify-between md:hidden"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-8">
+                  <Link href="/" className="flex items-center gap-2" onClick={() => setMobileMenuOpen(false)}>
+                    <img src="/logo.png" alt="TezTop Logo" className="w-8 h-8 object-contain" />
+                    <span className="font-heading text-lg font-bold">TEZTOP</span>
+                  </Link>
+                  <button
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="p-2 text-[#192837] hover:bg-gray-100 rounded-lg"
+                    aria-label="Close menu"
+                  >
+                    <X className="w-6 h-6" />
+                  </button>
+                </div>
+
+                <div className="flex flex-col gap-4">
+                  {navLinks.map((link, i) => (
+                    <a
+                      key={link}
+                      href={navHrefs[i]}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="text-base font-semibold text-[#192837] hover:text-[#7342E2] py-2 transition-colors"
+                    >
+                      {link}
+                    </a>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-3 pt-6 border-t border-gray-100">
+                <Link
+                  href="/signup"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="btn-primary w-full justify-center text-center text-sm py-3"
+                >
+                  Boshlash — Bepul
+                </Link>
+                <Link
+                  href="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="btn-secondary w-full justify-center text-center text-sm py-3 bg-gray-100"
+                >
+                  Kirish
+                </Link>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
       {/* HEADER & HERO WRAPPER */}
       <div className="relative w-full overflow-hidden min-h-screen flex flex-col">
-        {/* FULL BLEED BACKGROUND VIDEO — EXACT VAULTSHIELD MATCH */}
-        <div 
-          className="absolute inset-0 z-0 pointer-events-none"
-          dangerouslySetInnerHTML={{
-            __html: `
-              <video
-                autoplay
-                loop
-                muted
-                playsinline
-                class="w-full h-full object-cover opacity-100"
-                src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260518_003132_8b7edcb6-c64d-4a52-a9ca-879942e122ad.mp4"
-              ></video>
-            `
-          }}
-        />
+        {/* FULL BLEED BACKGROUND VIDEO */}
+        <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+          <video
+            ref={videoRef}
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="auto"
+            className="w-full h-full object-cover object-[70%_center] md:object-right opacity-100"
+            src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260518_003132_8b7edcb6-c64d-4a52-a9ca-879942e122ad.mp4"
+          />
+        </div>
 
         {/* Navbar */}
         <nav className="relative z-10 w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-6 py-5 flex items-center justify-between">
@@ -119,7 +209,7 @@ export default function LandingPage() {
           </button>
         </nav>
 
-        {/* Hero Section — EXACT VAULTSHIELD MATCH */}
+        {/* Hero Section */}
         <section className="relative z-10 w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-6 pt-6 sm:pt-10 lg:pt-14 pb-24 sm:pb-32 flex flex-col items-start">
           <motion.div
             className="max-w-[700px] w-full flex flex-col items-start text-left"
