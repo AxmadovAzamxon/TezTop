@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { useLanguage } from '@/lib/i18n/LanguageContext'
+import { AnimatedBackground } from '@/components/ui/AnimatedBackground'
 
 const navHrefs = ['#how-it-works', '#for-sellers', '#about']
 
@@ -52,17 +53,7 @@ export default function LandingPage() {
       
       {/* HEADER & HERO WRAPPER */}
       <div className="relative w-full overflow-hidden min-h-screen flex flex-col">
-        {/* FULL BLEED BACKGROUND VIDEO — EXACT VAULTSHIELD MATCH */}
-        <div className="absolute inset-0 z-0 pointer-events-none">
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-full h-full object-cover object-[70%_center] md:object-right opacity-100"
-            src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260518_003132_8b7edcb6-c64d-4a52-a9ca-879942e122ad.mp4"
-          />
-        </div>
+        <AnimatedBackground />
 
         {/* Navbar */}
         <nav className="relative z-10 w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-6 py-5 flex items-center justify-between">
