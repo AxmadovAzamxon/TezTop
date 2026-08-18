@@ -41,7 +41,8 @@ export default function SellerSubscriptionPage() {
             <FeatureItem>Business Insights (Pro)</FeatureItem>
           </ul>
 
-          <button className="w-full btn-primary bg-gray-200 text-gray-800 hover:bg-gray-300" disabled>
+          <button className="w-full py-3.5 px-6 rounded-full font-bold text-white bg-blue-600 shadow-lg shadow-blue-500/30 flex items-center justify-center gap-2 cursor-default">
+            <Check className="w-5 h-5" />
             Joriy tarif
           </button>
         </div>
