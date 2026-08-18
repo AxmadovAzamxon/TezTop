@@ -65,7 +65,7 @@ export default function TermsPage() {
 
           <h2 className="text-xl font-bold mt-8 mb-4">7. Aloqa uchun</h2>
           <p className="opacity-80 leading-relaxed mb-6">
-            Mazkur Foydalanish Shartlari bo'yicha savollar bo'lsa bizga yozing: <strong>legal@teztop.uz</strong>
+            Mazkur Foydalanish Shartlari bo'yicha savollar bo'lsa bizga yozing: <strong>ahmadovazamhon2106@gmail.com</strong>
           </p>
         </div>
       </div>

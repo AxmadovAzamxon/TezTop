@@ -69,7 +69,7 @@ export default function PrivacyPage() {
             Biz ushbu Maxfiylik Siyosatiga vaqti-vaqti bilan o'zgartirishlar kiritishimiz mumkin. Muhim o'zgarishlar haqida elektron pochta orqali yoki platformada maxsus xabarnoma orqali ogohlantiramiz.
           </p>
           <p className="opacity-80 leading-relaxed mb-6">
-            Savol va takliflar uchun biz bilan bog'laning: <strong>privacy@teztop.uz</strong>
+            Savol va takliflar uchun biz bilan bog'laning: <strong>ahmadovazamhon2106@gmail.com</strong>
           </p>
         </div>
       </div>
