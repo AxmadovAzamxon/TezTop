@@ -48,24 +48,29 @@ export default function LandingPage() {
   const navLinks = [t('landing.howItWorks' as any) || 'Qanday Ishlaydi', t('landing.forSellers' as any) || 'Sotuvchilar', t('landing.about' as any) || 'Haqida']
 
   return (
-    <div className="w-full min-h-screen text-[#192837] overflow-x-hidden selection:bg-[#7342E2] selection:text-white">
+    <div className="w-full min-h-screen bg-[var(--color-login-bg)] text-[var(--color-text)] overflow-x-hidden selection:bg-[var(--color-accent)] selection:text-white" style={{ fontFamily: 'var(--font-body)' }}>
       
       {/* HEADER & HERO WRAPPER */}
       <div className="relative w-full overflow-hidden min-h-screen flex flex-col">
-        {/* FULL BLEED BACKGROUND VIDEO — EXACT VAULTSHIELD MATCH */}
-        <div className="absolute inset-0 z-0 pointer-events-none">
-          <video
-            className="absolute inset-0 object-cover w-full h-full"
-            src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260518_003132_8b7edcb6-c64d-4a52-a9ca-879942e122ad.mp4"
-            autoPlay
-            muted
-            loop
-            playsInline
-          />
-        </div>
+        {/* FULL BLEED BACKGROUND VIDEO */}
+        <div 
+          className="absolute inset-0 z-0 pointer-events-none"
+          dangerouslySetInnerHTML={{
+            __html: `
+              <video
+                autoplay
+                loop
+                muted
+                playsinline
+                class="absolute inset-0 w-full h-full object-cover"
+                src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260518_003132_8b7edcb6-c64d-4a52-a9ca-879942e122ad.mp4"
+              ></video>
+            `
+          }}
+        />
 
         {/* Navbar */}
-        <nav className="relative z-10 w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-6 py-5 flex items-center justify-between">
+        <nav className="relative z-10 w-full max-w-[1280px] mx-auto px-5 sm:px-8 py-4 sm:py-5 flex items-center justify-between">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2">
             <img src="/logo.png" alt="TezTop Logo" className="w-9 h-9 object-contain drop-shadow-sm hover:scale-105 transition-transform" />
@@ -80,7 +85,7 @@ export default function LandingPage() {
               <a
                 key={link}
                 href={navHrefs[i]}
-                className="text-sm font-medium opacity-80 hover:opacity-100 transition-opacity"
+                className="text-sm font-medium opacity-80 hover:opacity-100 transition-opacity text-[var(--color-text)]"
               >
                 {link}
               </a>
@@ -92,13 +97,14 @@ export default function LandingPage() {
             <Link
               href="/signup"
               className="px-6 py-2.5 rounded-full text-sm font-semibold text-white shadow-lg transition-all hover:scale-105"
-              style={{ background: '#7342E2' }}
+              style={{ background: 'var(--color-accent)' }}
             >
               Boshlash — Bepul
             </Link>
             <Link
               href="/login"
-              className="px-5 py-2.5 rounded-full text-sm font-semibold bg-white/80 backdrop-blur-md text-[#192837] border border-black/10 transition-all hover:bg-white"
+              className="px-5 py-2.5 rounded-full text-sm font-semibold transition-all hover:brightness-95"
+              style={{ background: 'rgba(255, 255, 255, 0.8)', backdropFilter: 'blur(12px)', color: 'var(--color-text)', border: '1px solid rgba(0,0,0,0.1)' }}
             >
               Kirish
             </Link>
@@ -106,7 +112,7 @@ export default function LandingPage() {
 
           {/* Mobile menu button */}
           <button
-            className="md:hidden p-2 text-[#192837]"
+            className="md:hidden p-2 text-[var(--color-text)] relative z-50"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle menu"
           >
@@ -114,8 +120,8 @@ export default function LandingPage() {
           </button>
         </nav>
 
-        {/* Hero Section — EXACT VAULTSHIELD MATCH */}
-        <section className="relative z-10 w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-6 pt-6 sm:pt-10 lg:pt-14 pb-24 sm:pb-32 flex flex-col items-start">
+        {/* Hero Section */}
+        <section className="relative z-10 w-full max-w-[1280px] mx-auto px-5 sm:px-8 pt-10 sm:pt-16 lg:pt-20 pb-24 sm:pb-32 flex flex-col items-start flex-1 justify-center">
           <motion.div
             className="max-w-[700px] w-full flex flex-col items-start text-left"
             initial="hidden"
@@ -123,36 +129,36 @@ export default function LandingPage() {
             variants={staggerContainer}
           >
             <motion.h1
-              className="font-heading leading-[1.1] tracking-[-0.015em] mb-8 text-[#192837] text-left"
+              className="font-heading leading-[1.05] tracking-[-0.015em] mb-8 text-[var(--color-text)] text-left"
               style={{
                 fontFamily: 'var(--font-heading)',
-                fontSize: 'clamp(3rem, 6.5vw, 4.8rem)',
+                fontSize: 'clamp(3.5rem, 7vw, 5.2rem)',
               }}
               variants={fadeUp}
               custom={0}
             >
               <div className="flex flex-wrap items-center justify-start gap-3 mb-3">
-                <Zap className="w-10 h-10 md:w-12 md:h-12 text-[#7342E2]" />
+                <Zap className="w-10 h-10 md:w-14 md:h-14 text-[var(--color-accent)]" />
                 <span>Eng Yaxshi</span>
               </div>
               <div className="flex flex-wrap items-center justify-start gap-3 mb-3">
                 <span>Mahsulotni</span>
-                <Sparkles className="w-10 h-10 md:w-12 md:h-12 text-[#7342E2]" />
+                <Sparkles className="w-10 h-10 md:w-14 md:h-14 text-[var(--color-accent)]" />
                 <span>AI</span>
               </div>
               <div className="flex flex-wrap items-center justify-start gap-3">
                 <span>Yordamida</span>
-                <span className="gradient-text">Toping</span>
-                <ShieldCheck className="w-10 h-10 md:w-12 md:h-12 text-[#7342E2]" />
+                <span className="text-[var(--color-accent)]">Toping</span>
+                <ShieldCheck className="w-10 h-10 md:w-14 md:h-14 text-[var(--color-accent)]" />
               </div>
             </motion.h1>
 
             <motion.p
-              className="text-left"
+              className="text-left text-[var(--color-text)] opacity-90"
               style={{
                 fontFamily: 'var(--font-body)',
-                fontSize: 'clamp(1rem, 2.3vw, 1.25rem)',
-                lineHeight: 1.65,
+                fontSize: 'clamp(1.1rem, 2.5vw, 1.35rem)',
+                lineHeight: 1.6,
                 maxWidth: 620,
               }}
               variants={fadeUp}
@@ -163,12 +169,12 @@ export default function LandingPage() {
               Vaqtingizni tejang — aqlli xarid qiling.
             </motion.p>
 
-            <motion.div className="flex flex-wrap items-center justify-start gap-4 mt-8" variants={fadeUp} custom={2}>
-              <Link href="/signup" className="btn-primary min-w-[210px] justify-between text-base py-4 px-7 shadow-xl">
+            <motion.div className="flex flex-wrap items-center justify-start gap-4 mt-10" variants={fadeUp} custom={2}>
+              <Link href="/signup" className="flex items-center gap-3 bg-[var(--color-accent)] text-white rounded-full py-4 px-8 font-semibold text-base shadow-xl hover:scale-105 transition-transform">
                 <span>Boshlash — Bepul</span>
                 <ArrowRightCircle className="w-5 h-5" />
               </Link>
-              <a href="#how-it-works" className="btn-secondary text-base py-4 px-7 bg-white/80 border border-black/10 backdrop-blur-md">
+              <a href="#how-it-works" className="flex items-center gap-2 bg-white/80 backdrop-blur-md text-[var(--color-text)] border border-black/10 rounded-full py-4 px-8 font-semibold text-base shadow-sm hover:bg-white transition-colors">
                 Qanday ishlaydi?
               </a>
             </motion.div>
