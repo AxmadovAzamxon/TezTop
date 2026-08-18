@@ -48,8 +48,72 @@ export default function LandingPage() {
   const navLinks = [t('landing.howItWorks' as any) || 'Qanday Ishlaydi', t('landing.forSellers' as any) || 'Sotuvchilar', t('landing.about' as any) || 'Haqida']
 
   return (
-    <div className="w-full min-h-screen bg-[var(--color-login-bg)] text-[var(--color-text)] overflow-x-hidden selection:bg-[var(--color-accent)] selection:text-white" style={{ fontFamily: 'var(--font-body)' }}>
+    <div className="relative w-full min-h-screen overflow-x-hidden selection:bg-[#7342E2] selection:text-white" style={{ fontFamily: 'var(--font-body)', color: 'var(--color-text)' }}>
       
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-40"
+              style={{ background: 'rgba(25,40,55,0.35)', backdropFilter: 'blur(4px)' }}
+              onClick={() => setMobileMenuOpen(false)}
+            />
+            <motion.div
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] as any }}
+              className="fixed right-0 top-0 z-50 h-[100dvh] flex flex-col"
+              style={{ width: 'min(88vw, 360px)', background: '#CFC8C5', boxShadow: '-12px 0 48px rgba(25,40,55,0.18)' }}
+            >
+              <div className="flex items-center justify-between px-6 py-5 border-b border-[#192837]/10">
+                <div className="flex items-center gap-2">
+                  <img src="/logo.png" alt="TezTop Logo" className="w-8 h-8 object-contain" />
+                  <span className="font-heading font-bold text-lg" style={{ fontFamily: 'var(--font-heading)' }}>TEZTOP</span>
+                </div>
+                <button onClick={() => setMobileMenuOpen(false)}>
+                  <X className="w-6 h-6 text-[#192837]" />
+                </button>
+              </div>
+              <div className="flex flex-col px-6 py-6 gap-6 overflow-y-auto">
+                {navLinks.map((link, i) => (
+                  <motion.a
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.18 + i * 0.07 }}
+                    key={link}
+                    href={navHrefs[i]}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="text-lg font-medium text-[#192837]"
+                  >
+                    {link}
+                  </motion.a>
+                ))}
+                <div className="flex flex-col gap-3 mt-4">
+                  <Link
+                    href="/signup"
+                    className="flex justify-center items-center py-3 rounded-full text-white font-semibold text-center w-full shadow-md"
+                    style={{ background: '#7342E2' }}
+                  >
+                    Boshlash — Bepul
+                  </Link>
+                  <Link
+                    href="/login"
+                    className="flex justify-center items-center py-3 rounded-full text-[#192837] font-semibold text-center w-full border border-black/10 shadow-sm"
+                    style={{ background: '#F2F2EE' }}
+                  >
+                    Kirish
+                  </Link>
+                </div>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
       {/* HEADER & HERO WRAPPER */}
       <div className="relative w-full overflow-hidden min-h-screen flex flex-col">
         {/* FULL BLEED BACKGROUND VIDEO */}
@@ -71,40 +135,40 @@ export default function LandingPage() {
 
         {/* Navbar */}
         <nav className="relative z-10 w-full max-w-[1280px] mx-auto px-5 sm:px-8 py-4 sm:py-5 flex items-center justify-between">
-          {/* Logo */}
+          {/* Left: Logo */}
           <Link href="/" className="flex items-center gap-2">
             <img src="/logo.png" alt="TezTop Logo" className="w-9 h-9 object-contain drop-shadow-sm hover:scale-105 transition-transform" />
-            <span className="font-heading text-xl tracking-tight font-bold" style={{ fontFamily: 'var(--font-heading)' }}>
+            <span className="font-heading text-xl tracking-tight font-bold text-[#192837]" style={{ fontFamily: 'var(--font-heading)' }}>
               TEZTOP
             </span>
           </Link>
 
-          {/* Desktop nav */}
+          {/* Center (desktop only) */}
           <div className="hidden md:flex items-center gap-8">
             {navLinks.map((link, i) => (
               <a
                 key={link}
                 href={navHrefs[i]}
-                className="text-sm font-medium opacity-80 hover:opacity-100 transition-opacity text-[var(--color-text)]"
+                className="text-sm font-medium opacity-80 hover:opacity-100 transition-opacity text-[#192837]"
               >
                 {link}
               </a>
             ))}
           </div>
 
-          {/* Desktop CTA */}
+          {/* Right (desktop only) */}
           <div className="hidden md:flex items-center gap-3">
             <Link
               href="/signup"
-              className="px-6 py-2.5 rounded-full text-sm font-semibold text-white shadow-lg transition-all hover:scale-105"
-              style={{ background: 'var(--color-accent)' }}
+              className="px-5 py-2.5 rounded-full text-sm font-semibold text-white shadow-lg transition-all hover:scale-105"
+              style={{ background: '#7342E2' }}
             >
               Boshlash — Bepul
             </Link>
             <Link
               href="/login"
               className="px-5 py-2.5 rounded-full text-sm font-semibold transition-all hover:brightness-95"
-              style={{ background: 'rgba(255, 255, 255, 0.8)', backdropFilter: 'blur(12px)', color: 'var(--color-text)', border: '1px solid rgba(0,0,0,0.1)' }}
+              style={{ background: '#F2F2EE', color: '#192837' }}
             >
               Kirish
             </Link>
@@ -112,166 +176,75 @@ export default function LandingPage() {
 
           {/* Mobile menu button */}
           <button
-            className="md:hidden p-2 text-[var(--color-text)] relative z-50"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="md:hidden p-2 text-[#192837]"
+            onClick={() => setMobileMenuOpen(true)}
             aria-label="Toggle menu"
           >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            <Menu className="w-6 h-6" />
           </button>
         </nav>
 
         {/* Hero Section */}
-        <section className="relative z-10 w-full max-w-[1280px] mx-auto px-5 sm:px-8 pt-10 sm:pt-16 lg:pt-20 pb-24 sm:pb-32 flex flex-col items-start flex-1 justify-center">
+        <section className="relative z-10 w-full max-w-[1280px] mx-auto px-5 sm:px-8 flex flex-col items-start" style={{ paddingTop: 'clamp(40px, 8vw, 72px)' }}>
           <motion.div
-            className="max-w-[700px] w-full flex flex-col items-start text-left"
+            className="w-full flex flex-col items-start text-left"
+            style={{ maxWidth: 560 }}
             initial="hidden"
             animate="visible"
             variants={staggerContainer}
           >
             <motion.h1
-              className="font-heading leading-[1.05] tracking-[-0.015em] mb-8 text-[var(--color-text)] text-left"
+              className="mb-[24px] text-[#192837]"
               style={{
                 fontFamily: 'var(--font-heading)',
-                fontSize: 'clamp(3.5rem, 7vw, 5.2rem)',
+                fontSize: 'clamp(1.65rem, 5vw, 3rem)',
+                lineHeight: 1.05,
+                letterSpacing: '-0.01em',
               }}
               variants={fadeUp}
               custom={0}
             >
-              <div className="flex flex-wrap items-center justify-start gap-3 mb-3">
-                <Zap className="w-10 h-10 md:w-14 md:h-14 text-[var(--color-accent)]" />
-                <span>Eng Yaxshi</span>
-              </div>
-              <div className="flex flex-wrap items-center justify-start gap-3 mb-3">
-                <span>Mahsulotni</span>
-                <Sparkles className="w-10 h-10 md:w-14 md:h-14 text-[var(--color-accent)]" />
-                <span>AI</span>
-              </div>
-              <div className="flex flex-wrap items-center justify-start gap-3">
-                <span>Yordamida</span>
-                <span className="text-[var(--color-accent)]">Toping</span>
-                <ShieldCheck className="w-10 h-10 md:w-14 md:h-14 text-[var(--color-accent)]" />
-              </div>
+              Eng Yaxshi <Zap className="inline-block w-[clamp(20px,4vw,28px)] h-[clamp(20px,4vw,28px)] text-[#192837] align-middle relative -top-[2px] mx-1" /> Mahsulotni <Sparkles className="inline-block w-[clamp(20px,4vw,28px)] h-[clamp(20px,4vw,28px)] text-[#192837] align-middle relative -top-[2px] mx-1" /> AI Yordamida <ShieldCheck className="inline-block w-[clamp(20px,4vw,28px)] h-[clamp(20px,4vw,28px)] text-[#192837] align-middle relative -top-[2px] mx-1" /> Toping
             </motion.h1>
 
             <motion.p
-              className="text-left text-[var(--color-text)] opacity-90"
+              className="opacity-80 text-[#192837]"
               style={{
                 fontFamily: 'var(--font-body)',
-                fontSize: 'clamp(1.1rem, 2.5vw, 1.35rem)',
-                lineHeight: 1.6,
-                maxWidth: 620,
+                fontSize: 'clamp(0.9rem, 2.5vw, 1.1rem)',
+                lineHeight: 1.65,
+                maxWidth: 560,
               }}
               variants={fadeUp}
               custom={1}
             >
-              TEZTOP sun&apos;iy intellekt yordamida barcha do&apos;konlarning narx, sifat, reyting va
-              boshqa omillarini tahlil qilib sizga eng maqbul mahsulotni tavsiya qiladi.
-              Vaqtingizni tejang — aqlli xarid qiling.
+              TEZTOP sun'iy intellekt yordamida barcha do'konlarning narx, sifat, reyting va boshqa omillarini tahlil qilib sizga eng maqbul mahsulotni tavsiya qiladi. Vaqtingizni tejang — aqlli xarid qiling.
             </motion.p>
 
-            <motion.div className="flex flex-wrap items-center justify-start gap-4 mt-10" variants={fadeUp} custom={2}>
-              <Link href="/signup" className="flex items-center gap-3 bg-[var(--color-accent)] text-white rounded-full py-4 px-8 font-semibold text-base shadow-xl hover:scale-105 transition-transform">
+            <motion.div variants={fadeUp} custom={2} className="mt-[32px] flex flex-wrap items-center gap-4">
+              <Link
+                href="/signup"
+                className="flex items-center justify-between rounded-full text-white font-semibold transition-all hover:scale-105 active:scale-95"
+                style={{
+                  background: '#7342E2',
+                  padding: '17px 24px',
+                  fontFamily: 'var(--font-body)',
+                  fontSize: 'clamp(0.9rem, 2vw, 1rem)',
+                  boxShadow: '0 4px 24px rgba(115,66,226,0.28)',
+                  minWidth: 210,
+                  gap: 32,
+                }}
+              >
                 <span>Boshlash — Bepul</span>
-                <ArrowRightCircle className="w-5 h-5" />
+                <ArrowRightCircle className="w-[20px] h-[20px]" />
               </Link>
-              <a href="#how-it-works" className="flex items-center gap-2 bg-white/80 backdrop-blur-md text-[var(--color-text)] border border-black/10 rounded-full py-4 px-8 font-semibold text-base shadow-sm hover:bg-white transition-colors">
+              <a href="#how-it-works" className="flex items-center gap-2 rounded-full py-[17px] px-[24px] font-semibold text-[#192837] transition-colors hover:bg-white/50" style={{ fontFamily: 'var(--font-body)', fontSize: 'clamp(0.9rem, 2vw, 1rem)' }}>
                 Qanday ishlaydi?
               </a>
             </motion.div>
-
           </motion.div>
         </section>
       </div>
-
-      {/* Old vs New Section */}
-      <section className="relative z-10 py-24 bg-[#F8F7F5]">
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8">
-          <motion.div
-            className="text-center mb-16"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-100px' }}
-            variants={fadeUp}
-            custom={0}
-          >
-            <h2
-              className="font-heading mb-4 text-[#192837]"
-              style={{
-                fontFamily: 'var(--font-heading)',
-                fontSize: 'clamp(1.5rem, 4vw, 2.4rem)',
-              }}
-            >
-              Nega aynan <span className="gradient-text">TEZTOP</span>?
-            </h2>
-            <p className="text-base opacity-75 max-w-lg mx-auto">Vaqtingizni va pulingizni qadrlaymiz</p>
-          </motion.div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 items-center">
-            {/* Old Way */}
-            <motion.div 
-              className="card p-8 border-2 border-red-500/10 bg-white shadow-lg relative overflow-hidden"
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: '-100px' }}
-              variants={fadeUp}
-            >
-              <div className="absolute top-0 right-0 w-32 h-32 bg-red-500/5 rounded-full blur-3xl -mr-10 -mt-10"></div>
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center border border-red-100 shadow-sm">
-                  <img src="https://api.iconify.design/noto/weary-face.svg" alt="Sad face" className="w-8 h-8 drop-shadow-sm" />
-                </div>
-                <h3 className="text-xl font-bold text-[#192837]">Eski usul</h3>
-              </div>
-              <ul className="space-y-4">
-                {[
-                  "Soatlab do'konma-do'kon yurish",
-                  "Narxlarni solishtirish uchun qog'oz qalam",
-                  "Aldanib qolish xavfi yuqori",
-                  "Yashirin nuqsonlari bo'lishi mumkin"
-                ].map((text, i) => (
-                  <li key={i} className="flex items-start gap-3 opacity-75">
-                    <img src="https://api.iconify.design/noto/cross-mark.svg" alt="Cross" className="w-5 h-5 mt-0.5 flex-shrink-0 drop-shadow-sm" />
-                    <span>{text}</span>
-                  </li>
-                ))}
-              </ul>
-            </motion.div>
-
-            {/* New Way */}
-            <motion.div 
-              className="card p-8 border-2 border-[#7342E2]/20 bg-white shadow-xl relative overflow-hidden transform md:-translate-y-4"
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: '-100px' }}
-              variants={fadeUp}
-            >
-              <div className="absolute top-0 right-0 w-32 h-32 bg-[#7342E2]/10 rounded-full blur-3xl -mr-10 -mt-10"></div>
-              <div className="absolute top-4 right-4 bg-green-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm">
-                Tavsiya etiladi
-              </div>
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-12 h-12 rounded-xl bg-[#7342E2]/10 flex items-center justify-center border border-[#7342E2]/20 shadow-sm">
-                  <img src="https://api.iconify.design/noto/smiling-face-with-sunglasses.svg" alt="Cool face" className="w-8 h-8 drop-shadow-sm" />
-                </div>
-                <h3 className="text-xl font-bold text-[#192837] gradient-text">TEZTOP usuli</h3>
-              </div>
-              <ul className="space-y-4">
-                {[
-                  "1 soniyada barcha do'konlar narxlari",
-                  "AI yordamida xolis reyting va tavsiya",
-                  "Faqat ishonchli va tekshirilgan sotuvchilar",
-                  "Haqiqiy xaridorlarning real sharhlari"
-                ].map((text, i) => (
-                  <li key={i} className="flex items-start gap-3 font-medium">
-                    <img src="https://api.iconify.design/noto/check-mark-button.svg" alt="Check" className="w-5 h-5 mt-0.5 flex-shrink-0 drop-shadow-sm" />
-                    <span>{text}</span>
-                  </li>
-                ))}
-              </ul>
-            </motion.div>
-          </div>
-        </div>
-      </section>
 
       {/* Features Section */}
       <section id="about" className="relative z-10 max-w-[1280px] mx-auto px-5 sm:px-8 py-24">
