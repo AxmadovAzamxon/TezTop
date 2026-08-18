@@ -91,7 +91,7 @@ export default function StoreManagementPage() {
 
     let error = null
     if (store) {
-      const res = await supabase.from('stores').update(storeData).eq('id', store.id)
+      const res = await supabase.from('stores').update(storeData).eq('id', store.id).eq('seller_id', userId)
       error = res.error
     } else {
       const res = await supabase.from('stores').insert(storeData)

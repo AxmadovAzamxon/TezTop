@@ -1,9 +1,10 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { useLanguage } from '@/lib/i18n/LanguageContext'
 import { User } from '@supabase/supabase-js'
-import { MapPin, User as UserIcon, Settings, LogOut, Check, Edit2, Loader2 } from 'lucide-react'
+import { MapPin, User as UserIcon, Settings, LogOut, Check, Edit2, Loader2, Crown } from 'lucide-react'
 import ProfileLocation from './ProfileLocation'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'react-hot-toast'
@@ -82,6 +83,25 @@ export default function ProfileClient({ user, profile }: { user: User; profile: 
             <div className="inline-flex px-4 py-2 rounded-xl bg-purple-50 text-purple-700 font-semibold text-sm border border-purple-100">
               {profile?.role === 'seller' ? t('profile.role.seller') : t('profile.role.buyer')}
             </div>
+          </div>
+
+          {/* Subscription Info */}
+          <div className="bg-gradient-to-r from-[var(--color-accent)] to-purple-800 p-6 rounded-2xl text-white shadow-lg">
+            <h3 className="text-lg font-bold mb-2 flex items-center gap-2">
+              <Crown className="w-5 h-5 text-yellow-400" />
+              TEZTOP {profile?.subscription_tier === 'pro' ? 'Premium' : 'Free'}
+            </h3>
+            <p className="text-sm opacity-90 mb-4">
+              {profile?.subscription_tier === 'pro' 
+                ? 'Siz Premium tarifidasiz. Barcha AI funksiyalaridan foydalanishingiz mumkin.' 
+                : 'Free tarifidasiz. Premiumga o\'tib, aqlli AI xarid yordamchisiga ega bo\'ling.'}
+            </p>
+            <Link 
+              href="/subscription" 
+              className="inline-block bg-white text-[var(--color-accent)] px-4 py-2 rounded-xl font-bold text-sm hover:bg-gray-50 transition-colors"
+            >
+              Tarifni ko'rish
+            </Link>
           </div>
 
           {/* Location Info - Only show to buyers */}

@@ -4,6 +4,8 @@ export type Profile = {
   phone: string | null
   avatar_url: string | null
   role: 'user' | 'seller'
+  subscription_tier: 'free' | 'pro'
+  subscription_expires_at: string | null
   latitude: number | null
   longitude: number | null
   address: string | null

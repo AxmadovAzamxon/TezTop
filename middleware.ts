@@ -25,6 +25,15 @@ export async function middleware(request: NextRequest) {
     } else {
       rateLimitMap.set(ip, { count: 1, timestamp: now })
     }
+
+    // Security Audit Fix: Clear stale entries to prevent memory leaks in Edge
+    if (rateLimitMap.size > 1000) {
+      for (const [key, val] of rateLimitMap.entries()) {
+        if (now - val.timestamp > windowMs) {
+          rateLimitMap.delete(key)
+        }
+      }
+    }
   }
 
   return await updateSession(request)

@@ -2,8 +2,8 @@ import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 
 export const metadata = {
-  title: 'Foydalanish shartlari | TEZTOP',
-  description: 'TEZTOP platformasidan foydalanish qoidalari va shartlari'
+  title: 'Foydalanish shartlari (Ommaviy oferta) | TEZTOP',
+  description: 'TEZTOP platformasidan foydalanish shartlari va qoidalari'
 }
 
 export default function TermsPage() {
@@ -15,47 +15,57 @@ export default function TermsPage() {
       </Link>
       
       <div className="card p-6 md:p-10">
-        <h1 className="text-3xl font-bold mb-8 font-heading">Foydalanish shartlari va Ommaviy oferta (Kelishuv)</h1>
+        <h1 className="text-3xl font-bold mb-8 font-heading">Foydalanish Shartlari (Ommaviy Oferta)</h1>
         
         <div className="prose prose-sm md:prose-base prose-purple max-w-none">
-          <p className="opacity-80 leading-relaxed mb-6">
-            Ushbu Foydalanish shartlari va Ommaviy oferta (keyingi o'rinlarda "Shartlar") TEZTOP platformasidan (keyingi o'rinlarda "Platforma") foydalanish qoidalarini belgilaydi. Platformadan foydalanish orqali siz ushbu Shartlarga to'liq va so'zsiz rozilik bildirasiz.
+          <p className="opacity-80 leading-relaxed mb-6 font-semibold">
+            Kuchga kirish sanasi: 18-Avqust, 2026-yil
           </p>
 
-          <h2 className="text-xl font-bold mt-8 mb-4">1. Umumiy qoidalar</h2>
-          <ul className="list-disc pl-5 opacity-80 leading-relaxed space-y-2 mb-6">
-            <li>TEZTOP - bu xaridorlar va sotuvchilarni bog'lovchi onlayn savdo maydonchasi (marketplace).</li>
-            <li>Platformada joylashtirilgan mahsulotlar sotuvchilar (do'konlar) tomonidan taqdim etiladi. TEZTOP faqatgina axborot vositachisi hisoblanadi.</li>
-            <li>Siz Platformadan faqat qonuniy maqsadlarda foydalanishingiz kerak.</li>
-          </ul>
-
-          <h2 className="text-xl font-bold mt-8 mb-4">2. Foydalanuvchi (Xaridor) huquq va majburiyatlari</h2>
-          <ul className="list-disc pl-5 opacity-80 leading-relaxed space-y-2 mb-6">
-            <li>Xaridor ro'yxatdan o'tishda aniq va to'g'ri ma'lumotlarni taqdim etishi shart.</li>
-            <li>O'z akkauntining xavfsizligini ta'minlash Xaridorning mas'uliyati hisoblanadi.</li>
-            <li>Sotib olingan mahsulotlar yuzasidan barcha e'tirozlar to'g'ridan-to'g'ri mahsulotni sotgan Do'konga bildirilishi kerak.</li>
-          </ul>
-
-          <h2 className="text-xl font-bold mt-8 mb-4">3. Sotuvchi huquq va majburiyatlari</h2>
-          <ul className="list-disc pl-5 opacity-80 leading-relaxed space-y-2 mb-6">
-            <li>Sotuvchi o'zi joylashtirayotgan mahsulotlarning sifati, tavsifining to'g'riligi va qonuniyligi uchun to'liq javobgar hisoblanadi.</li>
-            <li>Platformada taqiqlangan, noqonuniy yoki qalbaki mahsulotlarni sotish qat'iyan man etiladi.</li>
-            <li>Sotuvchi xaridorlar bilan muomala qilishda odob-axloq qoidalariga rioya qilishi va buyurtmalarni o'z vaqtida yetkazib berishi shart.</li>
-            <li>Ushbu shartlar buzilganda, TEZTOP sotuvchi akkauntini va do'konini bloklash yoki butunlay o'chirish huquqiga ega.</li>
-          </ul>
-
-          <h2 className="text-xl font-bold mt-8 mb-4">4. Tomonlarning javobgarligi</h2>
           <p className="opacity-80 leading-relaxed mb-6">
-            TEZTOP sotuvchilar va xaridorlar o'rtasidagi kelishmovchiliklar uchun bevosita javobgar emas. Biroq, TEZTOP firibgarlik yoki shartlar buzilishi holatlarida foydalanuvchilarning shikoyatlarini ko'rib chiqish va kerakli chora (do'konni bloklash kabi) ko'rish huquqini o'zida saqlab qoladi.
+            Ushbu hujjat "TEZTOP" platformasining (keyingi o'rinlarda "Kompaniya" yoki "Platforma") Ommaviy Ofertasi (Foydalanish Shartlari) hisoblanadi. Saytdan foydalanish, ro'yxatdan o'tish yoki xizmatlarimizdan foydalanish orqali Siz ushbu hujjatdagi barcha shartlarga so'zsiz rozi ekanligingizni (aksept) bildirasiz. Agar shartlarga rozi bo'lmasangiz, platformadan foydalanishni to'xtatishingizni so'raymiz.
           </p>
 
-          <h2 className="text-xl font-bold mt-8 mb-4">5. O'zgartirishlar kiritish</h2>
+          <h2 className="text-xl font-bold mt-8 mb-4">1. Umumiy qoidalar va Xizmatlar</h2>
+          <ul className="list-disc pl-5 opacity-80 leading-relaxed space-y-2 mb-6">
+            <li><strong>TEZTOP</strong> - bu xaridorlar va mustaqil sotuvchilarni bog'lovchi, sun'iy intellekt (AI) orqali maqbul narx va sifatni topishga yordam beruvchi innovatsion bozor (marketplace) platformasi.</li>
+            <li>Kompaniya faqat axborot vositachisi vazifasini bajaradi va sotuvchilar tomonidan joylashtirilgan mahsulotlarning sifati, yaroqliligi yoki xavfsizligi uchun bevosita javobgar emas. Savdo munosabatlari to'g'ridan-to'g'ri Xaridor va Sotuvchi o'rtasida amalga oshiriladi.</li>
+            <li>Platformadagi xizmatlar "Freemium" (asosiy bepul va qo'shimcha pullik - "Pro" va "Premium") modellar asosida taqdim etiladi. Obuna shartlari har bir paket tariflarida aniq belgilangan.</li>
+          </ul>
+
+          <h2 className="text-xl font-bold mt-8 mb-4">2. Foydalanuvchilarning huquq va majburiyatlari</h2>
+          <ul className="list-disc pl-5 opacity-80 leading-relaxed space-y-2 mb-6">
+            <li><strong>Haqqoniylik:</strong> Foydalanuvchi platformada faqat ishonchli va to'g'ri ma'lumotlarni taqdim etishi shart. Boshqa shaxs nomidan soxta akkaunt ochish qat'iyan man etiladi.</li>
+            <li><strong>Yosh chegarasi:</strong> Platformadan mustaqil ravishda faqatgina O'zbekiston Respublikasi qonunchiligiga muvofiq muomala layoqatiga ega bo'lgan (18 yoshga to'lgan) shaxslar foydalanishi mumkin. Voyaga yetmaganlar xizmatlardan faqat ota-ona yoki vasiy nazorati ostida foydalanishi mumkin.</li>
+            <li><strong>Akkaunt xavfsizligi:</strong> Foydalanuvchi o'z login va parolini sir saqlashi shart. Akkauntdan uchinchi shaxslarning ruxsatsiz foydalanishi natijasida kelib chiqqan zararlar uchun Kompaniya javobgar emas.</li>
+          </ul>
+
+          <h2 className="text-xl font-bold mt-8 mb-4">3. Sotuvchilar (Do'konlar) uchun maxsus shartlar</h2>
+          <ul className="list-disc pl-5 opacity-80 leading-relaxed space-y-2 mb-6">
+            <li>Sotuvchi platformada sotishi qonunan taqiqlangan (noqonuniy dori vositalari, qurol-yarog', kontrafakt va h.k.) mahsulotlarni joylashtirmaslik majburiyatini oladi.</li>
+            <li>Sotuvchi narxlar va mahsulot xarakteristikalarini haqiqiy va aniq ko'rsatishi shart. Sun'iy intellekt (AI) algoritmlarini aldash yoki asossiz reytinglarni ko'tarishga urinishlar aniqlansa, do'kon ogohlantirishsiz bloklanishi mumkin.</li>
+            <li>Pro tarifidagi xizmatlar (AI Business Assistant, Price Intelligence, Analytics) ko'rsatkichlari tavsiyaviy xarakterga ega bo'lib, ular asosida qabul qilingan biznes qarorlar xavfi Sotuvchining o'zida qoladi.</li>
+          </ul>
+
+          <h2 className="text-xl font-bold mt-8 mb-4">4. Obuna va To'lov shartlari</h2>
+          <ul className="list-disc pl-5 opacity-80 leading-relaxed space-y-2 mb-6">
+            <li>Premium (Xaridor) va Pro (Sotuvchi) obunalari uchun to'lovlar oylik asosda avtomatik yechilmaydi, foydalanuvchi obunani o'z xohishiga ko'ra uzaytiradi (bu funksiya to'lov tizimlari to'liq integratsiya qilingandan so'ng kuchga kiradi).</li>
+            <li>Tariflar o'zgarishi haqida Kompaniya kamida 15 kun oldin platforma orqali xabar beradi.</li>
+          </ul>
+
+          <h2 className="text-xl font-bold mt-8 mb-4">5. Intellektual mulk va mualliflik huquqi</h2>
           <p className="opacity-80 leading-relaxed mb-6">
-            TEZTOP ushbu Shartlarga istalgan vaqtda o'zgartirishlar kiritish huquqiga ega. O'zgartirishlar Platformada e'lon qilingan vaqtdan boshlab kuchga kiradi.
+            Platformaning barcha dasturiy ta'minoti, dizayni, matnlari, logotiplari va sun'iy intellekt algoritmlari TEZTOP kompaniyasining intellektual mulki hisoblanadi. Ulardan Kompaniyaning yozma ruxsatisiz nusxa ko'chirish, tarqatish yoki tijorat maqsadida foydalanish qat'iyan taqiqlanadi.
           </p>
-          
-          <p className="text-sm opacity-50 mt-12">
-            Oxirgi tahrir qilingan sana: 2024-yil 1-avgust
+
+          <h2 className="text-xl font-bold mt-8 mb-4">6. Nizolarni hal qilish va javobgarlikni cheklash</h2>
+          <p className="opacity-80 leading-relaxed mb-6">
+            Platforma "boricha" (as is) tamoyili asosida ishlaydi. Kompaniya serverlardagi texnik uzilishlar yoki kiber-hujumlar natijasida yuzaga keladigan bilvosita zararlar (tijorat foydasini yo'qotish) uchun javobgarlikni o'z zimmasiga olmaydi. Barcha kelishmovchiliklar muzokaralar yo'li bilan, iloji bo'lmaganda esa O'zbekiston Respublikasi sudlarida hal qilinadi.
+          </p>
+
+          <h2 className="text-xl font-bold mt-8 mb-4">7. Aloqa uchun</h2>
+          <p className="opacity-80 leading-relaxed mb-6">
+            Mazkur Foydalanish Shartlari bo'yicha savollar bo'lsa bizga yozing: <strong>legal@teztop.uz</strong>
           </p>
         </div>
       </div>

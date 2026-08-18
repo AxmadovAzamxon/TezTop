@@ -18,6 +18,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
 
   const [initialLoading, setInitialLoading] = useState(true)
   const [loading, setLoading] = useState(false)
+  const [storeId, setStoreId] = useState<string>('')
   const [categories, setCategories] = useState<{ id: string; name: string; name_uz: string; slug?: string }[]>([])
   const [specs, setSpecs] = useState<{ key: string; value: string }[]>([{ key: '', value: '' }])
   const [categoryFields, setCategoryFields] = useState<any[]>([])
@@ -50,6 +51,8 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
       // Load categories
       const { data: catData } = await supabase.from('categories').select('id, name, name_uz, slug').in('slug', ['clothing', 'electronics', 'phones-tablets']).order('name')
       if (catData) setCategories(catData)
+
+      setStoreId(store.id)
 
       // Load product
       const { data: p } = await supabase.from('products').select('*').eq('id', id).eq('store_id', store.id).single()
@@ -181,7 +184,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
       warranty: form.warranty || null,
       is_available: form.is_available,
       specifications: Object.keys(specifications).length > 0 ? specifications : null,
-    }).eq('id', id)
+    }).eq('id', id).eq('store_id', storeId)
 
     if (error) {
       toast.error('Xatolik: ' + error.message)
