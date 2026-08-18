@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import PremiumClient from './PremiumClient'
+import { getUserPriceAlerts } from '@/app/actions/priceAlerts'
 
 export default async function PremiumFeaturesPage() {
   const supabase = await createClient()
@@ -16,13 +17,25 @@ export default async function PremiumFeaturesPage() {
     .eq('id', user.id)
     .single()
 
-  // In real implementation, check: if (profile.subscription_tier !== 'pro') redirect('/subscription')
-  // But for testing the built features, we pass the tier to the client.
-
   const { data: allProducts } = await supabase
     .from('products')
-    .select('*, store:stores(*), category:categories(*)')
+    .select('id, name, description, price, discount_percent, brand, category_id, views_count, search_count, store:stores(id, name, address, latitude, longitude), images:product_images(image_url), category:categories(name, name_uz)')
     .eq('is_available', true)
+    .limit(100)
 
-  return <PremiumClient profile={profile} products={allProducts || []} />
+  const { data: categories } = await supabase
+    .from('categories')
+    .select('id, name, name_uz, icon')
+    .order('name')
+
+  const { data: priceAlerts } = await getUserPriceAlerts()
+
+  return (
+    <PremiumClient 
+      profile={profile} 
+      products={allProducts || []} 
+      categories={categories || []}
+      initialPriceAlerts={priceAlerts || []}
+    />
+  )
 }
