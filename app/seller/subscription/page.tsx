@@ -34,7 +34,6 @@ export default function SellerSubscriptionPage() {
           <ul className="space-y-4 mb-8">
             <FeatureItem included>Do'kon ochish va boshqarish</FeatureItem>
             <FeatureItem included>Mahsulotlar qo'shish (cheksiz)</FeatureItem>
-            <FeatureItem included>Excel/CSV orqali import</FeatureItem>
             <FeatureItem included>Platforma qidiruvida ko'rinish</FeatureItem>
             <FeatureItem>Business Analytics (Pro)</FeatureItem>
             <FeatureItem>Price Intelligence (Pro)</FeatureItem>
