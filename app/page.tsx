@@ -48,7 +48,7 @@ export default function LandingPage() {
   const navLinks = [t('landing.howItWorks' as any) || 'Qanday Ishlaydi', t('landing.forSellers' as any) || 'Sotuvchilar', t('landing.about' as any) || 'Haqida']
 
   return (
-    <div className="w-full min-h-screen bg-[#EBEAEB] text-[#192837] overflow-x-hidden selection:bg-[#7342E2] selection:text-white">
+    <div className="w-full min-h-screen text-[#192837] overflow-x-hidden selection:bg-[#7342E2] selection:text-white">
       
       {/* HEADER & HERO WRAPPER */}
       <div className="relative w-full overflow-hidden min-h-screen flex flex-col">
