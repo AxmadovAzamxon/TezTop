@@ -34,7 +34,7 @@ export default function ProfileLocation({ profile }: { profile: Profile }) {
   useEffect(() => {
     if (!hasLocation) {
       // Silently try to get location via IP without prompting the user
-      fetch('https://ipapi.co/json/')
+      fetch('/api/location/ip')
         .then(res => res.json())
         .then(data => {
           if (data && data.latitude && data.longitude) {
@@ -49,7 +49,7 @@ export default function ProfileLocation({ profile }: { profile: Profile }) {
 
   const fallbackToIP = async () => {
     try {
-      const res = await fetch('https://ipapi.co/json/')
+      const res = await fetch('/api/location/ip')
       const data = await res.json()
       if (data && data.latitude && data.longitude) {
         saveLocation(data.latitude, data.longitude)
@@ -63,26 +63,24 @@ export default function ProfileLocation({ profile }: { profile: Profile }) {
   }
 
   const handleDetectLocation = () => {
-    if (!navigator.geolocation) {
-      toast.error(t('common.error' as any) || "Brauzeringiz joylashuvni aniqlashni qo'llab-quvvatlamaydi")
-      return
-    }
-
     setLoading(true)
     toast.loading(t('seller.store.locationDetecting' as any) || "Joylashuv aniqlanmoqda...", { id: 'loc' })
     
-    // First try high accuracy (GPS), fallback to low accuracy (WiFi/IP), then fallback to ipapi
+    if (!navigator.geolocation) {
+      fallbackToIP()
+      return
+    }
+
+    // First try high accuracy (GPS), fallback to low accuracy (WiFi/IP), then fallback to IP API
     navigator.geolocation.getCurrentPosition(
       (position) => saveLocation(position.coords.latitude, position.coords.longitude),
       () => {
-        // GPS failed, try low accuracy (WiFi/IP based)
         navigator.geolocation.getCurrentPosition(
           (position) => saveLocation(position.coords.latitude, position.coords.longitude),
           () => {
-            // Browser geolocation failed, try IP
             fallbackToIP()
           },
-          { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+          { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
         )
       },
       { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }

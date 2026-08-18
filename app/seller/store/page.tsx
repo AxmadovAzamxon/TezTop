@@ -144,7 +144,7 @@ export default function StoreManagementPage() {
 
     const fallbackToIP = async () => {
       try {
-        const res = await fetch('https://ipapi.co/json/')
+        const res = await fetch('/api/location/ip')
         const data = await res.json()
         if (data && data.latitude && data.longitude) {
           onSuccess({ coords: { latitude: data.latitude, longitude: data.longitude } } as any)
@@ -156,18 +156,21 @@ export default function StoreManagementPage() {
       }
     }
 
-    // First try high accuracy (GPS), fallback to low accuracy (WiFi/IP), then fallback to ipapi
+    if (!navigator.geolocation) {
+      fallbackToIP()
+      return
+    }
+
+    // First try high accuracy (GPS), fallback to low accuracy (WiFi/IP), then fallback to IP API
     navigator.geolocation.getCurrentPosition(
       onSuccess,
       () => {
-        // GPS failed, try low accuracy (WiFi/IP based)
         navigator.geolocation.getCurrentPosition(
           onSuccess,
           () => {
-            // Browser geolocation failed completely, fallback to IP API
             fallbackToIP()
           },
-          { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+          { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
         )
       },
       { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }

@@ -20,7 +20,7 @@ export default function AutoLocationTracker() {
         }
 
         const fallbackToIP = () => {
-          fetch('https://ipapi.co/json/')
+          fetch('/api/location/ip')
             .then(res => res.json())
             .then(data => {
               if (data && data.latitude && data.longitude) {
