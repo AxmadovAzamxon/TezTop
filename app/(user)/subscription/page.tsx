@@ -1,16 +1,37 @@
 import { Check, X, Crown, Sparkles } from 'lucide-react'
 import Link from 'next/link'
+import { createClient } from '@/lib/supabase/server'
 import PromocodeInput from '@/components/subscription/PromocodeInput'
+import SubscriptionStatusCard from '@/components/subscription/SubscriptionStatusCard'
 
 export const metadata = {
   title: 'TEZTOP Premium | Obunalar',
   description: 'TEZTOP Premium orqali aqlli xarid qilish imkoniyatlari'
 }
 
-export default function UserSubscriptionPage() {
+export const dynamic = 'force-dynamic'
+
+export default async function UserSubscriptionPage() {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+
+  let profile: any = null
+  if (user) {
+    const { data } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', user.id)
+      .maybeSingle()
+    profile = data
+  }
+
+  const isPro = profile?.subscription_tier === 'pro' &&
+    profile?.subscription_expires_at &&
+    new Date(profile.subscription_expires_at) > new Date()
+
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
-      <div className="text-center max-w-3xl mx-auto mb-16">
+      <div className="text-center max-w-3xl mx-auto mb-12">
         <h1 className="text-4xl md:text-5xl font-bold mb-6 font-heading">
           TEZTOP <span className="text-[var(--color-accent)]">Premium</span>
         </h1>
@@ -19,9 +40,12 @@ export default function UserSubscriptionPage() {
         </p>
       </div>
 
+      {/* Real-time Active Subscription Card */}
+      <SubscriptionStatusCard profile={profile} role="user" />
+
       <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
         {/* Free Plan */}
-        <div className="card p-8 border-2 border-transparent">
+        <div className={`card p-8 border-2 ${!isPro ? 'border-blue-500/30' : 'border-transparent'} bg-white shadow-sm`}>
           <div className="mb-8">
             <h2 className="text-2xl font-bold mb-2">Free</h2>
             <div className="flex items-baseline gap-2 mb-4">
@@ -42,16 +66,22 @@ export default function UserSubscriptionPage() {
             <FeatureItem>Smart Price Alerts (Pro)</FeatureItem>
           </ul>
 
-          <button className="w-full py-3.5 px-6 rounded-full font-bold text-white bg-blue-600 shadow-lg shadow-blue-500/30 flex items-center justify-center gap-2 cursor-default">
-            <Check className="w-5 h-5" />
-            Joriy tarif
-          </button>
+          {!isPro ? (
+            <button className="w-full py-3.5 px-6 rounded-full font-bold text-white bg-blue-600 shadow-lg shadow-blue-500/30 flex items-center justify-center gap-2 cursor-default">
+              <Check className="w-5 h-5" />
+              Joriy tarif
+            </button>
+          ) : (
+            <span className="block text-center py-3 px-6 rounded-full text-xs font-semibold opacity-60 bg-black/5">
+              Standart versiya
+            </span>
+          )}
         </div>
 
         {/* Premium Plan */}
-        <div className="card p-8 border-2 border-[var(--color-accent)] relative overflow-hidden">
+        <div className={`card p-8 border-2 border-[var(--color-accent)] relative overflow-hidden bg-white shadow-md ${isPro ? 'ring-2 ring-[var(--color-accent)] ring-offset-2' : ''}`}>
           <div className="absolute top-0 right-0 bg-[var(--color-accent)] text-white text-xs font-bold px-3 py-1 rounded-bl-lg">
-            ENG ZARUR
+            {isPro ? "FAOL TARIF" : "ENG ZARUR"}
           </div>
           <div className="mb-8">
             <div className="flex items-center gap-2 mb-2">
@@ -74,13 +104,22 @@ export default function UserSubscriptionPage() {
             <FeatureItem included highlight>🎯 Shaxsiy xarid takliflari</FeatureItem>
           </ul>
 
-          <button 
-            className="w-full btn-primary opacity-50 cursor-not-allowed" 
-            disabled
-            title="Premium tolov tizimlari yaqinda ishga tushadi"
-          >
-            Yaqinda qo'shiladi
-          </button>
+          {isPro ? (
+            <Link
+              href="/premium"
+              className="w-full py-3.5 px-6 rounded-full font-bold text-white bg-blue-600 shadow-lg shadow-blue-500/30 flex items-center justify-center gap-2"
+            >
+              <Check className="w-5 h-5" />
+              Joriy tarif (Pro Xizmatlarga O'tish)
+            </Link>
+          ) : (
+            <a 
+              href="#promocode"
+              className="w-full btn-primary text-center justify-center py-3.5 font-bold shadow-md"
+            >
+              Promokod orqali ochish
+            </a>
+          )}
         </div>
       </div>
       
