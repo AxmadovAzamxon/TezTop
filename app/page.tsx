@@ -19,8 +19,8 @@ import {
   Bot,
 } from 'lucide-react'
 import Link from 'next/link'
+import { useLanguage } from '@/lib/i18n/LanguageContext'
 
-const navLinks = ['Qanday Ishlaydi', 'Sotuvchilar', 'Haqida']
 const navHrefs = ['#how-it-works', '#for-sellers', '#about']
 
 const fadeUp = {
@@ -43,6 +43,9 @@ const staggerContainer = {
 
 export default function LandingPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const { t } = useLanguage()
+
+  const navLinks = [t('landing.howItWorks' as any) || 'Qanday Ishlaydi', t('landing.forSellers' as any) || 'Sotuvchilar', t('landing.about' as any) || 'Haqida']
 
   return (
     <div className="w-full min-h-screen bg-[#EBEAEB] text-[#192837] overflow-x-hidden selection:bg-[#7342E2] selection:text-white">
@@ -52,12 +55,12 @@ export default function LandingPage() {
         {/* FULL BLEED BACKGROUND VIDEO — EXACT VAULTSHIELD MATCH */}
         <div className="absolute inset-0 z-0 pointer-events-none">
           <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-full h-full object-cover object-[70%_center] md:object-right opacity-100"
+            className="absolute inset-0 object-cover w-full h-full"
             src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260518_003132_8b7edcb6-c64d-4a52-a9ca-879942e122ad.mp4"
+            autoPlay
+            muted
+            loop
+            playsInline
           />
         </div>
 
@@ -65,9 +68,7 @@ export default function LandingPage() {
         <nav className="relative z-10 w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-6 py-5 flex items-center justify-between">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-xl bg-[#7342E2] flex items-center justify-center shadow-md">
-              <Sparkles className="w-5 h-5 text-white" />
-            </div>
+            <img src="/logo.png" alt="TezTop Logo" className="w-9 h-9 object-contain drop-shadow-sm hover:scale-105 transition-transform" />
             <span className="font-heading text-xl tracking-tight font-bold" style={{ fontFamily: 'var(--font-heading)' }}>
               TEZTOP
             </span>
@@ -342,34 +343,6 @@ export default function LandingPage() {
         </motion.div>
       </section>
 
-      {/* Statistics Section */}
-      <section className="relative z-10 py-16 border-y border-black/5 bg-white/50 backdrop-blur-sm">
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8">
-          <motion.div 
-            className="grid grid-cols-1 sm:grid-cols-3 gap-8 text-center divide-y sm:divide-y-0 sm:divide-x divide-black/10"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-50px' }}
-            variants={staggerContainer}
-          >
-            {[
-              { value: "1M+", label: "Tahlil qilingan mahsulotlar", color: "text-[#7342E2]" },
-              { value: "50+", label: "Integratsiya qilingan do'konlar", color: "text-[#E879F9]" },
-              { value: "100%", label: "Xolis AI reytingi kafolati", color: "text-[#22C55E]" }
-            ].map((stat, i) => (
-              <motion.div key={i} className="pt-8 sm:pt-0 px-4" variants={fadeUp} custom={i}>
-                <div className={`text-4xl md:text-5xl font-black mb-2 ${stat.color} tracking-tight`}>
-                  {stat.value}
-                </div>
-                <p className="text-sm md:text-base font-medium opacity-70 uppercase tracking-wide">
-                  {stat.label}
-                </p>
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
       {/* How It Works */}
       <section id="how-it-works" className="relative z-10 py-24 bg-[#E0DEDC]">
         <div className="max-w-[1280px] mx-auto px-5 sm:px-8">
@@ -561,18 +534,16 @@ export default function LandingPage() {
         <div className="max-w-[1280px] mx-auto px-5 sm:px-8 py-12">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-[#7342E2] flex items-center justify-center shadow-md">
-                <Sparkles className="w-4 h-4 text-white" />
-              </div>
+              <img src="/logo.png" alt="TezTop Logo" className="w-8 h-8 object-contain drop-shadow-sm hover:scale-105 transition-transform" />
               <span className="font-heading text-lg font-bold" style={{ fontFamily: 'var(--font-heading)' }}>
                 TEZTOP
               </span>
             </div>
             <div className="flex items-center gap-6 text-sm font-medium opacity-70">
-              <a href="#about" className="hover:opacity-100 transition-opacity">Haqida</a>
-              <a href="#how-it-works" className="hover:opacity-100 transition-opacity">Qanday Ishlaydi</a>
-              <a href="#for-sellers" className="hover:opacity-100 transition-opacity">Sotuvchilar</a>
-              <Link href="/login" className="hover:opacity-100 transition-opacity">Kirish</Link>
+              <a href="#about" className="hover:opacity-100 transition-opacity">{t('landing.about' as any) || 'Haqida'}</a>
+              <a href="#how-it-works" className="hover:opacity-100 transition-opacity">{t('landing.howItWorks' as any) || 'Qanday Ishlaydi'}</a>
+              <a href="#for-sellers" className="hover:opacity-100 transition-opacity">{t('landing.forSellers' as any) || 'Sotuvchilar'}</a>
+              <Link href="/login" className="hover:opacity-100 transition-opacity">{t('common.login' as any) || 'Kirish'}</Link>
             </div>
             <p className="text-sm opacity-50">© 2025 TEZTOP. Barcha huquqlar himoyalangan.</p>
           </div>
