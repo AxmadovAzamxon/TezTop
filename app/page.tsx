@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Search,
@@ -44,6 +44,14 @@ const staggerContainer = {
 export default function LandingPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const { t } = useLanguage()
+  const videoRef = useRef<HTMLVideoElement>(null)
+
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.muted = true
+      videoRef.current.play().catch(e => console.log("Autoplay prevented:", e))
+    }
+  }, [])
 
   const navLinks = [t('landing.howItWorks' as any) || 'Qanday Ishlaydi', t('landing.forSellers' as any) || 'Sotuvchilar', t('landing.about' as any) || 'Haqida']
 
@@ -55,6 +63,7 @@ export default function LandingPage() {
         {/* FULL BLEED BACKGROUND VIDEO — EXACT VAULTSHIELD MATCH */}
         <div className="absolute inset-0 z-0 pointer-events-none">
           <video
+            ref={videoRef}
             autoPlay
             loop
             muted
