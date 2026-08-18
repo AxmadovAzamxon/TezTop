@@ -48,26 +48,21 @@ export default function LandingPage() {
   const navLinks = [t('landing.howItWorks' as any) || 'Qanday Ishlaydi', t('landing.forSellers' as any) || 'Sotuvchilar', t('landing.about' as any) || 'Haqida']
 
   return (
-    <div className="w-full min-h-screen text-[#192837] overflow-x-hidden selection:bg-[#7342E2] selection:text-white">
+    <div className="w-full min-h-screen bg-[#EBEAEB] text-[#192837] overflow-x-hidden selection:bg-[#7342E2] selection:text-white">
       
       {/* HEADER & HERO WRAPPER */}
       <div className="relative w-full overflow-hidden min-h-screen flex flex-col">
         {/* FULL BLEED BACKGROUND VIDEO — EXACT VAULTSHIELD MATCH */}
-        <div 
-          className="absolute inset-0 z-0 pointer-events-none"
-          dangerouslySetInnerHTML={{
-            __html: `
-              <video
-                autoplay
-                loop
-                muted
-                playsinline
-                class="w-full h-full object-cover opacity-100"
-                src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260518_003132_8b7edcb6-c64d-4a52-a9ca-879942e122ad.mp4"
-              ></video>
-            `
-          }}
-        />
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <video
+            className="absolute inset-0 object-cover w-full h-full"
+            src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260518_003132_8b7edcb6-c64d-4a52-a9ca-879942e122ad.mp4"
+            autoPlay
+            muted
+            loop
+            playsInline
+          />
+        </div>
 
         {/* Navbar */}
         <nav className="relative z-10 w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-6 py-5 flex items-center justify-between">
