@@ -22,6 +22,7 @@ export default function SellerSidebar({ profile, hasStore }: { profile: Profile;
     { href: '/seller/products', label: t('seller.sidebar.products' as any) || 'Mahsulotlar', icon: 'solar:box-linear' },
     { href: '/seller/premium', label: 'Pro Analitika', icon: 'solar:chart-square-linear' },
     { href: '/seller/subscription', label: 'Obunalar', icon: 'solar:crown-star-linear' },
+    { href: '/seller/settings', label: t('seller.sidebar.settings' as any) || 'Sozlamalar', icon: 'solar:settings-linear' },
   ]
 
   const handleSwitchToUser = async () => {

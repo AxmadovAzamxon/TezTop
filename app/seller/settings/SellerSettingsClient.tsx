@@ -1,0 +1,202 @@
+'use client'
+
+import { useState } from 'react'
+import { Settings, User, Globe, Check, Edit2, Loader2, CreditCard, Store, ShieldCheck, Crown } from 'lucide-react'
+import { useLanguage } from '@/lib/i18n/LanguageContext'
+import { createClient } from '@/lib/supabase/client'
+import { toast } from 'react-hot-toast'
+import { useRouter } from 'next/navigation'
+import CardManager from '@/components/subscription/CardManager'
+import type { Profile } from '@/types/database'
+import Link from 'next/link'
+
+interface SellerSettingsClientProps {
+  user: any
+  profile: Profile | null
+  store: any
+}
+
+export default function SellerSettingsClient({ user, profile, store }: SellerSettingsClientProps) {
+  const { t, language, setLanguage } = useLanguage()
+  const [isEditingName, setIsEditingName] = useState(false)
+  const [fullName, setFullName] = useState(profile?.full_name || '')
+  const [savingName, setSavingName] = useState(false)
+  const supabase = createClient()
+  const router = useRouter()
+
+  const handleSaveName = async () => {
+    if (!fullName.trim()) return
+    setSavingName(true)
+    const { error } = await supabase
+      .from('profiles')
+      .update({ full_name: fullName.trim() })
+      .eq('id', user.id)
+    setSavingName(false)
+
+    if (error) {
+      toast.error(error.message)
+    } else {
+      toast.success(t('profile.saveSuccess' as any) || 'Saqlandi')
+      setIsEditingName(false)
+      router.refresh()
+    }
+  }
+
+  const isPro =
+    profile?.subscription_tier === 'pro' &&
+    profile?.subscription_expires_at &&
+    new Date(profile.subscription_expires_at) > new Date()
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-8 pb-12">
+      {/* Header */}
+      <div>
+        <h1 className="text-2xl font-bold font-heading flex items-center gap-2 mb-1">
+          <Settings className="w-6 h-6 text-[var(--color-accent)]" />
+          Sotuvchi Sozlamalari
+        </h1>
+        <p className="text-sm opacity-60">
+          Shaxsiy profil, to&apos;lov kartalari, obuna va til sozlamalari
+        </p>
+      </div>
+
+      {/* 1. Profile & Account Info */}
+      <div className="card p-6 space-y-6">
+        <h3 className="text-base font-bold flex items-center gap-2 border-b pb-3">
+          <User className="w-5 h-5 text-[var(--color-accent)]" />
+          Shaxsiy Profil
+        </h3>
+
+        <div className="grid md:grid-cols-2 gap-6">
+          <div>
+            <label className="label">Ism-Familiya</label>
+            {isEditingName ? (
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  className="input flex-1 py-2 text-sm"
+                  autoFocus
+                />
+                <button
+                  onClick={handleSaveName}
+                  disabled={savingName}
+                  className="btn-primary py-2 px-3 text-xs"
+                >
+                  {savingName ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Saqlash'}
+                </button>
+                <button
+                  onClick={() => {
+                    setIsEditingName(false)
+                    setFullName(profile?.full_name || '')
+                  }}
+                  className="btn-secondary py-2 px-3 text-xs"
+                >
+                  Bekor
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-200">
+                <span className="font-medium text-sm">{profile?.full_name || 'Sotuvchi'}</span>
+                <button
+                  onClick={() => setIsEditingName(true)}
+                  className="text-xs text-[var(--color-accent)] font-semibold hover:underline flex items-center gap-1"
+                >
+                  <Edit2 className="w-3.5 h-3.5" />
+                  O&apos;zgartirish
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div>
+            <label className="label">Email Manzil</label>
+            <div className="p-3 bg-gray-50 rounded-xl border border-gray-200 text-sm opacity-80 font-mono">
+              {user.email}
+            </div>
+          </div>
+        </div>
+
+        {store && (
+          <div className="p-4 rounded-xl bg-blue-50/70 border border-blue-100 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Store className="w-5 h-5 text-blue-600" />
+              <div>
+                <p className="font-bold text-sm text-blue-950">{store.name}</p>
+                <p className="text-xs text-blue-800 opacity-80">Do&apos;kon ma&apos;lumotlari va manzili</p>
+              </div>
+            </div>
+            <Link href="/seller/store" className="btn-secondary py-1.5 px-3 text-xs bg-white">
+              Do&apos;konni tahrirlash
+            </Link>
+          </div>
+        )}
+      </div>
+
+      {/* 2. Subscription Status Overview */}
+      <div className="card p-6 space-y-4">
+        <div className="flex items-center justify-between border-b pb-3">
+          <h3 className="text-base font-bold flex items-center gap-2">
+            <Crown className="w-5 h-5 text-blue-600" />
+            Obuna Holati
+          </h3>
+          <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${isPro ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-700'}`}>
+            {isPro ? 'Business Pro (Faol)' : 'Free Tarif'}
+          </span>
+        </div>
+
+        <p className="text-sm opacity-70">
+          {isPro
+            ? `Siz Business Pro tarifidasiz. Amal qilish muddati: ${new Date(profile!.subscription_expires_at!).toLocaleDateString('uz-UZ')}`
+            : "Siz Seller Free tarifidasiz. Kengaytirilgan AI analitika va narx monitoringi uchun Pro tarifga o'ting."}
+        </p>
+
+        <div>
+          <Link href="/seller/subscription" className="btn-primary py-2 px-4 text-xs inline-flex items-center gap-1.5">
+            <Crown className="w-3.5 h-3.5" />
+            Obunani Boshqarish / Yangilash
+          </Link>
+        </div>
+      </div>
+
+      {/* 3. Linked Payment Cards & Auto-Renewal */}
+      <div className="card p-6">
+        <CardManager profile={profile} />
+      </div>
+
+      {/* 4. Language Selection */}
+      <div className="card p-6 space-y-4">
+        <h3 className="text-base font-bold flex items-center gap-2 border-b pb-3">
+          <Globe className="w-5 h-5 text-[var(--color-accent)]" />
+          {t('profile.language') || 'Til sozlamalari'}
+        </h3>
+
+        <div className="grid grid-cols-3 gap-3">
+          {[
+            { id: 'uz', label: "O'zbekcha" },
+            { id: 'ru', label: 'Русский' },
+            { id: 'en', label: 'English' },
+          ].map((lang) => (
+            <button
+              key={lang.id}
+              onClick={() => setLanguage(lang.id as any)}
+              className={`relative p-4 rounded-xl border flex flex-col items-center justify-center gap-2 transition-all ${
+                language === lang.id
+                  ? 'border-[var(--color-accent)] bg-purple-50 text-[var(--color-accent)] font-bold'
+                  : 'border-black/10 hover:border-black/20 hover:bg-black/5 font-medium'
+              }`}
+            >
+              <span className="text-sm">{lang.label}</span>
+              {language === lang.id && (
+                <div className="absolute top-2 right-2">
+                  <Check className="w-4 h-4" />
+                </div>
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
