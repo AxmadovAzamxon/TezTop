@@ -191,13 +191,11 @@ function SignupContent() {
         </label>
 
         {/* Google reCAPTCHA */}
-        {agreed && (
-          <ReCaptchaWidget
-            onVerify={(token) => setCaptchaToken(token)}
-            onExpire={() => setCaptchaToken(null)}
-            onError={() => setCaptchaToken(null)}
-          />
-        )}
+        <ReCaptchaWidget
+          onVerify={(token) => setCaptchaToken(token)}
+          onExpire={() => setCaptchaToken(null)}
+          onError={() => setCaptchaToken(null)}
+        />
         {captchaToken && <input type="hidden" name="g-recaptcha-response" value={captchaToken} />}
 
         <button

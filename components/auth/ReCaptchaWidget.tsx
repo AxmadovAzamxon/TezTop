@@ -39,7 +39,7 @@ export default function ReCaptchaWidget({
   const activeSiteKey =
     siteKey ||
     process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ||
-    '6LcLPIYtAAAAANmo6uxjWvhTMvX-XnctA5YevHem'
+    ''
 
   const renderCaptcha = useCallback(() => {
     if (!containerRef.current || !window.grecaptcha || !window.grecaptcha.render) return

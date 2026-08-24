@@ -13,9 +13,13 @@ async function verifyCaptcha(token: string | null): Promise<boolean> {
     return true
   }
 
-  const secretKey =
-    process.env.RECAPTCHA_SECRET_KEY ||
-    '6LcLPIYtAAAAAGRVz9N2_-e5ieRfOmCo1v2BedKv'
+  const secretKey = process.env.RECAPTCHA_SECRET_KEY
+
+  if (!secretKey) {
+    if (isDev) return true
+    console.error('RECAPTCHA_SECRET_KEY is not configured in environment variables')
+    return false
+  }
 
   if (!token) return false
 
