@@ -6,6 +6,8 @@ import { useSearchParams } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { Sparkles, Mail, Lock, ArrowRight, Eye, EyeOff } from 'lucide-react'
 import { login, signInWithGoogle } from '../actions'
+import TurnstileWidget from '@/components/auth/TurnstileWidget'
+import ReCaptchaWidget from '@/components/auth/ReCaptchaWidget'
 
 function LoginContent() {
   const searchParams = useSearchParams()
@@ -14,6 +16,7 @@ function LoginContent() {
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [agreed, setAgreed] = useState(false)
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
 
   return (
     <div className="card p-8">
@@ -113,9 +116,19 @@ function LoginContent() {
           </span>
         </label>
 
+        {/* Google reCAPTCHA */}
+        {agreed && (
+          <ReCaptchaWidget
+            onVerify={(token) => setCaptchaToken(token)}
+            onExpire={() => setCaptchaToken(null)}
+            onError={() => setCaptchaToken(null)}
+          />
+        )}
+        {captchaToken && <input type="hidden" name="g-recaptcha-response" value={captchaToken} />}
+
         <button
           type="submit"
-          disabled={loading || !agreed}
+          disabled={loading || !agreed || !captchaToken}
           className="btn-primary w-full justify-center"
         >
           {loading ? 'Kirish...' : 'Kirish'}

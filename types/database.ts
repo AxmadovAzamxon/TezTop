@@ -6,10 +6,52 @@ export type Profile = {
   role: 'user' | 'seller'
   subscription_tier: 'free' | 'pro'
   subscription_expires_at: string | null
+  auto_renew?: boolean | null
+  default_card_id?: string | null
   latitude: number | null
   longitude: number | null
   address: string | null
   created_at: string
+  updated_at: string
+}
+
+export type UserPaymentCard = {
+  id: string
+  user_id: string
+  card_pan_masked: string
+  card_holder: string
+  card_type: 'uzcard' | 'humo' | 'visa' | 'mastercard' | 'other'
+  exp_month: string
+  exp_year: string
+  card_token: string
+  is_default: boolean
+  created_at: string
+  updated_at: string
+}
+
+export type PaymentTransaction = {
+  id: string
+  user_id: string
+  amount: number
+  currency: string
+  tier: 'pro' | 'premium'
+  duration_days: number
+  payment_method: 'p2p_card' | 'linked_card' | 'promocode' | 'merchant'
+  status: 'pending' | 'completed' | 'failed' | 'cancelled'
+  card_id?: string | null
+  reference_code: string
+  metadata?: Record<string, unknown> | null
+  created_at: string
+  updated_at: string
+}
+
+export type PlatformPaymentSettings = {
+  id: string
+  payment_mode: 'p2p' | 'merchant'
+  p2p_card_number: string
+  p2p_card_holder: string
+  p2p_card_bank: string
+  merchant_provider: 'payme' | 'click' | 'uzum' | 'octo'
   updated_at: string
 }
 
@@ -55,6 +97,7 @@ export type Product = {
   warranty: string | null
   barcode: string | null
   specifications: Record<string, string> | null
+  tags: string[]
   is_available: boolean
   views_count: number
   search_count: number

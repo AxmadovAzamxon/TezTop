@@ -82,24 +82,85 @@ function SearchContent() {
     }
 
     setLoading(true)
-    let queryBuilder = supabase
-      .from('products')
-      .select('*, store:stores(name, latitude, longitude), images:product_images(image_url, is_primary), reviews(*)')
-      .eq('is_available', true)
-      .eq('is_approved', true)
-
+    
+    // Enhanced search: search across name, description, brand, and tags
     if (query) {
-      queryBuilder = queryBuilder.ilike('name', `%${query}%`)
-    }
+      const searchTerm = query.trim().toLowerCase()
+      const words = searchTerm.split(/\s+/).filter(Boolean)
+      
+      // Build OR filter for multi-column search
+      // Search in: name, description, brand, model, and tags array
+      const orFilters = [
+        `name.ilike.%${searchTerm}%`,
+        `description.ilike.%${searchTerm}%`,
+        `brand.ilike.%${searchTerm}%`,
+        `model.ilike.%${searchTerm}%`,
+        // Also search individual words in name for partial matches
+        ...words.map(w => `name.ilike.%${w}%`),
+        ...words.map(w => `brand.ilike.%${w}%`),
+      ].join(',')
+      
+      let queryBuilder = supabase
+        .from('products')
+        .select('*, store:stores(name, latitude, longitude), images:product_images(image_url, is_primary), reviews(*)')
+        .eq('is_available', true)
+        .eq('is_approved', true)
+        .or(orFilters)
 
-    if (selectedCategory) {
-      const cat = categories.find(c => c.slug === selectedCategory)
-      if (cat) {
-        queryBuilder = queryBuilder.eq('category_id', cat.id)
+      if (selectedCategory) {
+        const cat = categories.find(c => c.slug === selectedCategory)
+        if (cat) {
+          queryBuilder = queryBuilder.eq('category_id', cat.id)
+        }
       }
-    }
 
-    const { data } = await queryBuilder.limit(50)
+      const { data: orData } = await queryBuilder.limit(50)
+      
+      // Also search in tags array using cs (contains) operator
+      let tagResults: any[] = []
+      try {
+        const { data: tagData } = await supabase
+          .from('products')
+          .select('*, store:stores(name, latitude, longitude), images:product_images(image_url, is_primary), reviews(*)')
+          .eq('is_available', true)
+          .eq('is_approved', true)
+          .overlaps('tags', words)
+          .limit(20)
+        
+        if (tagData) tagResults = tagData
+      } catch (e) {
+        // tags column may not exist yet, silently ignore
+      }
+      
+      // Merge and deduplicate results
+      const allResults = [...(orData || [])]
+      const existingIds = new Set(allResults.map(p => p.id))
+      for (const p of tagResults) {
+        if (!existingIds.has(p.id)) {
+          allResults.push(p)
+          existingIds.add(p.id)
+        }
+      }
+      
+      var data = allResults.length > 0 ? allResults : null
+    } else {
+      // Category-only search (no query text)
+      let queryBuilder = supabase
+        .from('products')
+        .select('*, store:stores(name, latitude, longitude), images:product_images(image_url, is_primary), reviews(*)')
+        .eq('is_available', true)
+        .eq('is_approved', true)
+
+      if (selectedCategory) {
+        const cat = categories.find(c => c.slug === selectedCategory)
+        if (cat) {
+          queryBuilder = queryBuilder.eq('category_id', cat.id)
+        }
+      }
+
+      const { data: catData } = await queryBuilder.limit(50)
+      var data = catData && catData.length > 0 ? catData : null
+    }
 
     if (data && data.length > 0) {
       try {

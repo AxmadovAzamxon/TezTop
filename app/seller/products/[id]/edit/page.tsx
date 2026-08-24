@@ -3,7 +3,7 @@
 import { useState, useEffect, use } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
-import { Package, Save, Plus, X, ArrowLeft } from 'lucide-react'
+import { Package, Save, Plus, X, ArrowLeft, Tag } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import Link from 'next/link'
 
@@ -36,6 +36,8 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
   const [stockSub, setStockSub] = useState('')
   const [newImages, setNewImages] = useState<File[]>([])
   const [newImageUrls, setNewImageUrls] = useState<string[]>([])
+  const [tags, setTags] = useState<string[]>([])
+  const [tagInput, setTagInput] = useState('')
 
   useEffect(() => {
     async function loadData() {
@@ -81,6 +83,11 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
         const { data: imgData } = await supabase.from('product_images').select('*').eq('product_id', id).order('sort_order')
         if (imgData) {
           setExistingImages(imgData)
+        }
+
+        // Load existing tags
+        if (p.tags && Array.isArray(p.tags)) {
+          setTags(p.tags)
         }
 
         let specsObj: Record<string, string> = {}
@@ -184,6 +191,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
       warranty: form.warranty || null,
       is_available: form.is_available,
       specifications: Object.keys(specifications).length > 0 ? specifications : null,
+      tags: tags.length > 0 ? tags : [],
     }).eq('id', id).eq('store_id', storeId)
 
     if (error) {
@@ -294,6 +302,69 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                 <option key={c.id} value={c.id}>{c.slug ? t(`category.${c.slug}` as any) : (c.name_uz || c.name)}</option>
               ))}
             </select>
+          </div>
+
+          {/* Tags input */}
+          <div>
+            <label className="label flex items-center gap-1.5">
+              <Tag className="w-3.5 h-3.5" />
+              Teglar (Qidiruv uchun kalit so'zlar)
+            </label>
+            <div className="flex flex-wrap gap-2 mb-2">
+              {tags.map((tag, i) => (
+                <span
+                  key={i}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold"
+                  style={{ background: 'var(--color-accent)', color: 'white' }}
+                >
+                  #{tag}
+                  <button
+                    type="button"
+                    onClick={() => setTags(tags.filter((_, idx) => idx !== i))}
+                    className="hover:bg-white/20 rounded-full p-0.5 transition-colors"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              ))}
+            </div>
+            <div className="flex gap-2">
+              <input
+                className="input flex-1"
+                value={tagInput}
+                onChange={(e) => setTagInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if ((e.key === 'Enter' || e.key === ',') && tagInput.trim()) {
+                    e.preventDefault()
+                    const newTag = tagInput.trim().toLowerCase().replace(/,/g, '')
+                    if (newTag && !tags.includes(newTag)) {
+                      setTags([...tags, newTag])
+                    }
+                    setTagInput('')
+                  }
+                }}
+                placeholder="Masalan: iphone, telefon, apple... (Enter bosing)"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  if (tagInput.trim()) {
+                    const newTag = tagInput.trim().toLowerCase().replace(/,/g, '')
+                    if (newTag && !tags.includes(newTag)) {
+                      setTags([...tags, newTag])
+                    }
+                    setTagInput('')
+                  }
+                }}
+                className="px-4 py-2 rounded-xl text-sm font-semibold transition-all"
+                style={{ background: 'var(--color-accent)', color: 'white' }}
+              >
+                <Plus className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs opacity-50 mt-1.5">
+              Har bir tegni kiritib Enter bosing. Teglar qidiruv natijalarini yaxshilaydi.
+            </p>
           </div>
         </div>
 

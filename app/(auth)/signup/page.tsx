@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { Sparkles, Mail, Lock, ArrowRight, Eye, EyeOff, User, Store } from 'lucide-react'
 import { signup, signInWithGoogle } from '../actions'
+import ReCaptchaWidget from '@/components/auth/ReCaptchaWidget'
 
 import { useEffect } from 'react'
 import { verifySignupOtp, resendSignupOtp } from '../actions'
@@ -21,6 +22,7 @@ function SignupContent() {
   const [loading, setLoading] = useState(false)
   const [timer, setTimer] = useState(120)
   const [agreed, setAgreed] = useState(false)
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
 
   useEffect(() => {
     if (isVerify && timer > 0) {
@@ -188,9 +190,19 @@ function SignupContent() {
           </span>
         </label>
 
+        {/* Google reCAPTCHA */}
+        {agreed && (
+          <ReCaptchaWidget
+            onVerify={(token) => setCaptchaToken(token)}
+            onExpire={() => setCaptchaToken(null)}
+            onError={() => setCaptchaToken(null)}
+          />
+        )}
+        {captchaToken && <input type="hidden" name="g-recaptcha-response" value={captchaToken} />}
+
         <button
           type="submit"
-          disabled={loading || !agreed}
+          disabled={loading || !agreed || !captchaToken}
           className="btn-primary w-full justify-center"
         >
           {loading ? "Ro'yxatdan o'tilmoqda..." : "Ro'yxatdan o'tish"}

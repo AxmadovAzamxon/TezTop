@@ -6,6 +6,38 @@ import { createClient } from '@/lib/supabase/server'
 import { headers } from 'next/headers'
 import { z } from 'zod'
 
+// Verify Google reCAPTCHA v2 / Turnstile token
+async function verifyCaptcha(token: string | null): Promise<boolean> {
+  const isDev = process.env.NODE_ENV === 'development'
+  if (isDev && (!token || token.startsWith('dev_bypass_token_'))) {
+    return true
+  }
+
+  const secretKey =
+    process.env.RECAPTCHA_SECRET_KEY ||
+    '6LcLPIYtAAAAAGRVz9N2_-e5ieRfOmCo1v2BedKv'
+
+  if (!token) return false
+
+  try {
+    const params = new URLSearchParams()
+    params.append('secret', secretKey)
+    params.append('response', token)
+
+    const res = await fetch('https://www.google.com/recaptcha/api/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params.toString(),
+    })
+
+    const data = await res.json()
+    return data.success === true
+  } catch (e) {
+    console.error('CAPTCHA verify error:', e)
+    return isDev
+  }
+}
+
 const loginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(6),
@@ -23,6 +55,13 @@ export async function login(formData: FormData) {
   const rawData = {
     email: formData.get('email') as string,
     password: formData.get('password') as string,
+  }
+
+  // Verify CAPTCHA (reCAPTCHA or Turnstile token)
+  const captchaToken = (formData.get('g-recaptcha-response') || formData.get('cf-turnstile-response')) as string
+  const isHuman = await verifyCaptcha(captchaToken)
+  if (!isHuman) {
+    redirect('/login?error=' + encodeURIComponent('CAPTCHA tekshiruvi amalga oshmadi. Iltimos, qayta belgilang.'))
   }
 
   const result = loginSchema.safeParse(rawData)
@@ -74,6 +113,13 @@ export async function signup(formData: FormData) {
   const result = signupSchema.safeParse(rawData)
   if (!result.success) {
     redirect('/signup?error=' + encodeURIComponent('Iltimos, barcha maydonlarni to\'g\'ri to\'ldiring'))
+  }
+
+  // Verify CAPTCHA (reCAPTCHA or Turnstile token)
+  const captchaToken = (formData.get('g-recaptcha-response') || formData.get('cf-turnstile-response')) as string
+  const isHuman = await verifyCaptcha(captchaToken)
+  if (!isHuman) {
+    redirect('/signup?error=' + encodeURIComponent('CAPTCHA tekshiruvi amalga oshmadi. Iltimos, qayta belgilang.'))
   }
 
   const { email, password, full_name } = result.data

@@ -6,6 +6,7 @@ import { useLanguage } from '@/lib/i18n/LanguageContext'
 import { User } from '@supabase/supabase-js'
 import { MapPin, User as UserIcon, Settings, LogOut, Check, Edit2, Loader2, Crown } from 'lucide-react'
 import ProfileLocation from './ProfileLocation'
+import CardManager from '@/components/subscription/CardManager'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'react-hot-toast'
 import { useRouter } from 'next/navigation'
@@ -98,10 +99,15 @@ export default function ProfileClient({ user, profile }: { user: User; profile: 
             </p>
             <Link 
               href="/subscription" 
-              className="inline-block bg-white text-[var(--color-accent)] px-4 py-2 rounded-xl font-bold text-sm hover:bg-gray-50 transition-colors"
+              className="inline-block bg-white text-[var(--color-accent)] px-4 py-2 rounded-xl font-bold text-sm hover:bg-gray-50 transition-colors shadow-sm"
             >
-              Tarifni ko'rish
+              Obunani boshqarish / Yangilash
             </Link>
+          </div>
+
+          {/* Payment Cards & Auto-Renew Management */}
+          <div className="pt-2">
+            <CardManager profile={profile} />
           </div>
 
           {/* Location Info - Only show to buyers */}
