@@ -1,18 +1,14 @@
 'use client'
 
-import { useEffect, useRef, useState, useCallback } from 'react'
-import { ShieldCheck, CheckCircle2 } from 'lucide-react'
+import { useEffect, useState, useCallback } from 'react'
+import { ShieldCheck, CheckCircle2, Loader2 } from 'lucide-react'
 
 declare global {
   interface Window {
     grecaptcha?: {
-      render: (container: string | HTMLElement, options: Record<string, unknown>) => number
-      reset: (opt_widget_id?: number) => void
-      getResponse: (opt_widget_id?: number) => string
-      execute: (siteKeyOrId?: string | number, options?: { action?: string }) => Promise<string>
+      execute: (siteKey: string, options?: { action?: string }) => Promise<string>
       ready: (callback: () => void) => void
     }
-    onGoogleReCaptchaLoad?: () => void
   }
 }
 
@@ -21,161 +17,102 @@ interface ReCaptchaWidgetProps {
   onExpire?: () => void
   onError?: () => void
   siteKey?: string
-  theme?: 'light' | 'dark'
-  size?: 'normal' | 'compact'
 }
 
 const DEFAULT_SITE_KEY = '6LdZRJYtAAAAAJqo35Y7qPDRJ9M9NZv8eGeZ_35f'
 
 export default function ReCaptchaWidget({
   onVerify,
-  onExpire,
-  onError,
   siteKey,
-  theme = 'light',
-  size = 'normal',
 }: ReCaptchaWidgetProps) {
-  const containerRef = useRef<HTMLDivElement>(null)
-  const widgetIdRef = useRef<number | null>(null)
-  const [isV3AutoVerified, setIsV3AutoVerified] = useState(false)
-  const [hasError, setHasError] = useState(false)
+  const [isVerified, setIsVerified] = useState(false)
+  const [loading, setLoading] = useState(true)
   const isDev = process.env.NODE_ENV === 'development'
 
   const activeSiteKey = siteKey || process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || DEFAULT_SITE_KEY
 
-  const executeV3 = useCallback(() => {
+  const executeCaptcha = useCallback(() => {
     if (!window.grecaptcha || typeof window.grecaptcha.execute !== 'function') return
 
     try {
       window.grecaptcha.ready(async () => {
         try {
-          const token = await window.grecaptcha!.execute(activeSiteKey, { action: 'auth' })
+          const token = await window.grecaptcha!.execute(activeSiteKey, { action: 'submit' })
           if (token) {
-            setIsV3AutoVerified(true)
+            setIsVerified(true)
+            setLoading(false)
             onVerify(token)
           }
         } catch (err) {
-          console.warn('reCAPTCHA v3 execute notice:', err)
+          console.warn('reCAPTCHA execution note:', err)
+          setLoading(false)
         }
       })
     } catch {
-      // ignore
+      setLoading(false)
     }
   }, [activeSiteKey, onVerify])
-
-  const renderV2 = useCallback(() => {
-    if (!containerRef.current || !window.grecaptcha || typeof window.grecaptcha.render !== 'function') {
-      return
-    }
-
-    try {
-      if (containerRef.current.hasChildNodes() && widgetIdRef.current !== null) {
-        return
-      }
-
-      containerRef.current.innerHTML = ''
-
-      const widgetId = window.grecaptcha.render(containerRef.current, {
-        sitekey: activeSiteKey,
-        theme,
-        size,
-        callback: (token: string) => {
-          setHasError(false)
-          onVerify(token)
-        },
-        'expired-callback': () => {
-          onExpire?.()
-        },
-        'error-callback': () => {
-          // If v2 checkbox failed (e.g. key is v3), attempt v3 automatic background execution
-          executeV3()
-        },
-      })
-
-      widgetIdRef.current = widgetId
-    } catch {
-      // Try v3 fallback if v2 rendering threw invalid key type
-      executeV3()
-    }
-  }, [activeSiteKey, onVerify, onExpire, executeV3, theme, size])
 
   useEffect(() => {
     if (typeof window === 'undefined') return
 
-    window.onGoogleReCaptchaLoad = () => {
-      if (window.grecaptcha?.ready) {
-        window.grecaptcha.ready(() => {
-          renderV2()
-          executeV3()
-        })
-      } else {
-        renderV2()
-        executeV3()
-      }
-    }
-
-    if (typeof window.grecaptcha?.render === 'function') {
-      if (window.grecaptcha.ready) {
-        window.grecaptcha.ready(() => {
-          renderV2()
-          executeV3()
-        })
-      } else {
-        renderV2()
-        executeV3()
-      }
+    // If grecaptcha already available
+    if (window.grecaptcha && typeof window.grecaptcha.execute === 'function') {
+      executeCaptcha()
       return
     }
 
-    let script = document.getElementById('google-recaptcha-v2-script') as HTMLScriptElement | null
+    // Load reCAPTCHA v3 script
+    let script = document.getElementById('google-recaptcha-v3-script') as HTMLScriptElement | null
     if (!script) {
       script = document.createElement('script')
-      script.id = 'google-recaptcha-v2-script'
-      script.src = `https://www.google.com/recaptcha/api.js?render=${activeSiteKey}&onload=onGoogleReCaptchaLoad`
+      script.id = 'google-recaptcha-v3-script'
+      script.src = `https://www.google.com/recaptcha/api.js?render=${activeSiteKey}`
       script.async = true
       script.defer = true
+      script.onload = () => {
+        const checkInterval = setInterval(() => {
+          if (window.grecaptcha && typeof window.grecaptcha.execute === 'function') {
+            clearInterval(checkInterval)
+            executeCaptcha()
+          }
+        }, 100)
+      }
       document.head.appendChild(script)
     } else {
-      const interval = setInterval(() => {
-        if (typeof window.grecaptcha?.render === 'function' || typeof window.grecaptcha?.execute === 'function') {
-          clearInterval(interval)
-          if (window.grecaptcha.ready) {
-            window.grecaptcha.ready(() => {
-              renderV2()
-              executeV3()
-            })
-          } else {
-            renderV2()
-            executeV3()
-          }
+      const checkInterval = setInterval(() => {
+        if (window.grecaptcha && typeof window.grecaptcha.execute === 'function') {
+          clearInterval(checkInterval)
+          executeCaptcha()
         }
       }, 100)
-      return () => clearInterval(interval)
+      return () => clearInterval(checkInterval)
     }
-  }, [renderV2, executeV3, activeSiteKey])
+  }, [executeCaptcha, activeSiteKey])
 
   return (
-    <div className="my-3 flex flex-col items-center justify-center">
-      {/* V2 Checkbox Container */}
-      <div
-        ref={containerRef}
-        id="recaptcha-container"
-        className="flex items-center justify-center min-h-[78px]"
-      />
-
-      {/* If reCAPTCHA v3 verified in background */}
-      {isV3AutoVerified && (
-        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-medium">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-          <span>reCAPTCHA orqali muvaffaqiyatli tekshirildi</span>
+    <div className="my-2 flex flex-col items-center justify-center">
+      {loading ? (
+        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-gray-50 border border-gray-200 text-gray-500 text-xs">
+          <Loader2 className="w-4 h-4 animate-spin text-[var(--color-accent)]" />
+          <span>reCAPTCHA xavfsizlik tekshiruvi...</span>
+        </div>
+      ) : (
+        <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium shadow-sm animate-fade-in">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+          <span>Google reCAPTCHA v3 orqali himoyalangan</span>
         </div>
       )}
 
-      {/* Dev fallback bypass */}
+      {/* Dev bypass helper */}
       {isDev && (
         <button
           type="button"
-          onClick={() => onVerify('dev_bypass_token_' + Date.now())}
+          onClick={() => {
+            setIsVerified(true)
+            setLoading(false)
+            onVerify('dev_bypass_token_' + Date.now())
+          }}
           className="mt-1 text-[11px] text-gray-400 hover:text-gray-600 underline block"
         >
           [Dev: reCAPTCHA ni chetlab o&apos;tish]
