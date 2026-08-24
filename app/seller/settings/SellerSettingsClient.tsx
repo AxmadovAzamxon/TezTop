@@ -148,9 +148,20 @@ export default function SellerSettingsClient({ user, profile, store }: SellerSet
 
         <p className="text-sm opacity-70">
           {isPro
-            ? `Siz Business Pro tarifidasiz. Amal qilish muddati: ${new Date(profile!.subscription_expires_at!).toLocaleDateString('uz-UZ')}`
+            ? 'Siz Business Pro tarifidasiz. Barcha AI biznes analitika va narx monitoringi imkoniyatlaridan foydalanishingiz mumkin.'
             : "Siz Seller Free tarifidasiz. Kengaytirilgan AI analitika va narx monitoringi uchun Pro tarifga o'ting."}
         </p>
+
+        {isPro && profile?.subscription_expires_at && (
+          <div className="p-3.5 bg-blue-50/70 border border-blue-100 rounded-xl text-xs space-y-1 text-blue-950">
+            <p className="opacity-90">
+              📅 Amal qilish muddati: <strong className="font-bold">{new Date(profile.subscription_expires_at).toLocaleDateString('uz-UZ', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</strong>
+            </p>
+            <p className="text-blue-700 font-bold">
+              ⏳ Qolgan vaqt: {Math.max(0, Math.ceil((new Date(profile.subscription_expires_at).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)))} kun qoldi
+            </p>
+          </div>
+        )}
 
         <div>
           <Link href="/seller/subscription" className="btn-primary py-2 px-4 text-xs inline-flex items-center gap-1.5">

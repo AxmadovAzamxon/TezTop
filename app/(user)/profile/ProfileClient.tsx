@@ -87,22 +87,44 @@ export default function ProfileClient({ user, profile }: { user: User; profile: 
           </div>
 
           {/* Subscription Info */}
-          <div className="bg-gradient-to-r from-[var(--color-accent)] to-purple-800 p-6 rounded-2xl text-white shadow-lg">
-            <h3 className="text-lg font-bold mb-2 flex items-center gap-2">
-              <Crown className="w-5 h-5 text-yellow-400" />
-              TEZTOP {profile?.subscription_tier === 'pro' ? 'Premium' : 'Free'}
-            </h3>
-            <p className="text-sm opacity-90 mb-4">
-              {profile?.subscription_tier === 'pro' 
+          <div className="bg-gradient-to-r from-[var(--color-accent)] to-purple-800 p-6 rounded-2xl text-white shadow-lg space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold flex items-center gap-2">
+                <Crown className="w-5 h-5 text-yellow-400" />
+                TEZTOP {profile?.subscription_tier === 'pro' && profile?.subscription_expires_at && new Date(profile.subscription_expires_at) > new Date() ? 'Premium' : 'Free'}
+              </h3>
+              {profile?.subscription_tier === 'pro' && profile?.subscription_expires_at && new Date(profile.subscription_expires_at) > new Date() && (
+                <span className="text-xs bg-white/20 px-2.5 py-1 rounded-full font-bold">
+                  Faol
+                </span>
+              )}
+            </div>
+
+            <p className="text-sm opacity-90">
+              {profile?.subscription_tier === 'pro' && profile?.subscription_expires_at && new Date(profile.subscription_expires_at) > new Date()
                 ? 'Siz Premium tarifidasiz. Barcha AI funksiyalaridan foydalanishingiz mumkin.' 
                 : 'Free tarifidasiz. Premiumga o\'tib, aqlli AI xarid yordamchisiga ega bo\'ling.'}
             </p>
-            <Link 
-              href="/subscription" 
-              className="inline-block bg-white text-[var(--color-accent)] px-4 py-2 rounded-xl font-bold text-sm hover:bg-gray-50 transition-colors shadow-sm"
-            >
-              Obunani boshqarish / Yangilash
-            </Link>
+
+            {profile?.subscription_tier === 'pro' && profile?.subscription_expires_at && new Date(profile.subscription_expires_at) > new Date() && (
+              <div className="p-3 bg-black/20 rounded-xl text-xs space-y-1">
+                <p className="opacity-90">
+                  📅 Amal qilish muddati: <strong className="text-white">{new Date(profile.subscription_expires_at).toLocaleDateString('uz-UZ', { day: 'numeric', month: 'long', year: 'numeric' })}</strong>
+                </p>
+                <p className="text-yellow-300 font-semibold">
+                  ⏳ Qolgan vaqt: {Math.max(0, Math.ceil((new Date(profile.subscription_expires_at).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)))} kun
+                </p>
+              </div>
+            )}
+
+            <div>
+              <Link 
+                href="/subscription" 
+                className="inline-block bg-white text-[var(--color-accent)] px-4 py-2 rounded-xl font-bold text-sm hover:bg-gray-50 transition-colors shadow-sm"
+              >
+                Obunani boshqarish / Yangilash
+              </Link>
+            </div>
           </div>
 
           {/* Payment Cards & Auto-Renew Management */}
