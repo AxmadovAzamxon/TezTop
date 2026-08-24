@@ -27,7 +27,7 @@ interface ReCaptchaWidgetProps {
 }
 
 // Google reCAPTCHA v2 Site Key is a public client-side key
-const DEFAULT_SITE_KEY = '6LcLPIYtAAAAANmo6uxjWvhTMvX-XnctA5YevHem'
+const DEFAULT_SITE_KEY = '6LdZRJYtAAAAAJqo35Y7qPDRJ9M9NZv8eGeZ_35f'
 
 export default function ReCaptchaWidget({
   onVerify,
