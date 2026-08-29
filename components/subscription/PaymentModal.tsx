@@ -273,6 +273,9 @@ export default function PaymentModal({
                   <p className="opacity-90">
                     2. To&apos;lovni amalga oshirgach, quyidagi &ldquo;To&apos;lov qildim&rdquo; tugmasini bosing.
                   </p>
+                  <p className="opacity-90 font-semibold text-amber-700">
+                    3. Admin to&apos;lovingizni tekshirib, obunangizni 1-24 soat ichida faollashtiradi.
+                  </p>
                 </div>
 
                 <button
@@ -281,39 +284,35 @@ export default function PaymentModal({
                   disabled={loading}
                   className="btn-primary w-full justify-center py-3.5 font-bold shadow-md"
                 >
-                  {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'To\'lov qildim (Tasdiqlashga o\'tish)'}
+                  {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'To\'lov qildim (So\'rov yuborish)'}
                 </button>
               </>
             ) : (
               <div className="space-y-4">
-                <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-center space-y-2">
-                  <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
-                  <h4 className="font-bold text-emerald-950">To&apos;lov Kodingiz Yaratildi</h4>
-                  <div className="p-2 bg-white rounded-xl border border-emerald-300 inline-block font-mono text-lg font-bold text-emerald-900 px-4 shadow-sm">
+                {/* Pending Verification State */}
+                <div className="p-5 bg-amber-50 border border-amber-200 rounded-2xl text-center space-y-3">
+                  <div className="w-14 h-14 rounded-full bg-amber-100 flex items-center justify-center mx-auto">
+                    <Loader2 className="w-7 h-7 text-amber-600 animate-spin" />
+                  </div>
+                  <h4 className="font-bold text-amber-950 text-lg">To&apos;lov Tekshiruvda</h4>
+                  <div className="p-2.5 bg-white rounded-xl border border-amber-200 inline-block font-mono text-base font-bold text-amber-900 px-4 shadow-sm">
                     {p2pReference}
                   </div>
-                  <p className="text-xs text-emerald-800 max-w-sm mx-auto">
-                    To&apos;lovingiz tasdiqlangach obunangiz darhol 30 kunga faollashadi.
-                  </p>
+                  <div className="text-xs text-amber-800 space-y-1 text-left bg-amber-100/70 p-3 rounded-xl">
+                    <p>✅ So&apos;rovingiz qabul qilindi va admin ko&apos;rib chiqmoqda.</p>
+                    <p>⏰ Odatda <strong>1-24 soat</strong> ichida tekshiriladi.</p>
+                    <p>📲 Tasdiqlangandan so&apos;ng obunangiz avtomatik faollashadi.</p>
+                    <p className="text-amber-700 font-semibold">🔐 To&apos;lov kodi: <span className="font-mono">{p2pReference}</span> — saqlang!</p>
+                  </div>
                 </div>
 
-                <div className="flex gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setP2pStep('details')}
-                    className="btn-secondary flex-1 justify-center py-3"
-                  >
-                    Orqaga
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleConfirmP2P}
-                    disabled={loading}
-                    className="btn-primary flex-1 justify-center py-3 font-bold"
-                  >
-                    {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Obunani Faollashtirish'}
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="btn-secondary w-full justify-center py-3 font-bold"
+                >
+                  Yopish (Tekshirilguncha kuting)
+                </button>
               </div>
             )}
           </div>

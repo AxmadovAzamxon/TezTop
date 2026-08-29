@@ -440,14 +440,15 @@ export async function createP2PPaymentRequest(params: {
   }
 }
 
-// 10. Confirm P2P Payment (Activate Subscription)
+// 10. Submit P2P Payment Confirmation Request (User side — does NOT activate subscription)
+// Status changes to 'pending_verification'. Admin must confirm before subscription is granted.
 export async function confirmP2PPayment(referenceCode: string): Promise<{ success: boolean; message?: string; error?: string }> {
   try {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { success: false, error: 'Avtorizatsiyadan o\'ting' }
 
-    // Fetch transaction
+    // Fetch transaction belonging to this user
     const { data: tx } = await supabase
       .from('payment_transactions')
       .select('*')
@@ -463,27 +464,110 @@ export async function confirmP2PPayment(referenceCode: string): Promise<{ succes
       return { success: true, message: 'Ushbu to\'lov allaqachon faollashtirilgan' }
     }
 
-    // Mark completed
-    await supabase
+    if (tx.status === 'pending_verification') {
+      return { success: true, message: 'To\'lovingiz allaqachon tekshiruvda. Iltimos, kuting.' }
+    }
+
+    if (tx.status === 'rejected') {
+      return { success: false, error: 'Bu to\'lov admin tomonidan rad etilgan. Yangi to\'lov so\'rovi yarating.' }
+    }
+
+    // Set status to pending_verification — waiting for admin to confirm receipt
+    const { error: updateError } = await supabase
       .from('payment_transactions')
-      .update({ status: 'completed' })
+      .update({
+        status: 'pending_verification',
+        metadata: {
+          ...((tx.metadata as object) || {}),
+          user_confirmed_at: new Date().toISOString(),
+        }
+      })
       .eq('id', tx.id)
 
-    // Calculate expiration
+    if (updateError) return { success: false, error: updateError.message }
+
+    return {
+      success: true,
+      message: 'To\'lov so\'rovingiz qabul qilindi! Admin tekshirib, obunangizni faollashtiradi (odatda 1-24 soat ichida).',
+    }
+  } catch (e: any) {
+    return { success: false, error: e.message }
+  }
+}
+
+// 11. Admin: Confirm P2P Payment → Activate Subscription
+// Only callable by admin-role users. Verifies payment and activates subscription.
+export async function adminConfirmPayment(transactionId: string): Promise<{ success: boolean; message?: string; error?: string }> {
+  try {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { success: false, error: 'Avtorizatsiyadan o\'ting' }
+
+    // Check caller is admin
+    const { data: adminProfile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .single()
+
+    if (!adminProfile || adminProfile.role !== 'admin') {
+      return { success: false, error: 'Ruxsat yo\'q. Faqat adminlar tasdiqlashi mumkin.' }
+    }
+
+    // Fetch transaction
+    const { data: tx } = await supabase
+      .from('payment_transactions')
+      .select('*')
+      .eq('id', transactionId)
+      .single()
+
+    if (!tx) return { success: false, error: 'Tranzaksiya topilmadi' }
+    if (tx.status === 'completed') return { success: true, message: 'Bu to\'lov allaqachon faollashtirilgan' }
+    if (tx.status === 'rejected') return { success: false, error: 'Bu to\'lov allaqachon rad etilgan' }
+
+    // Fetch target user's current profile
+    const { data: targetProfile } = await supabase
+      .from('profiles')
+      .select('subscription_tier, subscription_expires_at')
+      .eq('id', tx.user_id)
+      .single()
+
+    // Calculate new expiry — stack on top of existing if still active
     const durationDays = tx.duration_days || 30
-    const baseDate = new Date()
+    let baseDate = new Date()
+    if (
+      targetProfile?.subscription_tier === 'pro' &&
+      targetProfile?.subscription_expires_at &&
+      new Date(targetProfile.subscription_expires_at) > new Date()
+    ) {
+      baseDate = new Date(targetProfile.subscription_expires_at)
+    }
     baseDate.setDate(baseDate.getDate() + durationDays)
     const newExpiresAt = baseDate.toISOString()
 
-    // Update profile
+    // Mark transaction as completed with admin info
+    await supabase
+      .from('payment_transactions')
+      .update({
+        status: 'completed',
+        metadata: {
+          ...((tx.metadata as object) || {}),
+          admin_confirmed_by: user.id,
+          admin_confirmed_at: new Date().toISOString(),
+        }
+      })
+      .eq('id', tx.id)
+
+    // Activate subscription for user
     await supabase
       .from('profiles')
       .update({
         subscription_tier: 'pro',
         subscription_expires_at: newExpiresAt,
       })
-      .eq('id', user.id)
+      .eq('id', tx.user_id)
 
+    revalidatePath('/admin/payments')
     revalidatePath('/profile')
     revalidatePath('/subscription')
     revalidatePath('/seller/subscription')
@@ -492,8 +576,46 @@ export async function confirmP2PPayment(referenceCode: string): Promise<{ succes
 
     return {
       success: true,
-      message: 'To\'lov tasdiqlandi! TEZTOP Pro obunangiz 30 kunga faollashtirildi.',
+      message: `To'lov tasdiqlandi. Foydalanuvchi ${durationDays} kunlik Pro obunaga ega bo'ldi.`,
     }
+  } catch (e: any) {
+    return { success: false, error: e.message }
+  }
+}
+
+// 12. Admin: Reject P2P Payment
+export async function adminRejectPayment(transactionId: string, reason?: string): Promise<{ success: boolean; message?: string; error?: string }> {
+  try {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { success: false, error: 'Avtorizatsiyadan o\'ting' }
+
+    // Check caller is admin
+    const { data: adminProfile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .single()
+
+    if (!adminProfile || adminProfile.role !== 'admin') {
+      return { success: false, error: 'Ruxsat yo\'q. Faqat adminlar rad etishi mumkin.' }
+    }
+
+    await supabase
+      .from('payment_transactions')
+      .update({
+        status: 'rejected',
+        metadata: {
+          admin_rejected_by: user.id,
+          admin_rejected_at: new Date().toISOString(),
+          rejection_reason: reason || 'To\'lov tasdiqlanmadi',
+        }
+      })
+      .eq('id', transactionId)
+
+    revalidatePath('/admin/payments')
+
+    return { success: true, message: 'To\'lov rad etildi.' }
   } catch (e: any) {
     return { success: false, error: e.message }
   }
