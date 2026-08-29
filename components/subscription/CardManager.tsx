@@ -315,7 +315,7 @@ export default function CardManager({ profile, onCardSelect, selectedCardId }: C
             </label>
           </div>
 
-          {profile.subscription_tier === 'pro' && (
+          {(profile.seller_subscription_tier === 'pro' || profile.user_subscription_tier === 'premium') && (
             <div className="pt-3 border-t border-black/5 flex items-center justify-between">
               <span className="text-xs text-emerald-700 font-medium flex items-center gap-1">
                 <ShieldCheck className="w-4 h-4" />

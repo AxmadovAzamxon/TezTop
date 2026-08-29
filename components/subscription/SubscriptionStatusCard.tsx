@@ -12,11 +12,13 @@ interface SubscriptionStatusCardProps {
 export default function SubscriptionStatusCard({ profile, role }: SubscriptionStatusCardProps) {
   const [timeLeft, setTimeLeft] = useState<{ days: number; hours: number; minutes: number } | null>(null)
 
-  const isPro = profile?.subscription_tier === 'pro' &&
-    profile?.subscription_expires_at &&
-    new Date(profile.subscription_expires_at) > new Date()
+  const isPro = role === 'seller'
+    ? profile?.seller_subscription_tier === 'pro' && profile?.seller_subscription_expires_at && new Date(profile.seller_subscription_expires_at) > new Date()
+    : profile?.user_subscription_tier === 'premium' && profile?.user_subscription_expires_at && new Date(profile.user_subscription_expires_at) > new Date()
 
-  const expiryDate = profile?.subscription_expires_at ? new Date(profile.subscription_expires_at) : null
+  const expiryDate = role === 'seller' 
+    ? (profile?.seller_subscription_expires_at ? new Date(profile.seller_subscription_expires_at) : null)
+    : (profile?.user_subscription_expires_at ? new Date(profile.user_subscription_expires_at) : null)
 
   useEffect(() => {
     if (!isPro || !expiryDate) return

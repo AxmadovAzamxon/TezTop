@@ -23,7 +23,7 @@ export default async function SellerPremiumFeaturesPage() {
     .single()
 
   if (!store) {
-    redirect('/seller/store')
+    redirect('/seller/dashboard')
   }
 
   // 1. Fetch all store products

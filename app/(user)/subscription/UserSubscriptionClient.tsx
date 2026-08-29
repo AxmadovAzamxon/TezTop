@@ -16,9 +16,9 @@ export default function UserSubscriptionClient({ profile }: UserSubscriptionClie
   const [showPaymentModal, setShowPaymentModal] = useState(false)
 
   const isPro =
-    profile?.subscription_tier === 'pro' &&
-    profile?.subscription_expires_at &&
-    new Date(profile.subscription_expires_at) > new Date()
+    profile?.user_subscription_tier === 'premium' &&
+    profile?.user_subscription_expires_at &&
+    new Date(profile.user_subscription_expires_at) > new Date()
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">

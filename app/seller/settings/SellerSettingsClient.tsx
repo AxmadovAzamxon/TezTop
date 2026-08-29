@@ -42,9 +42,9 @@ export default function SellerSettingsClient({ user, profile, store }: SellerSet
   }
 
   const isPro =
-    profile?.subscription_tier === 'pro' &&
-    profile?.subscription_expires_at &&
-    new Date(profile.subscription_expires_at) > new Date()
+    profile?.seller_subscription_tier === 'pro' &&
+    profile?.seller_subscription_expires_at &&
+    new Date(profile.seller_subscription_expires_at) > new Date()
 
   return (
     <div className="max-w-4xl mx-auto space-y-8 pb-12">
@@ -151,13 +151,13 @@ export default function SellerSettingsClient({ user, profile, store }: SellerSet
             : "Siz Seller Free tarifidasiz. Kengaytirilgan AI analitika va narx monitoringi uchun Pro tarifga o'ting."}
         </p>
 
-        {isPro && profile?.subscription_expires_at && (
+        {isPro && profile?.seller_subscription_expires_at && (
           <div className="p-3.5 bg-blue-50/70 border border-blue-100 rounded-xl text-xs space-y-1 text-blue-950">
             <p className="opacity-90">
-              📅 Amal qilish muddati: <strong className="font-bold">{new Date(profile.subscription_expires_at).toLocaleDateString('uz-UZ', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</strong>
+              📅 Amal qilish muddati: <strong className="font-bold">{new Date(profile.seller_subscription_expires_at).toLocaleDateString('uz-UZ', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</strong>
             </p>
             <p className="text-blue-700 font-bold">
-              ⏳ Qolgan vaqt: {Math.max(0, Math.ceil((new Date(profile.subscription_expires_at).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)))} kun qoldi
+              ⏳ Qolgan vaqt: {Math.max(0, Math.ceil((new Date(profile.seller_subscription_expires_at).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)))} kun qoldi
             </p>
           </div>
         )}
@@ -203,8 +203,15 @@ export default function SellerSettingsClient({ user, profile, store }: SellerSet
         </div>
       </div>
 
-      {/* 4. Logout Section */}
-      <div className="pt-2">
+      {/* 4. Logout and Role Switch Section */}
+      <div className="pt-2 space-y-3">
+        <Link
+          href="/home"
+          className="flex items-center gap-2 w-full justify-center px-4 py-3 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors font-semibold text-sm"
+        >
+          <User className="w-4 h-4" />
+          Xaridor paneliga o'tish
+        </Link>
         <form action="/auth/signout" method="post">
           <button
             type="submit"

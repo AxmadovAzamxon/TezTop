@@ -4,8 +4,10 @@ export type Profile = {
   phone: string | null
   avatar_url: string | null
   role: 'user' | 'seller' | 'admin'
-  subscription_tier: 'free' | 'pro'
-  subscription_expires_at: string | null
+  seller_subscription_tier: 'free' | 'pro'
+  seller_subscription_expires_at: string | null
+  user_subscription_tier: 'free' | 'premium'
+  user_subscription_expires_at: string | null
   auto_renew?: boolean | null
   default_card_id?: string | null
   latitude: number | null

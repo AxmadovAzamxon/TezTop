@@ -29,5 +29,9 @@ export default async function SellerSettingsPage() {
     .eq('seller_id', user.id)
     .maybeSingle()
 
+  if (!store) {
+    redirect('/seller/dashboard')
+  }
+
   return <SellerSettingsClient user={user} profile={profile} store={store} />
 }

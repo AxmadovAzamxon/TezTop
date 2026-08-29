@@ -90,9 +90,9 @@ export default function ProfileClient({ user, profile }: { user: User; profile: 
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-bold flex items-center gap-2">
                 <Crown className="w-5 h-5 text-yellow-400" />
-                TEZTOP {profile?.subscription_tier === 'pro' && profile?.subscription_expires_at && new Date(profile.subscription_expires_at) > new Date() ? 'Premium' : 'Free'}
+                TEZTOP {profile?.user_subscription_tier === 'premium' && profile?.user_subscription_expires_at && new Date(profile.user_subscription_expires_at) > new Date() ? 'Premium' : 'Free'}
               </h3>
-              {profile?.subscription_tier === 'pro' && profile?.subscription_expires_at && new Date(profile.subscription_expires_at) > new Date() && (
+              {profile?.user_subscription_tier === 'premium' && profile?.user_subscription_expires_at && new Date(profile.user_subscription_expires_at) > new Date() && (
                 <span className="text-xs bg-white/20 px-2.5 py-1 rounded-full font-bold">
                   Faol
                 </span>
@@ -100,18 +100,18 @@ export default function ProfileClient({ user, profile }: { user: User; profile: 
             </div>
 
             <p className="text-sm opacity-90">
-              {profile?.subscription_tier === 'pro' && profile?.subscription_expires_at && new Date(profile.subscription_expires_at) > new Date()
+              {profile?.user_subscription_tier === 'premium' && profile?.user_subscription_expires_at && new Date(profile.user_subscription_expires_at) > new Date()
                 ? 'Siz Premium tarifidasiz. Barcha AI funksiyalaridan foydalanishingiz mumkin.' 
                 : 'Free tarifidasiz. Premiumga o\'tib, aqlli AI xarid yordamchisiga ega bo\'ling.'}
             </p>
 
-            {profile?.subscription_tier === 'pro' && profile?.subscription_expires_at && new Date(profile.subscription_expires_at) > new Date() && (
+            {profile?.user_subscription_tier === 'premium' && profile?.user_subscription_expires_at && new Date(profile.user_subscription_expires_at) > new Date() && (
               <div className="p-3 bg-black/20 rounded-xl text-xs space-y-1">
                 <p className="opacity-90">
-                  📅 Amal qilish muddati: <strong className="text-white">{new Date(profile.subscription_expires_at).toLocaleDateString('uz-UZ', { day: 'numeric', month: 'long', year: 'numeric' })}</strong>
+                  📅 Amal qilish muddati: <strong className="text-white">{new Date(profile.user_subscription_expires_at).toLocaleDateString('uz-UZ', { day: 'numeric', month: 'long', year: 'numeric' })}</strong>
                 </p>
                 <p className="text-yellow-300 font-semibold">
-                  ⏳ Qolgan vaqt: {Math.max(0, Math.ceil((new Date(profile.subscription_expires_at).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)))} kun
+                  ⏳ Qolgan vaqt: {Math.max(0, Math.ceil((new Date(profile.user_subscription_expires_at).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)))} kun
                 </p>
               </div>
             )}
@@ -168,7 +168,15 @@ export default function ProfileClient({ user, profile }: { user: User; profile: 
             </div>
           </div>
 
-          <div className="pt-4 border-t border-black/5">
+          <div className="pt-4 border-t border-black/5 space-y-3">
+            <Link
+              href="/seller/dashboard"
+              className="flex items-center gap-2 w-full justify-center px-4 py-3 rounded-xl bg-purple-50 text-purple-700 hover:bg-purple-100 transition-colors font-semibold"
+            >
+              <Crown className="w-4 h-4" />
+              Sotuvchi paneliga o'tish
+            </Link>
+
             <form action="/auth/signout" method="post">
               <button
                 type="submit"

@@ -18,7 +18,7 @@ export default async function SellerProductsPage() {
     .eq('seller_id', userId)
     .single()
 
-  if (!store) redirect('/seller/store')
+  if (!store) redirect('/seller/dashboard')
 
   const { data: products } = await supabase
     .from('products')
