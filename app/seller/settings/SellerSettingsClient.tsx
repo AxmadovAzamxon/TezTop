@@ -6,7 +6,6 @@ import { useLanguage } from '@/lib/i18n/LanguageContext'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'react-hot-toast'
 import { useRouter } from 'next/navigation'
-import CardManager from '@/components/subscription/CardManager'
 import type { Profile } from '@/types/database'
 import Link from 'next/link'
 
@@ -171,12 +170,7 @@ export default function SellerSettingsClient({ user, profile, store }: SellerSet
         </div>
       </div>
 
-      {/* 3. Linked Payment Cards & Auto-Renewal */}
-      <div className="card p-6">
-        <CardManager profile={profile} />
-      </div>
-
-      {/* 4. Language Selection */}
+      {/* 3. Language Selection */}
       <div className="card p-6 space-y-4">
         <h3 className="text-base font-bold flex items-center gap-2 border-b pb-3">
           <Globe className="w-5 h-5 text-[var(--color-accent)]" />

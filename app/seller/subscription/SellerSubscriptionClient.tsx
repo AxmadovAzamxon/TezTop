@@ -6,7 +6,6 @@ import Link from 'next/link'
 import PromocodeInput from '@/components/subscription/PromocodeInput'
 import SubscriptionStatusCard from '@/components/subscription/SubscriptionStatusCard'
 import PaymentModal from '@/components/subscription/PaymentModal'
-import CardManager from '@/components/subscription/CardManager'
 import type { Profile } from '@/types/database'
 
 interface SellerSubscriptionClientProps {
@@ -121,11 +120,6 @@ export default function SellerSubscriptionClient({ profile }: SellerSubscription
             )}
           </div>
         </div>
-      </div>
-
-      {/* Card & Auto-Renewal Management Section */}
-      <div className="card max-w-4xl mx-auto p-6 sm:p-8 mb-12 shadow-sm">
-        <CardManager profile={profile} />
       </div>
 
       {/* Promocode section */}
