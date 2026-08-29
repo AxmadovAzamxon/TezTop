@@ -77,6 +77,16 @@ export default function StoreManagementPage() {
     // Store as a JSON object with a text field so it works with JSONB column
     const workingHoursObj = { text: form.working_hours }
 
+    if (!form.name || !form.description || !form.phone || !form.working_hours) {
+      toast.error("Iltimos, barcha majburiy maydonlarni to'ldiring");
+      return;
+    }
+    
+    if (!form.latitude || !form.longitude) {
+      toast.error("Iltimos, do'kon manzilini aniqlang");
+      return;
+    }
+
     const storeData = {
       seller_id: userId,
       name: form.name,
@@ -204,9 +214,10 @@ export default function StoreManagementPage() {
           </div>
 
           <div>
-            <label className="label">{t('seller.store.descPlaceholder' as any) || "Do'kon haqida qisqacha"}</label>
+            <label className="label">{t('seller.store.descPlaceholder' as any) || "Do'kon haqida qisqacha"} *</label>
             <textarea
               className="input min-h-[100px] resize-y"
+              required
               value={form.description}
               onChange={e => setForm({ ...form, description: e.target.value })}
               placeholder={t('seller.store.descPlaceholder' as any) || "Do'koningiz haqida..."}
@@ -221,9 +232,10 @@ export default function StoreManagementPage() {
           </h2>
 
           <div>
-            <label className="label">{t('seller.store.phonePlaceholder' as any) || "Telefon raqam"}</label>
+            <label className="label">{t('seller.store.phonePlaceholder' as any) || "Telefon raqam"} *</label>
             <input
               className="input"
+              required
               type="tel"
               value={form.phone}
               onChange={e => setForm({ ...form, phone: e.target.value })}
@@ -236,7 +248,7 @@ export default function StoreManagementPage() {
           <div className="flex items-center justify-between">
             <h2 className="font-bold flex items-center gap-2">
               <MapPin className="w-4 h-4" style={{ color: 'var(--color-accent)' }} />
-              {t('seller.store.locationTitle' as any) || "Manzil"}
+              {t('seller.store.locationTitle' as any) || "Manzil"} *
             </h2>
             <button
               type="button"
@@ -283,9 +295,10 @@ export default function StoreManagementPage() {
           </h2>
 
           <div>
-            <label className="label">{t('seller.store.workingHoursTitle' as any) || "Ish vaqti"}</label>
+            <label className="label">{t('seller.store.workingHoursTitle' as any) || "Ish vaqti"} *</label>
             <textarea
               className="input min-h-[80px] font-mono text-sm"
+              required
               value={form.working_hours}
               onChange={e => setForm({ ...form, working_hours: e.target.value })}
             />
