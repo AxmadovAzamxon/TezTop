@@ -71,6 +71,18 @@ export default function UserNavbar({ profile }: { profile: Profile | null }) {
           </div>
 
           <div className="flex items-center gap-4">
+            {/* Admin Panel Button if profile is admin */}
+            {profile?.role === 'admin' && (
+              <Link
+                href="/admin/payments"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-amber-500/10 text-amber-600 border border-amber-500/30 hover:bg-amber-500/20 transition-all"
+                title="Admin To'lovlar Paneli"
+              >
+                <Icon name="solar:shield-check-bold" className="w-3.5 h-3.5 text-amber-500" />
+                <span>Admin</span>
+              </Link>
+            )}
+
             {/* Mode Switcher Button */}
             <button
               onClick={handleSwitchToSeller}

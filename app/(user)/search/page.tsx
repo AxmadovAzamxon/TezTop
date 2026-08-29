@@ -35,7 +35,7 @@ function SearchContent() {
 
   // Fetch categories and user location
   useEffect(() => {
-    supabase.from('categories').select('id, name, name_uz, slug').in('slug', ['clothing', 'electronics', 'phones-tablets']).order('name').then(({ data }) => {
+    supabase.from('categories').select('id, name, name_uz, slug').order('name').then(({ data }) => {
       if (data) setCategories(data)
     })
     

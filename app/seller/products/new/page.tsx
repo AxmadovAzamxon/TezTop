@@ -48,7 +48,6 @@ export default function NewProductPage() {
     supabase
       .from("categories")
         .select("id, name, name_uz, slug")
-        .in('slug', ['clothing', 'electronics', 'phones-tablets'])
         .order("name")
       .then(({ data }) => {
         if (data) setCategories(data);

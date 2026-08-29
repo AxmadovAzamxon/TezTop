@@ -3,7 +3,7 @@ export type Profile = {
   full_name: string | null
   phone: string | null
   avatar_url: string | null
-  role: 'user' | 'seller'
+  role: 'user' | 'seller' | 'admin'
   subscription_tier: 'free' | 'pro'
   subscription_expires_at: string | null
   auto_renew?: boolean | null
@@ -37,7 +37,7 @@ export type PaymentTransaction = {
   tier: 'pro' | 'premium'
   duration_days: number
   payment_method: 'p2p_card' | 'linked_card' | 'promocode' | 'merchant'
-  status: 'pending' | 'completed' | 'failed' | 'cancelled'
+  status: 'pending' | 'pending_verification' | 'completed' | 'failed' | 'cancelled' | 'rejected'
   card_id?: string | null
   reference_code: string
   metadata?: Record<string, unknown> | null

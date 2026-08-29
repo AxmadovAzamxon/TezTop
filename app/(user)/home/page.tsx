@@ -125,6 +125,37 @@ export default async function HomePage() {
 
 
 
+      {/* Categories Grid */}
+      {categories && categories.length > 0 && (
+        <section className="mb-12">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-xl font-bold flex items-center gap-2" style={{ fontFamily: 'var(--font-heading)' }}>
+              <Grid3X3 className="w-5 h-5 text-[var(--color-accent)]" />
+              {t('home.categories' as any) || 'Kategoriyalar'}
+            </h2>
+            <Link href="/search" className="text-xs font-bold flex items-center gap-1 text-[var(--color-accent)] hover:underline">
+              Barchasi <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
+            {categories.slice(0, 16).map((cat: any) => (
+              <Link
+                key={cat.id}
+                href={`/search?category=${cat.id}`}
+                className="card p-3.5 flex flex-col items-center justify-center text-center group hover:border-[var(--color-accent)]/50 hover:shadow-md transition-all rounded-2xl"
+              >
+                <div className="w-12 h-12 rounded-xl bg-gray-50 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                  {getCategoryIcon(cat)}
+                </div>
+                <span className="text-xs font-medium line-clamp-1 group-hover:text-[var(--color-accent)] transition-colors">
+                  {cat.name_uz || cat.name}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Trending Products */}
       {trendingProducts && trendingProducts.length > 0 && (
         <section className="mb-12">
@@ -162,6 +193,12 @@ export default async function HomePage() {
                     {p.discount_percent > 0 && (
                       <span className="absolute top-2 left-2 bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-lg shadow-sm">
                         -{p.discount_percent}%
+                      </span>
+                    )}
+                    {aiScore > 0 && (
+                      <span className="absolute top-2 right-2 bg-black/60 backdrop-blur-md text-white text-[10px] font-bold px-2 py-0.5 rounded-lg flex items-center gap-1 shadow-sm">
+                        <Sparkles className="w-3 h-3 text-yellow-300" />
+                        AI {aiScore}
                       </span>
                     )}
                   </div>
@@ -223,6 +260,12 @@ export default async function HomePage() {
                     {p.discount_percent > 0 && (
                       <span className="absolute top-2 left-2 bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-lg shadow-sm">
                         -{p.discount_percent}%
+                      </span>
+                    )}
+                    {aiScore > 0 && (
+                      <span className="absolute top-2 right-2 bg-black/60 backdrop-blur-md text-white text-[10px] font-bold px-2 py-0.5 rounded-lg flex items-center gap-1 shadow-sm">
+                        <Sparkles className="w-3 h-3 text-yellow-300" />
+                        AI {aiScore}
                       </span>
                     )}
                   </div>
