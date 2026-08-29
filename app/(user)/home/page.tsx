@@ -41,10 +41,11 @@ export default async function HomePage() {
   const supabase = await createClient()
   const { t } = await getServerLanguage()
 
-  // Fetch categories
+  // Fetch pivot categories
   const { data: categories } = await supabase
     .from('categories')
     .select('*')
+    .in('slug', ['clothing', 'electronics', 'phones-tablets'])
     .order('name')
 
   // Fetch user location for distance calculation
@@ -125,7 +126,7 @@ export default async function HomePage() {
 
 
 
-      {/* Categories Grid */}
+      {/* Pivot Categories Grid */}
       {categories && categories.length > 0 && (
         <section className="mb-12">
           <div className="flex items-center justify-between mb-6">
@@ -137,19 +138,24 @@ export default async function HomePage() {
               Barchasi <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
-            {categories.slice(0, 16).map((cat: any) => (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {categories.map((cat: any) => (
               <Link
                 key={cat.id}
                 href={`/search?category=${cat.id}`}
-                className="card p-3.5 flex flex-col items-center justify-center text-center group hover:border-[var(--color-accent)]/50 hover:shadow-md transition-all rounded-2xl"
+                className="card p-5 flex items-center gap-4 group hover:border-[var(--color-accent)]/50 hover:shadow-lg transition-all rounded-2xl bg-white border border-[var(--color-border)]"
               >
-                <div className="w-12 h-12 rounded-xl bg-gray-50 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                <div className="w-14 h-14 rounded-2xl bg-[var(--color-accent)]/5 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
                   {getCategoryIcon(cat)}
                 </div>
-                <span className="text-xs font-medium line-clamp-1 group-hover:text-[var(--color-accent)] transition-colors">
-                  {cat.name_uz || cat.name}
-                </span>
+                <div>
+                  <h3 className="text-sm sm:text-base font-bold text-[var(--color-text)] group-hover:text-[var(--color-accent)] transition-colors">
+                    {cat.name_uz || cat.name}
+                  </h3>
+                  <p className="text-xs opacity-50 font-medium mt-0.5">
+                    Eng yaxshi takliflar va narxlar
+                  </p>
+                </div>
               </Link>
             ))}
           </div>
