@@ -89,12 +89,6 @@ export default function UserNavbar({ profile }: { profile: Profile | null }) {
               <Icon name="solar:transfer-horizontal-linear" className="w-3 h-3 opacity-60" />
             </button>
 
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-medium opacity-80">{profile?.full_name || 'User'}</span>
-              <div className="w-8 h-8 rounded-full bg-[var(--color-accent)]/10 flex items-center justify-center">
-                <Icon name="solar:user-bold" className="w-4 h-4 text-[var(--color-accent)]" />
-              </div>
-            </div>
           </div>
         </div>
       </nav>
