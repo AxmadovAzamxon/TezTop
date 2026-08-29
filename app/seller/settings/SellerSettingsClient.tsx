@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Settings, User, Globe, Check, Edit2, Loader2, CreditCard, Store, ShieldCheck, Crown } from 'lucide-react'
+import { Settings, User, Globe, Check, Edit2, Loader2, Store, Crown, LogOut } from 'lucide-react'
 import { useLanguage } from '@/lib/i18n/LanguageContext'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'react-hot-toast'
@@ -51,11 +51,11 @@ export default function SellerSettingsClient({ user, profile, store }: SellerSet
       {/* Header */}
       <div>
         <h1 className="text-2xl font-bold font-heading flex items-center gap-2 mb-1">
-          <Settings className="w-6 h-6 text-[var(--color-accent)]" />
+          <Settings className="w-6 h-6 text-blue-600" />
           Sotuvchi Sozlamalari
         </h1>
         <p className="text-sm opacity-60">
-          Shaxsiy profil, to&apos;lov kartalari, obuna va til sozlamalari
+          Sotuvchi profili, do&apos;kon ma&apos;lumotlari, Business Pro obunasi va til sozlamalari
         </p>
       </div>
 
@@ -201,6 +201,19 @@ export default function SellerSettingsClient({ user, profile, store }: SellerSet
             </button>
           ))}
         </div>
+      </div>
+
+      {/* 4. Logout Section */}
+      <div className="pt-2">
+        <form action="/auth/signout" method="post">
+          <button
+            type="submit"
+            className="flex items-center gap-2 w-full justify-center px-4 py-3 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 transition-colors font-semibold text-sm"
+          >
+            <LogOut className="w-4 h-4" />
+            Tizimdan Chiqish
+          </button>
+        </form>
       </div>
     </div>
   )
