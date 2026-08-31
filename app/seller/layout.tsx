@@ -20,7 +20,7 @@ export default async function SellerLayout({
     .from('profiles')
     .select('*')
     .eq('id', userId)
-    .single()
+    .maybeSingle()
 
   // Get seller's store
   const { data: store } = await supabase

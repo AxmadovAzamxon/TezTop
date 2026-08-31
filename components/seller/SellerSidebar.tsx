@@ -9,7 +9,7 @@ import { switchRole } from '@/app/actions/role'
 import { toast } from 'react-hot-toast'
 
 import { useLanguage } from '@/lib/i18n/LanguageContext'
-export default function SellerSidebar({ profile, hasStore }: { profile: Profile; hasStore: boolean }) {
+export default function SellerSidebar({ profile, hasStore }: { profile: Profile | null; hasStore: boolean }) {
   const pathname = usePathname()
   const router = useRouter()
   const { t } = useLanguage()
@@ -101,10 +101,10 @@ export default function SellerSidebar({ profile, hasStore }: { profile: Profile;
       <div className="p-4 border-t" style={{ borderColor: 'var(--color-border)' }}>
         <div className="flex items-center gap-3 mb-3">
           <div className="w-8 h-8 rounded-full bg-[var(--color-accent)]/10 flex items-center justify-center text-xs font-bold" style={{ color: 'var(--color-accent)' }}>
-            {profile.full_name?.[0] || 'S'}
+            {profile?.full_name?.[0] || 'S'}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium truncate">{profile.full_name || 'Seller'}</p>
+            <p className="text-sm font-medium truncate">{profile?.full_name || 'Seller'}</p>
             <p className="text-[10px] opacity-50">{t('common.sellerPanel' as any) || 'Sotuvchi paneli'}</p>
           </div>
         </div>

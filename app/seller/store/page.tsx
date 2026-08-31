@@ -32,7 +32,7 @@ export default function StoreManagementPage() {
         .from('stores')
         .select('*')
         .eq('seller_id', userId)
-        .single()
+        .maybeSingle()
 
       if (data) {
         setStore(data)
