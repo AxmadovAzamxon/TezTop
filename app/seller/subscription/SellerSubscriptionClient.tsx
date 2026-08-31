@@ -84,7 +84,7 @@ export default function SellerSubscriptionClient({ profile }: SellerSubscription
                 <h2 className="text-2xl font-bold">Business Pro</h2>
               </div>
               <div className="flex items-baseline gap-2 mb-4">
-                <span className="text-4xl font-bold">149 000 so&apos;m</span>
+                <span className="text-4xl font-bold">49 000 so&apos;m</span>
                 <span className="opacity-60">/oy</span>
               </div>
               <p className="opacity-70 text-sm">Biznesni tahlil va AI yordamida rivojlantirish</p>
@@ -115,7 +115,7 @@ export default function SellerSubscriptionClient({ profile }: SellerSubscription
                 className="w-full btn-primary text-center justify-center py-3.5 font-bold shadow-md bg-blue-600 hover:bg-blue-700 flex items-center gap-2"
               >
                 <CreditCard className="w-4 h-4" />
-                Pro Tarifga O&apos;tish (149 000 so&apos;m)
+                Pro Tarifga O&apos;tish (49 000 so&apos;m)
               </button>
             )}
           </div>

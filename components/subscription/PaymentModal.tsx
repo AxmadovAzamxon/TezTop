@@ -33,7 +33,7 @@ export default function PaymentModal({
   const [receiptPreview, setReceiptPreview] = useState<string | null>(null)
   const { startUpload } = useUploadThing('receiptImage')
 
-  const price = role === 'seller' ? 149000 : 49000
+  const price = role === 'seller' ? 49000 : 19000
   const title = role === 'seller' ? 'TEZTOP Business Pro' : 'TEZTOP Premium'
 
   useEffect(() => {

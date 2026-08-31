@@ -84,7 +84,7 @@ export default function UserSubscriptionClient({ profile }: UserSubscriptionClie
                 <h2 className="text-2xl font-bold">Premium</h2>
               </div>
               <div className="flex items-baseline gap-2 mb-4">
-                <span className="text-4xl font-bold">49 000 so&apos;m</span>
+                <span className="text-4xl font-bold">19 000 so&apos;m</span>
                 <span className="opacity-60">/oy</span>
               </div>
               <p className="opacity-70 text-sm">Barcha premium AI funksiyalar</p>
@@ -116,7 +116,7 @@ export default function UserSubscriptionClient({ profile }: UserSubscriptionClie
                 className="w-full btn-primary text-center justify-center py-3.5 font-bold shadow-md flex items-center gap-2"
               >
                 <CreditCard className="w-4 h-4" />
-                Premiumga O&apos;tish (49 000 so&apos;m)
+                Premiumga O&apos;tish (19 000 so&apos;m)
               </button>
             )}
           </div>
