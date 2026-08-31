@@ -16,7 +16,7 @@ export default async function SellerProductsPage() {
     .from('stores')
     .select('id, is_verified')
     .eq('seller_id', userId)
-    .single()
+    .maybeSingle()
 
   if (!store) redirect('/seller/dashboard')
 

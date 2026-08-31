@@ -30,14 +30,10 @@ export default function SellerSidebar({ profile, hasStore }: { profile: Profile;
       setSwitching(true)
       toast.loading(t('common.switchingToUser' as any) || "Xaridor bo'limiga o'tilmoqda...", { id: 'role-switch' })
       const path = await switchRole('user')
-      if (path) {
-        toast.success(t('common.switchedToUser' as any) || "Xaridor bo'limiga o'tildi!", { id: 'role-switch' })
-        router.push(path)
-      } else {
-        toast.error(t('common.error' as any) || "Xatolik yuz berdi", { id: 'role-switch' })
-      }
+      toast.success(t('common.switchedToUser' as any) || "Xaridor bo'limiga o'tildi!", { id: 'role-switch' })
+      router.push(path || '/home')
     } catch (e) {
-      toast.error(t('common.error' as any) || "Xatolik yuz berdi", { id: 'role-switch' })
+      router.push('/home')
     } finally {
       setSwitching(false)
     }

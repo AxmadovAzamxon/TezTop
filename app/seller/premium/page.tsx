@@ -20,7 +20,7 @@ export default async function SellerPremiumFeaturesPage() {
     .from('stores')
     .select('*')
     .eq('seller_id', user.id)
-    .single()
+    .maybeSingle()
 
   if (!store) {
     redirect('/seller/dashboard')

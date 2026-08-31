@@ -27,7 +27,7 @@ export default async function SellerLayout({
     .from('stores')
     .select('*')
     .eq('seller_id', userId)
-    .single()
+    .maybeSingle()
 
   return (
     <div className="min-h-screen flex" style={{ background: 'var(--color-bg)' }}>

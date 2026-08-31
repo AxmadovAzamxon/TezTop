@@ -16,7 +16,7 @@ export default async function SellerDashboard() {
     .from('stores')
     .select('*')
     .eq('seller_id', userId)
-    .single()
+    .maybeSingle()
 
   if (!store) {
     return (

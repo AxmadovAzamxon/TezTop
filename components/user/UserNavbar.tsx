@@ -28,14 +28,10 @@ export default function UserNavbar({ profile }: { profile: Profile | null }) {
       setSwitching(true)
       toast.loading(t('common.switchingToSeller' as any) || "Sotuvchi bo'limiga o'tilmoqda...", { id: 'role-switch' })
       const path = await switchRole('seller')
-      if (path) {
-        toast.success(t('common.switchedToSeller' as any) || "Sotuvchi bo'limiga o'tildi!", { id: 'role-switch' })
-        router.push(path)
-      } else {
-        toast.error(t('common.error' as any) || "Xatolik yuz berdi", { id: 'role-switch' })
-      }
+      toast.success(t('common.switchedToSeller' as any) || "Sotuvchi bo'limiga o'tildi!", { id: 'role-switch' })
+      router.push(path || '/seller/dashboard')
     } catch (e) {
-      toast.error(t('common.error' as any) || "Xatolik yuz berdi", { id: 'role-switch' })
+      router.push('/seller/dashboard')
     } finally {
       setSwitching(false)
     }

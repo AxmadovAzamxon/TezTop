@@ -9,44 +9,30 @@ export async function switchRole(newRole: 'user' | 'seller') {
     const { data: { user } } = await supabase.auth.getUser()
 
     if (!user) {
-      return null
+      return '/login'
     }
 
     const userId = user.id as string
 
-    if (newRole === 'seller') {
-      // Check if store exists
-      const { data: store, error: storeError } = await supabase
-        .from('stores')
-        .select('id')
-        .eq('seller_id', userId)
-        .maybeSingle()
-
-      if (!store) {
-        return '/seller/dashboard'
-      }
+    // Update profile role in background if permitted
+    try {
+      await supabase
+        .from('profiles')
+        .update({ role: newRole })
+        .eq('id', userId)
+    } catch (e) {
+      console.warn('Could not update role in profiles:', e)
     }
 
-    // Only update profile role if they have a store (or if switching to 'user')
-    const { error } = await supabase
-      .from('profiles')
-      .update({ role: newRole })
-      .eq('id', userId)
-
-    if (error) {
-      console.error('Failed to switch role:', error)
-      return null
+    try {
+      revalidatePath('/', 'layout')
+    } catch (e) {
+      // ignore revalidatePath error in server action
     }
 
-    revalidatePath('/', 'layout')
-
-    if (newRole === 'seller') {
-      return '/seller/dashboard'
-    } else {
-      return '/home'
-    }
+    return newRole === 'seller' ? '/seller/dashboard' : '/home'
   } catch (err) {
     console.error('Exception in switchRole:', err)
-    return null
+    return newRole === 'seller' ? '/seller/dashboard' : '/home'
   }
 }

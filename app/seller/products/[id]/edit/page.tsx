@@ -46,7 +46,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) return
 
-      const { data: store } = await supabase.from('stores').select('id').eq('seller_id', user.id).single()
+      const { data: store } = await supabase.from('stores').select('id').eq('seller_id', user.id).maybeSingle()
       if (!store) {
         router.push('/seller/dashboard')
         return
