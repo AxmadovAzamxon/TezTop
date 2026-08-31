@@ -8,6 +8,8 @@ import {
   createP2PPaymentRequest,
   getPlatformPaymentSettings,
 } from '@/app/actions/paymentCards'
+import { useUploadThing } from '@/lib/uploadthing'
+import { UploadCloud } from 'lucide-react'
 
 interface PaymentModalProps {
   isOpen: boolean
@@ -27,6 +29,9 @@ export default function PaymentModal({
   const [platformSettings, setPlatformSettings] = useState<PlatformPaymentSettings | null>(null)
   const [p2pReference, setP2pReference] = useState<string>('')
   const [p2pStep, setP2pStep] = useState<'details' | 'confirm'>('details')
+  const [receiptFile, setReceiptFile] = useState<File | null>(null)
+  const [receiptPreview, setReceiptPreview] = useState<string | null>(null)
+  const { startUpload } = useUploadThing('receiptImage')
 
   const price = role === 'seller' ? 149000 : 49000
   const title = role === 'seller' ? 'TEZTOP Business Pro' : 'TEZTOP Premium'
@@ -35,6 +40,8 @@ export default function PaymentModal({
     if (isOpen) {
       setP2pStep('details')
       setP2pReference('')
+      setReceiptFile(null)
+      setReceiptPreview(null)
       loadSettings()
     }
   }, [isOpen])
@@ -49,10 +56,30 @@ export default function PaymentModal({
   if (!isOpen) return null
 
   const handleStartP2P = async () => {
+    if (!receiptFile) {
+      toast.error('Iltimos, to\'lov chekini yuklang!')
+      return
+    }
+
     setLoading(true)
+
+    // First upload the receipt
+    toast.loading('Chek yuklanmoqda...', { id: 'receipt-upload' })
+    const uploadRes = await startUpload([receiptFile])
+    toast.dismiss('receipt-upload')
+
+    if (!uploadRes || uploadRes.length === 0) {
+      toast.error('Chekni yuklashda xatolik yuz berdi')
+      setLoading(false)
+      return
+    }
+
+    const receiptUrl = uploadRes[0].url
+
     const res = await createP2PPaymentRequest({
       tier,
       amount: price,
+      receiptUrl
     })
     setLoading(false)
 
@@ -163,13 +190,50 @@ export default function PaymentModal({
                 </p>
               </div>
 
+              {/* Receipt Upload */}
+              <div className="space-y-3">
+                <label className="font-bold text-sm">To&apos;lov Cheki (Skrinshot) *</label>
+                <div className="border-2 border-dashed border-gray-300 rounded-xl p-4 text-center hover:bg-gray-50 transition-colors relative">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0]
+                      if (file) {
+                        if (file.size > 4 * 1024 * 1024) {
+                          toast.error('Fayl hajmi 4MB dan oshmasligi kerak')
+                          return
+                        }
+                        setReceiptFile(file)
+                        setReceiptPreview(URL.createObjectURL(file))
+                      }
+                    }}
+                  />
+                  {receiptPreview ? (
+                    <div className="relative aspect-video max-h-40 mx-auto rounded-lg overflow-hidden border">
+                      <img src={receiptPreview} alt="Receipt Preview" className="w-full h-full object-contain bg-gray-100" />
+                      <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+                        <span className="text-white text-xs font-bold">Boshqa chek tanlash</span>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center justify-center text-gray-500 space-y-2 py-4">
+                      <UploadCloud className="w-8 h-8 opacity-70" />
+                      <span className="text-sm font-medium">To&apos;lov chekini shu yerga yuklang</span>
+                      <span className="text-xs opacity-70">JPG, PNG (Max 4MB)</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
               <button
                 type="button"
                 onClick={handleStartP2P}
-                disabled={loading}
+                disabled={loading || !receiptFile}
                 className="btn-primary w-full justify-center py-4 font-bold shadow-lg shadow-[var(--color-accent)]/20 text-sm"
               >
-                {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'To\'lov qildim (So\'rov yuborish)'}
+                {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'To\'lov qildim (Chek bilan yuborish)'}
               </button>
             </>
           ) : (

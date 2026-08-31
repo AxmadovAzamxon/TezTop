@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { Package, Save, Plus, X, ArrowLeft, Tag } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import Link from 'next/link'
+import { useUploadThing } from "@/lib/uploadthing"
 
 import { useLanguage } from '@/lib/i18n/LanguageContext'
 import { CATEGORY_FIELDS_BY_SLUG, DEFAULT_CATEGORY_FIELDS } from "@/lib/constants/categoryFields";
@@ -15,6 +16,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
   const supabase = createClient()
   const router = useRouter()
   const { t } = useLanguage()
+  const { startUpload } = useUploadThing("productImage");
 
   const [initialLoading, setInitialLoading] = useState(true)
   const [loading, setLoading] = useState(false)
@@ -222,22 +224,17 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
       toast.loading('Yangi rasmlar yuklanmoqda...', { id: 'image-upload' })
       const currentImageCount = existingImages.filter(img => !imagesToDelete.includes(img.id)).length
 
-      for (let i = 0; i < newImages.length; i++) {
-        const file = newImages[i]
-        const fileExt = file.name.split('.').pop()
-        const fileName = `${id}/${Math.random()}.${fileExt}`
-
-        const { error: uploadError } = await supabase.storage.from('products').upload(fileName, file)
-        if (uploadError) continue
-
-        const { data: { publicUrl } } = supabase.storage.from('products').getPublicUrl(fileName)
-
-        await supabase.from('product_images').insert({
-          product_id: id,
-          image_url: publicUrl,
-          is_primary: currentImageCount === 0 && i === 0,
-          sort_order: currentImageCount + i
-        })
+      const uploadRes = await startUpload(newImages);
+      
+      if (uploadRes) {
+        for (let i = 0; i < uploadRes.length; i++) {
+          await supabase.from('product_images').insert({
+            product_id: id,
+            image_url: uploadRes[i].url,
+            is_primary: currentImageCount === 0 && i === 0,
+            sort_order: currentImageCount + i
+          })
+        }
       }
       toast.dismiss('image-upload')
     }

@@ -398,6 +398,7 @@ export async function createP2PPaymentRequest(params: {
   tier: 'pro' | 'premium'
   amount: number
   durationDays?: number
+  receiptUrl: string
 }): Promise<{ success: boolean; transaction?: PaymentTransaction; platformSettings?: PlatformPaymentSettings; error?: string }> {
   try {
     const supabase = await createClient()
@@ -418,11 +419,13 @@ export async function createP2PPaymentRequest(params: {
         tier: params.tier,
         duration_days: durationDays,
         payment_method: 'p2p_card',
-        status: 'pending',
+        status: 'pending_verification',
         reference_code: refCode,
         metadata: {
           platform_card: platformSettings.p2p_card_number,
           platform_holder: platformSettings.p2p_card_holder,
+          receipt_url: params.receiptUrl,
+          user_confirmed_at: new Date().toISOString()
         },
       })
       .select()

@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { Package, Save, Plus, X, Tag } from "lucide-react";
 import { toast } from "react-hot-toast";
+import { useUploadThing } from "@/lib/uploadthing";
 
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { CATEGORY_FIELDS_BY_SLUG, DEFAULT_CATEGORY_FIELDS } from "@/lib/constants/categoryFields";
@@ -13,6 +14,7 @@ export default function NewProductPage() {
   const supabase = createClient();
   const router = useRouter();
   const { t } = useLanguage();
+  const { startUpload } = useUploadThing("productImage");
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState<
     { id: string; name: string; name_uz: string; slug?: string }[]
@@ -164,31 +166,20 @@ export default function NewProductPage() {
         t("seller.products.uploadingImages" as any) || "Rasmlar yuklanmoqda...",
         { id: "image-upload" },
       );
-      for (let i = 0; i < images.length; i++) {
-        const file = images[i];
-        const fileExt = file.name.split(".").pop();
-        const fileName = `${newProduct.id}/${Math.random()}.${fileExt}`;
-
-        const { error: uploadError } = await supabase.storage
-          .from("products")
-          .upload(fileName, file);
-
-        if (uploadError) {
-          console.error("Error uploading image:", uploadError);
-          continue;
+      
+      const uploadRes = await startUpload(images);
+      
+      if (uploadRes) {
+        for (let i = 0; i < uploadRes.length; i++) {
+          await supabase.from("product_images").insert({
+            product_id: newProduct.id,
+            image_url: uploadRes[i].url,
+            is_primary: i === 0,
+            sort_order: i,
+          });
         }
-
-        const {
-          data: { publicUrl },
-        } = supabase.storage.from("products").getPublicUrl(fileName);
-
-        await supabase.from("product_images").insert({
-          product_id: newProduct.id,
-          image_url: publicUrl,
-          is_primary: i === 0,
-          sort_order: i,
-        });
       }
+      
       toast.dismiss("image-upload");
     }
 
