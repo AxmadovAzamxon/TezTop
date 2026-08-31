@@ -268,8 +268,11 @@ export async function cancelSubscription(): Promise<{ success: boolean; message:
   }
 }
 
+import { unstable_noStore as noStore } from 'next/cache'
+
 // 7. Get Platform Payment Settings (Configurable Platform Card)
 export async function getPlatformPaymentSettings(): Promise<PlatformPaymentSettings> {
+  noStore()
   try {
     const supabase = await createClient()
     const { data } = await supabase
@@ -387,11 +390,7 @@ export async function payWithLinkedCard(params: {
       return { success: false, error: updateError.message }
     }
 
-    revalidatePath('/profile')
-    revalidatePath('/subscription')
-    revalidatePath('/seller/subscription')
-    revalidatePath('/seller/premium')
-    revalidatePath('/premium')
+    revalidatePath('/', 'layout')
 
     return {
       success: true,

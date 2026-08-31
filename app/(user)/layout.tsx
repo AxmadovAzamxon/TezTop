@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import UserNavbar from '@/components/user/UserNavbar'
 import AutoLocationTracker from '@/components/user/AutoLocationTracker'
+import UserRealtimeListener from '@/components/user/UserRealtimeListener'
 
 export default async function UserLayout({
   children,
@@ -25,6 +26,7 @@ export default async function UserLayout({
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: 'var(--color-bg)' }}>
+      <UserRealtimeListener userId={userId} />
       <main className="flex-1 pb-20 md:pb-0 min-h-screen">
         {children}
       </main>

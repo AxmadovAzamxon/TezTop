@@ -116,10 +116,7 @@ export async function applyPromocode(code: string, currentRole: 'user' | 'seller
     user_id: userId
   })
 
-  revalidatePath('/subscription')
-  revalidatePath('/seller/subscription')
-  revalidatePath('/premium')
-  revalidatePath('/seller/premium')
+  revalidatePath('/', 'layout')
 
   return { 
     success: true, 

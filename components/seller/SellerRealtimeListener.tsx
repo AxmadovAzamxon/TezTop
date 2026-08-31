@@ -47,8 +47,41 @@ export default function SellerRealtimeListener({ userId, storeId }: SellerRealti
       )
       .subscribe()
 
+    // Listen to changes on the user's profile for real-time subscription updates
+    const profileChannel = supabase
+      .channel('profile-updates')
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'profiles',
+          filter: `id=eq.${userId}`,
+        },
+        (payload) => {
+          const newProfile = payload.new as any
+          const oldProfile = payload.old as any
+          
+          if (
+            (newProfile.seller_subscription_tier === 'pro' && oldProfile.seller_subscription_tier !== 'pro') ||
+            (newProfile.user_subscription_tier === 'premium' && oldProfile.user_subscription_tier !== 'premium') ||
+            (newProfile.seller_subscription_expires_at !== oldProfile.seller_subscription_expires_at)
+          ) {
+            toast.success("Hisobingiz muvaffaqiyatli yangilandi!", {
+              duration: 5000,
+              icon: '🚀'
+            })
+            router.refresh()
+            // optionally hard reload to ensure layout completely resets: window.location.reload()
+            // but router.refresh() should be enough if cache isn't broken
+          }
+        }
+      )
+      .subscribe()
+
     return () => {
       supabase.removeChannel(storeChannel)
+      supabase.removeChannel(profileChannel)
     }
   }, [supabase, router, storeId, userId])
 

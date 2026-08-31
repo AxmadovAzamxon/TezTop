@@ -31,9 +31,9 @@ export default function SellerSidebar({ profile, hasStore }: { profile: Profile 
       toast.loading(t('common.switchingToUser' as any) || "Xaridor bo'limiga o'tilmoqda...", { id: 'role-switch' })
       const path = await switchRole('user')
       toast.success(t('common.switchedToUser' as any) || "Xaridor bo'limiga o'tildi!", { id: 'role-switch' })
-      router.push(path || '/home')
+      window.location.href = path || '/home'
     } catch (e) {
-      router.push('/home')
+      window.location.href = '/home'
     } finally {
       setSwitching(false)
     }
