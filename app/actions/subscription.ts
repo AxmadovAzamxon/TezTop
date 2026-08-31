@@ -67,7 +67,7 @@ export async function applyPromocode(code: string, currentRole: 'user' | 'seller
   // 2. Fetch current profile to calculate new expiry
   const { data: profile } = await supabase
     .from('profiles')
-    .select('subscription_tier, subscription_expires_at')
+    .select('user_subscription_tier, user_subscription_expires_at, seller_subscription_tier, seller_subscription_expires_at')
     .eq('id', userId)
     .single()
 
@@ -76,10 +76,19 @@ export async function applyPromocode(code: string, currentRole: 'user' | 'seller
   }
 
   const now = new Date()
-  let currentExpiry = profile.subscription_expires_at ? new Date(profile.subscription_expires_at) : now
+  
+  let currentExpiry = currentRole === 'seller'
+    ? (profile.seller_subscription_expires_at ? new Date(profile.seller_subscription_expires_at) : now)
+    : (profile.user_subscription_expires_at ? new Date(profile.user_subscription_expires_at) : now)
+    
+  let currentTier = currentRole === 'seller'
+    ? profile.seller_subscription_tier
+    : profile.user_subscription_tier
 
   // If currently free or already expired, start from NOW
-  if (profile.subscription_tier !== 'pro' || currentExpiry < now) {
+  if ((currentRole === 'seller' && currentTier !== 'pro') || 
+      (currentRole === 'user' && currentTier !== 'premium') || 
+      currentExpiry < now) {
     currentExpiry = now
   }
 
@@ -88,12 +97,13 @@ export async function applyPromocode(code: string, currentRole: 'user' | 'seller
   newExpiry.setMonth(newExpiry.getMonth() + promo.duration_months)
 
   // 3. Update Profile
+  const updateData = currentRole === 'seller'
+    ? { seller_subscription_tier: 'pro', seller_subscription_expires_at: newExpiry.toISOString() }
+    : { user_subscription_tier: 'premium', user_subscription_expires_at: newExpiry.toISOString() }
+
   const { error: profileError } = await supabase
     .from('profiles')
-    .update({
-      subscription_tier: 'pro',
-      subscription_expires_at: newExpiry.toISOString()
-    })
+    .update(updateData)
     .eq('id', userId)
 
   if (profileError) {

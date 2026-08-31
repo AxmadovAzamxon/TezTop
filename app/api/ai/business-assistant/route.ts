@@ -17,9 +17,9 @@ export async function POST(req: NextRequest) {
       .eq('id', user.id)
       .maybeSingle()
 
-    const isPro = profile?.subscription_tier === 'pro' && 
-      profile?.subscription_expires_at && 
-      new Date(profile.subscription_expires_at) > new Date()
+    const isPro = profile?.seller_subscription_tier === 'pro' && 
+      profile?.seller_subscription_expires_at && 
+      new Date(profile.seller_subscription_expires_at) > new Date()
 
     if (!isPro) {
       return NextResponse.json({ error: "Ushbu xizmat faqat Business Pro foydalanuvchilari uchun" }, { status: 403 })

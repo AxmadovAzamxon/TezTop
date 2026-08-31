@@ -51,12 +51,11 @@ export default function PremiumClient({
     }
   ])
 
-  const hasProTier = profile?.subscription_tier === 'pro'
-  const isNotExpired = profile?.subscription_expires_at 
-    ? new Date(profile.subscription_expires_at) > new Date()
-    : false
+  const hasProTier = profile?.seller_subscription_tier === 'pro'
+    && profile?.seller_subscription_expires_at
+    && new Date(profile.seller_subscription_expires_at) > new Date()
   
-  const isPro = hasProTier && isNotExpired
+  const isPro = hasProTier
 
   // Price Intelligence calculation
   const priceIntelligenceData = myProducts.map(myP => {

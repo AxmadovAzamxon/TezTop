@@ -16,9 +16,9 @@ export async function POST(req: NextRequest) {
       .eq('id', user.id)
       .maybeSingle()
 
-    const isPro = profile?.subscription_tier === 'pro' && 
-      profile?.subscription_expires_at && 
-      new Date(profile.subscription_expires_at) > new Date()
+    const isPro = profile?.user_subscription_tier === 'premium' && 
+      profile?.user_subscription_expires_at && 
+      new Date(profile.user_subscription_expires_at) > new Date()
 
     if (!isPro) {
       return NextResponse.json({ error: "Ushbu xizmat faqat TEZTOP Premium foydalanuvchilari uchun" }, { status: 403 })

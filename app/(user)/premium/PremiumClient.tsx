@@ -39,12 +39,11 @@ export default function PremiumClient({
 }: UserPremiumProps) {
   const [activeTab, setActiveTab] = useState<'assistant' | 'shoppingList' | 'budget' | 'alerts' | 'recommendations'>('assistant')
 
-  const hasProTier = profile?.subscription_tier === 'pro'
-  const isNotExpired = profile?.subscription_expires_at 
-    ? new Date(profile.subscription_expires_at) > new Date()
-    : false
+  const hasProTier = profile?.user_subscription_tier === 'premium'
+    && profile?.user_subscription_expires_at
+    && new Date(profile.user_subscription_expires_at) > new Date()
   
-  const isPro = hasProTier && isNotExpired
+  const isPro = hasProTier
 
   // 1. AI Shopping Assistant State
   const [chatMessage, setChatMessage] = useState('')

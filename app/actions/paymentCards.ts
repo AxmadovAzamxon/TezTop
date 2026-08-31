@@ -326,17 +326,28 @@ export async function payWithLinkedCard(params: {
     // Fetch profile to calculate subscription duration
     const { data: profile } = await supabase
       .from('profiles')
-      .select('subscription_tier, subscription_expires_at')
+      .select('user_subscription_tier, user_subscription_expires_at, seller_subscription_tier, seller_subscription_expires_at')
       .eq('id', user.id)
       .single()
 
     let baseDate = new Date()
-    if (
-      profile?.subscription_tier === 'pro' &&
-      profile?.subscription_expires_at &&
-      new Date(profile.subscription_expires_at) > new Date()
-    ) {
-      baseDate = new Date(profile.subscription_expires_at)
+    
+    if (params.tier === 'pro') {
+      if (
+        profile?.seller_subscription_tier === 'pro' &&
+        profile?.seller_subscription_expires_at &&
+        new Date(profile.seller_subscription_expires_at) > new Date()
+      ) {
+        baseDate = new Date(profile.seller_subscription_expires_at)
+      }
+    } else {
+      if (
+        profile?.user_subscription_tier === 'premium' &&
+        profile?.user_subscription_expires_at &&
+        new Date(profile.user_subscription_expires_at) > new Date()
+      ) {
+        baseDate = new Date(profile.user_subscription_expires_at)
+      }
     }
 
     baseDate.setDate(baseDate.getDate() + durationDays)
@@ -363,14 +374,13 @@ export async function payWithLinkedCard(params: {
     })
 
     // Upgrade profile to Pro with auto-renew enabled
+    const updateData = params.tier === 'pro'
+      ? { seller_subscription_tier: 'pro', seller_subscription_expires_at: newExpiresAt, auto_renew: true, default_card_id: card.id }
+      : { user_subscription_tier: 'premium', user_subscription_expires_at: newExpiresAt, auto_renew: true, default_card_id: card.id }
+
     const { error: updateError } = await supabase
       .from('profiles')
-      .update({
-        subscription_tier: 'pro',
-        subscription_expires_at: newExpiresAt,
-        auto_renew: true,
-        default_card_id: card.id,
-      })
+      .update(updateData)
       .eq('id', user.id)
 
     if (updateError) {

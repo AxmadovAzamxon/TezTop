@@ -11,6 +11,21 @@ export async function createPriceAlert(productId: string, targetPrice: number, c
     return { error: "Avtorizatsiyadan o'tmagansiz" }
   }
 
+  // Enforce Premium tier
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('user_subscription_tier, user_subscription_expires_at')
+    .eq('id', user.id)
+    .single()
+
+  const isPro = profile?.user_subscription_tier === 'premium' && 
+    profile?.user_subscription_expires_at && 
+    new Date(profile.user_subscription_expires_at) > new Date()
+
+  if (!isPro) {
+    return { error: "Ushbu xizmat faqat TEZTOP Premium foydalanuvchilari uchun" }
+  }
+
   const { error } = await supabase.from('price_alerts').insert({
     user_id: user.id,
     product_id: productId,
