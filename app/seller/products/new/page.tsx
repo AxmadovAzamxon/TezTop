@@ -171,12 +171,16 @@ export default function NewProductPage() {
       
       if (uploadRes) {
         for (let i = 0; i < uploadRes.length; i++) {
-          await supabase.from("product_images").insert({
+          const { error: imgError } = await supabase.from("product_images").insert({
             product_id: newProduct.id,
             image_url: uploadRes[i].url,
             is_primary: i === 0,
             sort_order: i,
           });
+          if (imgError) {
+             console.error("Image insert error:", imgError);
+             toast.error(`Rasm qo'shishda xatolik: ${imgError.message}`);
+          }
         }
       }
       
