@@ -31,7 +31,34 @@ export async function updateSession(request: NextRequest) {
   )
 
   // IMPORTANT: Do not add code between createServerClient and getClaims()
-  await supabase.auth.getUser()
+  const { data: { user } } = await supabase.auth.getUser()
+
+  if (user && request.nextUrl.pathname === '/') {
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .maybeSingle()
+
+    const role = profile?.role || 'user'
+    const url = request.nextUrl.clone()
+    url.pathname = role === 'seller' ? '/seller/dashboard' : '/home'
+    
+    // Setting cookies on the redirect response is important to preserve auth state
+    const redirectResponse = NextResponse.redirect(url)
+    
+    // Copy cookies from the modified response
+    request.cookies.getAll().forEach(({ name, value }) => {
+       redirectResponse.cookies.set(name, value)
+    })
+    
+    // Supabase sets cookies in supabaseResponse, we need to apply them to redirectResponse
+    supabaseResponse.cookies.getAll().forEach((cookie) => {
+      redirectResponse.cookies.set(cookie.name, cookie.value, cookie)
+    })
+    
+    return redirectResponse
+  }
 
   return supabaseResponse
 }
