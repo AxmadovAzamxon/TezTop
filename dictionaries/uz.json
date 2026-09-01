@@ -186,5 +186,7 @@
   "seller.products.updateSuccess": "Mahsulot ma'lumotlari yangilandi!",
   "seller.products.currentImages": "Joriy rasmlar:",
   "seller.products.addImageMax": "Yangi rasm qo'shish (Max 5 MB)",
-  "common.main": "Asosiy"
+  "common.main": "Asosiy",
+  "seller.products.empty": "Hali mahsulot yo'q",
+  "seller.products.emptyDesc": "Birinchi mahsulotingizni qo'shing"
 }

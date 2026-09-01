@@ -8,7 +8,7 @@ import {
   createP2PPaymentRequest,
   getPlatformPaymentSettings,
 } from '@/app/actions/paymentCards'
-import { useUploadThing } from '@/lib/uploadthing'
+import { createClient } from '@/lib/supabase/client'
 import { UploadCloud } from 'lucide-react'
 
 interface PaymentModalProps {
@@ -17,6 +17,7 @@ interface PaymentModalProps {
   profile?: Profile | null
   tier: 'pro' | 'premium'
   role: 'seller' | 'user'
+  initialSettings?: PlatformPaymentSettings | null
 }
 
 export default function PaymentModal({
@@ -24,17 +25,24 @@ export default function PaymentModal({
   onClose,
   tier,
   role,
+  initialSettings,
 }: PaymentModalProps) {
   const [loading, setLoading] = useState(false)
-  const [platformSettings, setPlatformSettings] = useState<PlatformPaymentSettings | null>(null)
+  const [platformSettings, setPlatformSettings] = useState<PlatformPaymentSettings | null>(initialSettings || null)
   const [p2pReference, setP2pReference] = useState<string>('')
   const [p2pStep, setP2pStep] = useState<'details' | 'confirm'>('details')
   const [receiptFile, setReceiptFile] = useState<File | null>(null)
   const [receiptPreview, setReceiptPreview] = useState<string | null>(null)
-  const { startUpload } = useUploadThing('receiptImage')
+  const supabase = createClient()
 
   const price = role === 'seller' ? 49000 : 19000
   const title = role === 'seller' ? 'TEZTOP Business Pro' : 'TEZTOP Premium'
+
+  useEffect(() => {
+    if (initialSettings) {
+      setPlatformSettings(initialSettings)
+    }
+  }, [initialSettings])
 
   useEffect(() => {
     if (isOpen) {
@@ -42,16 +50,9 @@ export default function PaymentModal({
       setP2pReference('')
       setReceiptFile(null)
       setReceiptPreview(null)
-      loadSettings()
+      // loadSettings() - Data is now passed from server component
     }
   }, [isOpen])
-
-  const loadSettings = async () => {
-    setLoading(true)
-    const settings = await getPlatformPaymentSettings()
-    setPlatformSettings(settings)
-    setLoading(false)
-  }
 
   if (!isOpen) return null
 
@@ -65,16 +66,28 @@ export default function PaymentModal({
 
     // First upload the receipt
     toast.loading('Chek yuklanmoqda...', { id: 'receipt-upload' })
-    const uploadRes = await startUpload([receiptFile])
+    
+    const fileExt = receiptFile.name.split('.').pop()
+    const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`
+    const filePath = `${fileName}`
+
+    const { error: uploadError } = await supabase.storage
+      .from('receipts')
+      .upload(filePath, receiptFile)
+
     toast.dismiss('receipt-upload')
 
-    if (!uploadRes || uploadRes.length === 0) {
-      toast.error('Chekni yuklashda xatolik yuz berdi')
+    if (uploadError) {
+      toast.error('Chekni yuklashda xatolik yuz berdi: ' + uploadError.message)
       setLoading(false)
       return
     }
 
-    const receiptUrl = uploadRes[0].url
+    const { data: { publicUrl } } = supabase.storage
+      .from('receipts')
+      .getPublicUrl(filePath)
+
+    const receiptUrl = publicUrl
 
     const res = await createP2PPaymentRequest({
       tier,

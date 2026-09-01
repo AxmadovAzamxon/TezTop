@@ -6,13 +6,14 @@ import Link from 'next/link'
 import PromocodeInput from '@/components/subscription/PromocodeInput'
 import SubscriptionStatusCard from '@/components/subscription/SubscriptionStatusCard'
 import PaymentModal from '@/components/subscription/PaymentModal'
-import type { Profile } from '@/types/database'
+import type { Profile, PlatformPaymentSettings } from '@/types/database'
 
 interface UserSubscriptionClientProps {
   profile: Profile | null
+  initialPlatformSettings?: PlatformPaymentSettings | null
 }
 
-export default function UserSubscriptionClient({ profile }: UserSubscriptionClientProps) {
+export default function UserSubscriptionClient({ profile, initialPlatformSettings }: UserSubscriptionClientProps) {
   const [showPaymentModal, setShowPaymentModal] = useState(false)
 
   const isPro =
@@ -135,6 +136,7 @@ export default function UserSubscriptionClient({ profile }: UserSubscriptionClie
         profile={profile}
         tier="premium"
         role="user"
+        initialSettings={initialPlatformSettings}
       />
     </div>
   )

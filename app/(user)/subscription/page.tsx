@@ -22,5 +22,11 @@ export default async function UserSubscriptionPage() {
     profile = data
   }
 
-  return <UserSubscriptionClient profile={profile} />
+  const { data: platformSettings } = await supabase
+    .from('platform_payment_settings')
+    .select('*')
+    .limit(1)
+    .maybeSingle()
+
+  return <UserSubscriptionClient profile={profile} initialPlatformSettings={platformSettings} />
 }

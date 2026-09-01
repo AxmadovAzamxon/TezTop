@@ -1,10 +1,9 @@
 import { createClient } from '@/lib/supabase/server'
-import { redirect } from 'next/navigation'
 import SellerSubscriptionClient from './SellerSubscriptionClient'
 
 export const metadata = {
-  title: 'TEZTOP Business Pro | Sotuvchi Obunalari',
-  description: 'Sotuvchilar uchun TEZTOP Pro orqali biznesingizni rivojlantiring',
+  title: 'TEZTOP Business Pro | Obunalar',
+  description: 'Sotuvchilar uchun qulay va arzon tarif rejalari',
 }
 
 export const dynamic = 'force-dynamic'
@@ -14,17 +13,7 @@ export default async function SellerSubscriptionPage() {
   const { data: { user } } = await supabase.auth.getUser()
 
   if (!user) {
-    redirect('/login')
-  }
-
-  const { data: store } = await supabase
-    .from('stores')
-    .select('id')
-    .eq('seller_id', user.id)
-    .maybeSingle()
-
-  if (!store) {
-    redirect('/seller/dashboard')
+    return <SellerSubscriptionClient profile={null} stores={[]} />
   }
 
   let profile: any = null
@@ -35,5 +24,16 @@ export default async function SellerSubscriptionPage() {
     .maybeSingle()
   profile = data
 
-  return <SellerSubscriptionClient profile={profile} />
+  const { data: stores } = await supabase
+    .from('stores')
+    .select('id, name, logo_url, is_verified')
+    .eq('owner_id', user.id)
+
+  const { data: platformSettings } = await supabase
+    .from('platform_payment_settings')
+    .select('*')
+    .limit(1)
+    .maybeSingle()
+
+  return <SellerSubscriptionClient profile={profile} stores={stores || []} initialPlatformSettings={platformSettings} />
 }

@@ -5,7 +5,6 @@ import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { Package, Save, Plus, X, Tag } from "lucide-react";
 import { toast } from "react-hot-toast";
-import { useUploadThing } from "@/lib/uploadthing";
 
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { CATEGORY_FIELDS_BY_SLUG, DEFAULT_CATEGORY_FIELDS } from "@/lib/constants/categoryFields";
@@ -14,7 +13,7 @@ export default function NewProductPage() {
   const supabase = createClient();
   const router = useRouter();
   const { t } = useLanguage();
-  const { startUpload } = useUploadThing("productImage");
+
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState<
     { id: string; name: string; name_uz: string; slug?: string }[]
@@ -167,19 +166,41 @@ export default function NewProductPage() {
         { id: "image-upload" },
       );
       
-      const uploadRes = await startUpload(images);
       
-      if (uploadRes) {
-        for (let i = 0; i < uploadRes.length; i++) {
+      let uploadedUrls: string[] = [];
+      for (let i = 0; i < images.length; i++) {
+        const file = images[i];
+        const fileExt = file.name.split('.').pop()
+        const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`
+        
+        const { error: uploadError } = await supabase.storage
+          .from('products')
+          .upload(fileName, file);
+          
+        if (uploadError) {
+          console.error("Storage upload error:", uploadError);
+          toast.error(`Rasm yuklashda xatolik: ${uploadError.message}`);
+          continue;
+        }
+
+        const { data: { publicUrl } } = supabase.storage
+          .from('products')
+          .getPublicUrl(fileName);
+          
+        uploadedUrls.push(publicUrl);
+      }
+      
+      if (uploadedUrls.length > 0) {
+        for (let i = 0; i < uploadedUrls.length; i++) {
           const { error: imgError } = await supabase.from("product_images").insert({
             product_id: newProduct.id,
-            image_url: uploadRes[i].url,
+            image_url: uploadedUrls[i],
             is_primary: i === 0,
             sort_order: i,
           });
           if (imgError) {
              console.error("Image insert error:", imgError);
-             toast.error(`Rasm qo'shishda xatolik: ${imgError.message}`);
+             toast.error(`Rasm qo'shishda xatolik (DB): ${imgError.message}`);
           }
         }
       }

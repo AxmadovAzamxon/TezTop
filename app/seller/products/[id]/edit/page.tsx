@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation'
 import { Package, Save, Plus, X, ArrowLeft, Tag } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import Link from 'next/link'
-import { useUploadThing } from "@/lib/uploadthing"
 
 import { useLanguage } from '@/lib/i18n/LanguageContext'
 import { CATEGORY_FIELDS_BY_SLUG, DEFAULT_CATEGORY_FIELDS } from "@/lib/constants/categoryFields";
@@ -16,7 +15,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
   const supabase = createClient()
   const router = useRouter()
   const { t } = useLanguage()
-  const { startUpload } = useUploadThing("productImage");
+
 
   const [initialLoading, setInitialLoading] = useState(true)
   const [loading, setLoading] = useState(false)
@@ -224,13 +223,34 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
       toast.loading('Yangi rasmlar yuklanmoqda...', { id: 'image-upload' })
       const currentImageCount = existingImages.filter(img => !imagesToDelete.includes(img.id)).length
 
-      const uploadRes = await startUpload(newImages);
+      let uploadedUrls: string[] = [];
+      for (let i = 0; i < newImages.length; i++) {
+        const file = newImages[i];
+        const fileExt = file.name.split('.').pop()
+        const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`
+        
+        const { error: uploadError } = await supabase.storage
+          .from('products')
+          .upload(fileName, file);
+          
+        if (uploadError) {
+          console.error("Storage upload error:", uploadError);
+          toast.error(`Rasm yuklashda xatolik: ${uploadError.message}`);
+          continue;
+        }
+
+        const { data: { publicUrl } } = supabase.storage
+          .from('products')
+          .getPublicUrl(fileName);
+          
+        uploadedUrls.push(publicUrl);
+      }
       
-      if (uploadRes) {
-        for (let i = 0; i < uploadRes.length; i++) {
+      if (uploadedUrls.length > 0) {
+        for (let i = 0; i < uploadedUrls.length; i++) {
           await supabase.from('product_images').insert({
             product_id: id,
-            image_url: uploadRes[i].url,
+            image_url: uploadedUrls[i],
             is_primary: currentImageCount === 0 && i === 0,
             sort_order: currentImageCount + i
           })

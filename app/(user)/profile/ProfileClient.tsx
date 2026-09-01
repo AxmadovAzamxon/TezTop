@@ -4,8 +4,9 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useLanguage } from '@/lib/i18n/LanguageContext'
 import { User } from '@supabase/supabase-js'
-import { MapPin, User as UserIcon, Settings, LogOut, Check, Edit2, Loader2, Crown } from 'lucide-react'
+import { MapPin, User as UserIcon, Settings, LogOut, Check, Edit2, Loader2, Crown, MessageCircle } from 'lucide-react'
 import ProfileLocation from './ProfileLocation'
+import SupportChatModal from '@/components/chat/SupportChatModal'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'react-hot-toast'
 import { useRouter } from 'next/navigation'
@@ -15,6 +16,7 @@ export default function ProfileClient({ user, profile }: { user: User; profile: 
   const [isEditing, setIsEditing] = useState(false)
   const [fullName, setFullName] = useState(profile?.full_name || '')
   const [saving, setSaving] = useState(false)
+  const [isChatOpen, setIsChatOpen] = useState(false)
   const supabase = createClient()
   const router = useRouter()
 
@@ -169,6 +171,14 @@ export default function ProfileClient({ user, profile }: { user: User; profile: 
           </div>
 
           <div className="pt-4 border-t border-black/5 space-y-3">
+            <button
+              onClick={() => setIsChatOpen(true)}
+              className="flex items-center gap-2 w-full justify-center px-4 py-3 rounded-xl bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors font-semibold border border-blue-100"
+            >
+              <MessageCircle className="w-4 h-4" />
+              Yordam (Admin bilan aloqa)
+            </button>
+
             <Link
               href="/seller/dashboard"
               className="flex items-center gap-2 w-full justify-center px-4 py-3 rounded-xl bg-purple-50 text-purple-700 hover:bg-purple-100 transition-colors font-semibold"
@@ -189,6 +199,12 @@ export default function ProfileClient({ user, profile }: { user: User; profile: 
           </div>
         </div>
       </div>
+
+      <SupportChatModal 
+        isOpen={isChatOpen}
+        onClose={() => setIsChatOpen(false)}
+        userId={user.id}
+      />
     </div>
   )
 }

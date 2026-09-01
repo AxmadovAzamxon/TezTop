@@ -8,6 +8,8 @@ import { toast } from 'react-hot-toast'
 import { useRouter } from 'next/navigation'
 import type { Profile } from '@/types/database'
 import Link from 'next/link'
+import SupportChatModal from '@/components/chat/SupportChatModal'
+import { MessageCircle } from 'lucide-react'
 
 interface SellerSettingsClientProps {
   user: any
@@ -20,6 +22,7 @@ export default function SellerSettingsClient({ user, profile, store }: SellerSet
   const [isEditingName, setIsEditingName] = useState(false)
   const [fullName, setFullName] = useState(profile?.full_name || '')
   const [savingName, setSavingName] = useState(false)
+  const [isChatOpen, setIsChatOpen] = useState(false)
   const supabase = createClient()
   const router = useRouter()
 
@@ -205,9 +208,17 @@ export default function SellerSettingsClient({ user, profile, store }: SellerSet
 
       {/* 4. Logout and Role Switch Section */}
       <div className="pt-2 space-y-3">
+        <button
+          onClick={() => setIsChatOpen(true)}
+          className="flex items-center gap-2 w-full justify-center px-4 py-3 rounded-xl bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors font-semibold border border-blue-100 text-sm"
+        >
+          <MessageCircle className="w-4 h-4" />
+          Yordam (Admin bilan aloqa)
+        </button>
+
         <Link
           href="/home"
-          className="flex items-center gap-2 w-full justify-center px-4 py-3 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors font-semibold text-sm"
+          className="flex items-center gap-2 w-full justify-center px-4 py-3 rounded-xl bg-purple-50 text-purple-700 hover:bg-purple-100 transition-colors font-semibold text-sm"
         >
           <User className="w-4 h-4" />
           Xaridor paneliga o'tish
@@ -222,6 +233,12 @@ export default function SellerSettingsClient({ user, profile, store }: SellerSet
           </button>
         </form>
       </div>
+
+      <SupportChatModal 
+        isOpen={isChatOpen}
+        onClose={() => setIsChatOpen(false)}
+        userId={user.id}
+      />
     </div>
   )
 }

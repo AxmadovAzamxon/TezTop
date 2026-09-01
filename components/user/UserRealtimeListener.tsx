@@ -48,5 +48,45 @@ export default function UserRealtimeListener({ userId }: UserRealtimeListenerPro
     }
   }, [supabase, router, userId])
 
+  // Support Chat Notifications
+  useEffect(() => {
+    let chatChannel: any
+
+    const setupChatListener = async () => {
+      const { data: chat } = await supabase
+        .from('support_chats')
+        .select('id')
+        .eq('user_id', userId)
+        .maybeSingle()
+
+      if (chat) {
+        chatChannel = supabase
+          .channel(`user-support-notifications`)
+          .on(
+            'postgres_changes',
+            {
+              event: 'INSERT',
+              schema: 'public',
+              table: 'support_messages',
+              filter: `chat_id=eq.${chat.id}`,
+            },
+            (payload) => {
+              const msg = payload.new as any
+              if (msg.is_admin) {
+                toast("Admindan yangi xabar keldi", { icon: '💬', duration: 4000 })
+              }
+            }
+          )
+          .subscribe()
+      }
+    }
+
+    setupChatListener()
+
+    return () => {
+      if (chatChannel) supabase.removeChannel(chatChannel)
+    }
+  }, [supabase, userId])
+
   return null
 }
