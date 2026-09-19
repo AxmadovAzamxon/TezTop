@@ -18,6 +18,29 @@ export default function ProductActions({ productId }: { productId: string }) {
     const { data: store } = await supabase.from('stores').select('id').eq('seller_id', user.id).maybeSingle()
     if (!store) return
 
+    // Fetch images first to delete from storage
+    const { data: images } = await supabase
+      .from('product_images')
+      .select('image_url')
+      .eq('product_id', productId)
+
+    if (images && images.length > 0) {
+      const paths = images.map(img => {
+        const url = img.image_url;
+        if (url.includes('/public/products/')) {
+          return url.split('/public/products/')[1];
+        }
+        if (!url.startsWith('http')) {
+          return url;
+        }
+        return null;
+      }).filter(Boolean) as string[];
+
+      if (paths.length > 0) {
+        await supabase.storage.from('products').remove(paths)
+      }
+    }
+
     const { error } = await supabase.from('products').delete().eq('id', productId).eq('store_id', store.id)
     if (error) {
       toast.error("O'chirishda xatolik yuz berdi: " + error.message)
