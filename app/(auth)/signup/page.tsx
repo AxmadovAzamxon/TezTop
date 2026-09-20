@@ -31,6 +31,11 @@ function SignupContent() {
     }
   }, [isVerify, timer])
 
+  // Reset loading if URL search params change (e.g. redirected back with error)
+  useEffect(() => {
+    setLoading(false)
+  }, [searchParams])
+
   if (isVerify) {
     return (
       <div className="card p-8">

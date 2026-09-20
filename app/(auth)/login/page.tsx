@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, Suspense } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { motion } from 'framer-motion'
@@ -17,6 +17,11 @@ function LoginContent() {
   const [loading, setLoading] = useState(false)
   const [agreed, setAgreed] = useState(false)
   const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+
+  // Reset loading if URL search params change (e.g. redirected back with error)
+  useEffect(() => {
+    setLoading(false)
+  }, [searchParams])
 
   return (
     <div className="card p-8">

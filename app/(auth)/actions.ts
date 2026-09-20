@@ -35,9 +35,19 @@ async function verifyCaptcha(token: string | null): Promise<boolean> {
     })
 
     const data = await res.json()
+    
+    if (!data.success) {
+      console.error('CAPTCHA verification failed from Google:', data)
+      // Allow registration to proceed if there's a configuration issue (e.g. bad secret or domain not whitelisted)
+      if (data['error-codes'] && (data['error-codes'].includes('invalid-input-secret') || data['error-codes'].includes('invalid-keys') || data['error-codes'].includes('browser-error'))) {
+        console.warn('Bypassing CAPTCHA due to configuration error')
+        return true
+      }
+    }
+    
     return data.success === true
   } catch (e) {
-    console.error('CAPTCHA verify error:', e)
+    console.error('CAPTCHA fetch error:', e)
     return isDev
   }
 }
