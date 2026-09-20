@@ -62,7 +62,6 @@ export default function SellerSidebar({ profile, hasStore }: { profile: Profile 
             <Link
               key={href}
               href={disabled ? '/seller/store' : href}
-              prefetch={true}
               onClick={() => setMobileOpen(false)}
               className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
                 isActive

@@ -55,7 +55,7 @@ export default function UserNavbar({ profile }: { profile: Profile | null }) {
                 <Link
                   key={href}
                   href={href}
-                  prefetch={true}
+                  
                   className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
                     isActive
                       ? 'bg-[var(--color-accent)]/10 text-[var(--color-accent)] font-semibold'
@@ -100,7 +100,7 @@ export default function UserNavbar({ profile }: { profile: Profile | null }) {
               <Link
                 key={href}
                 href={href}
-                prefetch={true}
+                
                 className={`flex flex-col items-center gap-1 p-2 rounded-xl transition-all ${
                   isActive ? 'text-[var(--color-accent)] font-semibold' : 'opacity-60 hover:opacity-100'
                 }`}
