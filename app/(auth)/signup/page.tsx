@@ -107,10 +107,9 @@ function SignupContent() {
       )}
 
       <form
-        action={async (formData) => {
+        action={(formData) => {
           setLoading(true)
-          await signup(formData)
-          setLoading(false)
+          signup(formData)
         }}
         className="space-y-5"
       >

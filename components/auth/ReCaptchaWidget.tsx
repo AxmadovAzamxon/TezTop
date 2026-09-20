@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
-import { ShieldCheck, CheckCircle2, Loader2 } from 'lucide-react'
+import { useEffect, useState, useRef } from 'react'
+import { CheckCircle2, Loader2 } from 'lucide-react'
 
 declare global {
   interface Window {
@@ -28,38 +28,42 @@ export default function ReCaptchaWidget({
   const [isVerified, setIsVerified] = useState(false)
   const [loading, setLoading] = useState(true)
   const isDev = process.env.NODE_ENV === 'development'
+  const onVerifyRef = useRef(onVerify)
+  onVerifyRef.current = onVerify
 
   const activeSiteKey = siteKey || process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || DEFAULT_SITE_KEY
-
-  const executeCaptcha = useCallback(() => {
-    if (!window.grecaptcha || typeof window.grecaptcha.execute !== 'function') return
-
-    try {
-      window.grecaptcha.ready(async () => {
-        try {
-          const token = await window.grecaptcha!.execute(activeSiteKey, { action: 'submit' })
-          if (token) {
-            setIsVerified(true)
-            setLoading(false)
-            onVerify(token)
-          }
-        } catch (err) {
-          console.warn('reCAPTCHA execution note:', err)
-          setLoading(false)
-        }
-      })
-    } catch {
-      setLoading(false)
-    }
-  }, [activeSiteKey, onVerify])
 
   useEffect(() => {
     if (typeof window === 'undefined') return
 
+    let cancelled = false
+
+    function executeCaptcha() {
+      if (!window.grecaptcha || typeof window.grecaptcha.execute !== 'function') return
+
+      try {
+        window.grecaptcha.ready(async () => {
+          try {
+            const token = await window.grecaptcha!.execute(activeSiteKey, { action: 'submit' })
+            if (token && !cancelled) {
+              setIsVerified(true)
+              setLoading(false)
+              onVerifyRef.current(token)
+            }
+          } catch (err) {
+            console.warn('reCAPTCHA execution note:', err)
+            if (!cancelled) setLoading(false)
+          }
+        })
+      } catch {
+        if (!cancelled) setLoading(false)
+      }
+    }
+
     // If grecaptcha already available
     if (window.grecaptcha && typeof window.grecaptcha.execute === 'function') {
       executeCaptcha()
-      return
+      return () => { cancelled = true }
     }
 
     // Load reCAPTCHA v3 script
@@ -76,7 +80,9 @@ export default function ReCaptchaWidget({
             clearInterval(checkInterval)
             executeCaptcha()
           }
-        }, 100)
+        }, 200)
+        // Safety: clear interval after 10s to prevent leak
+        setTimeout(() => clearInterval(checkInterval), 10000)
       }
       document.head.appendChild(script)
     } else {
@@ -85,10 +91,30 @@ export default function ReCaptchaWidget({
           clearInterval(checkInterval)
           executeCaptcha()
         }
-      }, 100)
-      return () => clearInterval(checkInterval)
+      }, 200)
+      setTimeout(() => clearInterval(checkInterval), 10000)
     }
-  }, [executeCaptcha, activeSiteKey])
+
+    return () => { cancelled = true }
+  }, [activeSiteKey])
+
+  // Re-execute token every 90 seconds (tokens expire at ~2min)
+  useEffect(() => {
+    if (!isVerified) return
+
+    const interval = setInterval(() => {
+      if (window.grecaptcha && typeof window.grecaptcha.execute === 'function') {
+        window.grecaptcha.ready(async () => {
+          try {
+            const token = await window.grecaptcha!.execute(activeSiteKey, { action: 'submit' })
+            if (token) onVerifyRef.current(token)
+          } catch {}
+        })
+      }
+    }, 90000)
+
+    return () => clearInterval(interval)
+  }, [isVerified, activeSiteKey])
 
   return (
     <div className="my-2 flex flex-col items-center justify-center">
@@ -111,7 +137,7 @@ export default function ReCaptchaWidget({
           onClick={() => {
             setIsVerified(true)
             setLoading(false)
-            onVerify('dev_bypass_token_' + Date.now())
+            onVerifyRef.current('dev_bypass_token_' + Date.now())
           }}
           className="mt-1 text-[11px] text-gray-400 hover:text-gray-600 underline block"
         >

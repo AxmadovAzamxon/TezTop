@@ -43,10 +43,9 @@ function LoginContent() {
       )}
 
       <form
-        action={async (formData) => {
+        action={(formData) => {
           setLoading(true)
-          await login(formData)
-          setLoading(false)
+          login(formData)
         }}
         className="space-y-5"
       >
