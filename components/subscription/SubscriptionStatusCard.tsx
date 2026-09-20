@@ -57,9 +57,15 @@ export default function SubscriptionStatusCard({ profile, role }: SubscriptionSt
           </div>
         </div>
 
-        <a href="#promocode" className="btn-secondary text-xs px-4 py-2.5 whitespace-nowrap">
+        <button 
+          onClick={(e) => {
+            e.preventDefault()
+            document.getElementById('promocode')?.scrollIntoView({ behavior: 'smooth' })
+          }}
+          className="btn-secondary text-xs px-4 py-2.5 whitespace-nowrap"
+        >
           Promokod orqali ochish
-        </a>
+        </button>
       </div>
     )
   }
