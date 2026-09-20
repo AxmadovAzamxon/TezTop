@@ -22,6 +22,7 @@ export const metadata: Metadata = {
   keywords: ["TEZTOP", "AI Shopping", "narx solishtirish", "mahsulot tavsiya", "online shopping", "Uzbekistan"],
 };
 
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import SmoothScrolling from "@/components/SmoothScrolling";
 import { LanguageProvider } from "@/lib/i18n/LanguageContext";
 
@@ -38,6 +39,7 @@ export default function RootLayout({
         <LanguageProvider>
           <SmoothScrolling>
             {children}
+            <SpeedInsights />
           </SmoothScrolling>
           <Toaster
             position="bottom-right"
