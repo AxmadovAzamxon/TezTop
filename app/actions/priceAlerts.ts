@@ -26,20 +26,20 @@ export async function createPriceAlert(productId: string, targetPrice: number, c
     return { error: "Ushbu xizmat faqat TEZTOP Premium foydalanuvchilari uchun" }
   }
 
-  const { error } = await supabase.from('price_alerts').insert({
+  const { data, error } = await supabase.from('price_alerts').insert({
     user_id: user.id,
     product_id: productId,
     target_price: targetPrice,
     current_price: currentPrice,
     is_triggered: currentPrice <= targetPrice
-  })
+  }).select('id').single()
 
   if (error) {
     return { error: error.message }
   }
 
   revalidatePath('/premium')
-  return { success: true }
+  return { success: true, id: data.id }
 }
 
 export async function deletePriceAlert(alertId: string) {

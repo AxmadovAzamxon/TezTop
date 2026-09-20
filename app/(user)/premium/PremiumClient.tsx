@@ -224,7 +224,7 @@ export default function PremiumClient({
       toast.success("Smart Narx Bildirishnomasi faollashtirildi!")
       setAlerts([
         {
-          id: Date.now().toString(),
+          id: result.id!,
           product_id: alertProductId,
           target_price: alertTargetPrice,
           current_price: targetProduct.price,
