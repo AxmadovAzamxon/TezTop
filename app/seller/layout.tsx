@@ -16,18 +16,13 @@ export default async function SellerLayout({
   }
 
   const userId = user.id as string
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', userId)
-    .maybeSingle()
-
-  // Get seller's store
-  const { data: store } = await supabase
-    .from('stores')
-    .select('*')
-    .eq('seller_id', userId)
-    .maybeSingle()
+  const [
+    { data: profile },
+    { data: store }
+  ] = await Promise.all([
+    supabase.from('profiles').select('*').eq('id', userId).maybeSingle(),
+    supabase.from('stores').select('id, name').eq('seller_id', userId).maybeSingle()
+  ])
 
   return (
     <div className="min-h-screen flex" style={{ background: 'var(--color-bg)' }}>

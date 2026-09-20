@@ -6,8 +6,13 @@ import { getServerLanguage } from '@/lib/i18n/server'
 
 export default async function SellerDashboard() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  const { t } = await getServerLanguage()
+  const [
+    { data: { user } },
+    { t }
+  ] = await Promise.all([
+    supabase.auth.getUser(),
+    getServerLanguage()
+  ])
 
   if (!user) redirect('/login')
   const userId = user.id as string

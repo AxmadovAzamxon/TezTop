@@ -41,15 +41,39 @@ export default async function HomePage() {
   const supabase = await createClient()
   const { t } = await getServerLanguage()
 
-  // Fetch pivot categories
-  const { data: categories } = await supabase
-    .from('categories')
-    .select('*')
-    .in('slug', ['clothing', 'electronics', 'phones-tablets'])
-    .order('name')
+  // Run independent queries concurrently for maximum speed
+  const [
+    { data: categories },
+    { data: latestProducts },
+    { data: trendingProducts },
+    { data: { user } }
+  ] = await Promise.all([
+    supabase
+      .from('categories')
+      .select('*')
+      .in('slug', ['clothing', 'electronics', 'phones-tablets'])
+      .order('name'),
+      
+    supabase
+      .from('products')
+      .select('*, store:stores(name, latitude, longitude), images:product_images(image_url, is_primary), reviews:reviews(*)')
+      .eq('is_available', true)
+      .eq('is_approved', true)
+      .order('created_at', { ascending: false })
+      .limit(8),
+      
+    supabase
+      .from('products')
+      .select('*, store:stores(name, latitude, longitude), images:product_images(image_url, is_primary), reviews:reviews(*)')
+      .eq('is_available', true)
+      .eq('is_approved', true)
+      .order('views_count', { ascending: false })
+      .limit(4),
+      
+    supabase.auth.getUser()
+  ])
 
-  // Fetch user location for distance calculation
-  const { data: { user } } = await supabase.auth.getUser()
+  // Fetch user location if user exists
   let userLat: number | null = null
   let userLon: number | null = null
   if (user) {
@@ -59,24 +83,6 @@ export default async function HomePage() {
       userLon = profile.longitude
     }
   }
-
-  // Fetch latest products with store info and reviews
-  const { data: latestProducts } = await supabase
-    .from('products')
-    .select('*, store:stores(name, latitude, longitude), images:product_images(image_url, is_primary), reviews:reviews(*)')
-    .eq('is_available', true)
-    .eq('is_approved', true)
-    .order('created_at', { ascending: false })
-    .limit(8)
-
-  // Fetch trending (most viewed)
-  const { data: trendingProducts } = await supabase
-    .from('products')
-    .select('*, store:stores(name, latitude, longitude), images:product_images(image_url, is_primary), reviews:reviews(*)')
-    .eq('is_available', true)
-    .eq('is_approved', true)
-    .order('views_count', { ascending: false })
-    .limit(4)
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('uz-UZ').format(price) + " so'm"
