@@ -43,7 +43,7 @@ export default function UserNavbar({ profile }: { profile: Profile | null }) {
       {/* Desktop top navbar */}
       <nav className="hidden md:block fixed top-0 left-0 right-0 z-50 border-b shadow-xs" style={{ background: 'var(--color-bg-card)', borderColor: 'var(--color-border)' }}>
         <div className="max-w-[1280px] mx-auto px-8 h-16 flex items-center justify-between">
-          <Link href="/home" className="flex items-center gap-2">
+          <Link href="/home" prefetch={false} className="flex items-center gap-2">
             <img src="/logo.png" alt="TezTop Logo" className="w-8 h-8 object-contain drop-shadow-sm hover:scale-105 transition-transform" />
             <span className="font-bold text-lg" style={{ fontFamily: 'var(--font-heading)' }}>TEZTOP</span>
           </Link>
@@ -55,7 +55,7 @@ export default function UserNavbar({ profile }: { profile: Profile | null }) {
                 <Link
                   key={href}
                   href={href}
-                  
+                  prefetch={false}
                   className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
                     isActive
                       ? 'bg-[var(--color-accent)]/10 text-[var(--color-accent)] font-semibold'
@@ -100,7 +100,7 @@ export default function UserNavbar({ profile }: { profile: Profile | null }) {
               <Link
                 key={href}
                 href={href}
-                
+                prefetch={false}
                 className={`flex flex-col items-center gap-1 p-2 rounded-xl transition-all ${
                   isActive ? 'text-[var(--color-accent)] font-semibold' : 'opacity-60 hover:opacity-100'
                 }`}
