@@ -18,11 +18,13 @@ export default function ProductDetailClient({
   storeReviews,
   userId,
   initialFavorited,
+  distanceKm,
 }: {
   product: any
   storeReviews: any[]
   userId?: string
   initialFavorited: boolean
+  distanceKm?: number | null
 }) {
   const { t } = useLanguage()
   const [favorited, setFavorited] = useState(initialFavorited)
@@ -213,10 +215,16 @@ export default function ProductDetailClient({
                 <span className="text-4xl font-black tracking-tight">{formatPrice(product.price)}</span>
               )}
               
-              <div className="mt-4">
+              <div className="mt-4 flex flex-wrap gap-2 items-center">
                 <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold ${product.stock_count > 0 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
                   {product.stock_count > 0 ? `Omborda: ${product.stock_count} ta qoldi` : "Sotuvda qolmagan"}
                 </span>
+                
+                {distanceKm !== undefined && distanceKm !== null && (
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-semibold bg-blue-50 text-blue-700">
+                    <MapPin className="w-3.5 h-3.5" /> Sizdan {distanceKm.toFixed(1)} km masofada
+                  </span>
+                )}
               </div>
             </div>
 

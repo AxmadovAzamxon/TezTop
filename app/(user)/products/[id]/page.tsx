@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import type { Metadata, ResolvingMetadata } from 'next'
 import ProductDetailClient from './ProductDetailClient'
+import { calculateDistance } from '@/lib/utils/distance'
 
 type Props = {
   params: Promise<{ id: string }>
@@ -70,6 +71,7 @@ export default async function ProductDetailPage({ params }: Props) {
 
   // Check if favorited
   let isFavorited = false
+  let userProfile = null
   if (userId) {
     const { data: fav } = await supabase
       .from('favorites')
@@ -78,6 +80,19 @@ export default async function ProductDetailPage({ params }: Props) {
       .eq('product_id', id)
       .single()
     isFavorited = !!fav
+
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('latitude, longitude')
+      .eq('id', userId)
+      .single()
+    userProfile = profile
+  }
+
+  // Calculate distance
+  let distanceKm: number | null = null
+  if (userProfile?.latitude && userProfile?.longitude && product.store?.latitude && product.store?.longitude) {
+    distanceKm = calculateDistance(userProfile.latitude, userProfile.longitude, product.store.latitude, product.store.longitude)
   }
 
   // Fetch store reviews
@@ -86,5 +101,11 @@ export default async function ProductDetailPage({ params }: Props) {
     .select('*')
     .eq('store_id', product.store_id)
 
-  return <ProductDetailClient product={product} storeReviews={storeReviews || []} userId={userId} initialFavorited={isFavorited} />
+  return <ProductDetailClient 
+    product={product} 
+    storeReviews={storeReviews || []} 
+    userId={userId} 
+    initialFavorited={isFavorited} 
+    distanceKm={distanceKm}
+  />
 }
