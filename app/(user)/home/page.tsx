@@ -9,28 +9,9 @@ const getCategoryIcon = (category: any) => {
   const name = (category.name_uz || category.name || '').toLowerCase()
   let icon = 'https://api.iconify.design/noto/package.svg' // default
 
-  if (name.includes('avto') || name.includes('moto')) icon = 'https://api.iconify.design/noto/automobile.svg'
-  else if (name.includes('go\'zallik') || name.includes('gozallik') || name.includes('salomatlik')) icon = 'https://api.iconify.design/noto/lipstick.svg'
-  else if (name.includes('kitob') || name.includes('talim') || name.includes('ta\'lim')) icon = 'https://api.iconify.design/noto/open-book.svg'
-  else if (name.includes('bolalar')) icon = 'https://api.iconify.design/noto/teddy-bear.svg'
-  else if (name.includes('kiyim') || name.includes('poyabzal')) icon = 'https://api.iconify.design/noto/t-shirt.svg'
-  else if (name.includes('kompyuter') || name.includes('noutbuk')) icon = 'https://api.iconify.design/noto/laptop.svg'
-  else if (name.includes('elektronika')) icon = 'https://api.iconify.design/noto/television.svg'
-  else if (name.includes('mebel')) icon = 'https://api.iconify.design/noto/couch-and-lamp.svg'
-  else if (name.includes('maishiy')) icon = 'https://api.iconify.design/noto/high-voltage.svg'
-  else if (name.includes('oshxona')) icon = 'https://api.iconify.design/noto/pot-of-food.svg'
+  if (name.includes('texnika') || name.includes('elektronika')) icon = 'https://api.iconify.design/noto/television.svg'
   else if (name.includes('telefon') || name.includes('planshet')) icon = 'https://api.iconify.design/noto/mobile-phone.svg'
-  else if (name.includes('sport') || name.includes('dam olish')) icon = 'https://api.iconify.design/noto/soccer-ball.svg'
-  else if (name.includes('oziq-ovqat') || name.includes('ichimlik')) icon = 'https://api.iconify.design/noto/red-apple.svg'
-  else if (name.includes('uy va bog')) icon = 'https://api.iconify.design/noto/house-with-garden.svg'
-  else if (name.includes('qurilish') || name.includes('ta\'mirlash')) icon = 'https://api.iconify.design/noto/hammer-and-wrench.svg'
-  else if (name.includes('zargarlik') || name.includes('soat')) icon = 'https://api.iconify.design/noto/ring.svg'
-  else if (name.includes('kanselyariya') || name.includes('ofis')) icon = 'https://api.iconify.design/noto/pushpin.svg'
-  else if (name.includes('hayvonlar')) icon = 'https://api.iconify.design/noto/dog-face.svg'
-  else if (name.includes('o\'yinchoq')) icon = 'https://api.iconify.design/noto/joystick.svg'
-  else if (name.includes('sog\'liq') || name.includes('gigiyena')) icon = 'https://api.iconify.design/noto/soap.svg'
-  else if (name.includes('musiqa')) icon = 'https://api.iconify.design/noto/guitar.svg'
-  else if (name.includes('hobbi') || name.includes('ijod')) icon = 'https://api.iconify.design/noto/artist-palette.svg'
+  else if (name.includes('kiyim') || name.includes('poyabzal')) icon = 'https://api.iconify.design/noto/t-shirt.svg'
 
   return <img src={icon} alt={name} className="w-8 h-8 drop-shadow-sm transition-transform group-hover:scale-110" />
 }
