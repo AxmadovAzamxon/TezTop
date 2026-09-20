@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
     // Fetch top products to feed to Gemini
     const { data: products } = await supabase
       .from('products')
-      .select('id, name, description, price, discount_percent, brand, stock_quantity, store:stores(name, address, latitude, longitude), images:product_images(image_url)')
+      .select('id, name, description, price, discount_percent, brand, stock_count, store:stores(name, address, latitude, longitude), images:product_images(image_url)')
       .eq('is_available', true)
       .limit(200)
 

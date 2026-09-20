@@ -30,7 +30,7 @@ export default async function SellerPremiumFeaturesPage() {
   // 1. Fetch all store products
   const { data: myProducts } = await supabase
     .from('products')
-    .select('id, name, price, discount_percent, category_id, stock_quantity, views_count, search_count, is_available, created_at, images:product_images(image_url)')
+    .select('id, name, price, discount_percent, category_id, stock_count, views_count, search_count, is_available, created_at, images:product_images(image_url)')
     .eq('store_id', store.id)
     .order('views_count', { ascending: false })
 

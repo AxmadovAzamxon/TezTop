@@ -760,7 +760,7 @@ export default function PremiumClient({
                     <ShoppingCart className="w-8 h-8 text-gray-300" />
                   )}
                   <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[var(--color-accent)] text-white shadow-sm">
-                    AI 96 Ball
+                    AI Tavsiya
                   </span>
                 </div>
                 <p className="font-semibold text-xs line-clamp-2 mb-1 flex-1">{p.name}</p>

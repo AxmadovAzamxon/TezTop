@@ -303,7 +303,7 @@ export default function PremiumClient({
                       <span className="text-xs font-bold px-2 py-1 rounded bg-orange-200/60 text-orange-800">
                         🔥 Yuqori qiziqish
                       </span>
-                      <p className="text-[11px] opacity-60 mt-1">{tp.views_count || 50}+ qidiruv</p>
+                      <p className="text-[11px] opacity-60 mt-1">{tp.views_count || 0}+ qidiruv</p>
                     </div>
                   </div>
                 ))}

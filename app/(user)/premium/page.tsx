@@ -22,7 +22,7 @@ export default async function PremiumFeaturesPage() {
     { messages: chatHistory }
   ] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', user.id).single(),
-    supabase.from('products').select('id, name, description, price, discount_percent, brand, category_id, views_count, search_count, stock_quantity, store:stores(id, name, address, latitude, longitude), images:product_images(image_url), category:categories(name, name_uz)').eq('is_available', true).limit(100),
+    supabase.from('products').select('id, name, description, price, discount_percent, brand, category_id, views_count, search_count, stock_count, store:stores(id, name, address, latitude, longitude), images:product_images(image_url), category:categories(name, name_uz)').eq('is_available', true).limit(100),
     supabase.from('categories').select('id, name, name_uz, icon, slug').order('name'),
     getUserPriceAlerts(),
     getShoppingList(),
