@@ -27,7 +27,7 @@ export default async function UserLayout({
   return (
     <div className="min-h-screen flex flex-col" style={{ background: 'var(--color-bg)' }}>
       <UserRealtimeListener userId={userId} />
-      <main className="flex-1 pb-20 md:pb-0 min-h-screen">
+      <main className="flex-1 pb-20 md:pb-0 md:pt-16 min-h-screen">
         {children}
       </main>
       
