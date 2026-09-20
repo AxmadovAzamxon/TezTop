@@ -44,9 +44,9 @@ Sotuvchi do'koni haqida ma'lumotlar:
 - Do'kon nomi: ${storeData?.storeName || "Noma'lum"}
 - Jami mahsulotlar soni: ${storeData?.totalProducts || 0}
 - Do'kondagi mahsulotlar:
-${JSON.stringify(storeData?.products?.slice(0, 25) || [], null, 2)}
+${JSON.stringify(storeData?.products?.slice(0, 200) || [], null, 2)}
 - Bozor tahlili va raqobatchilar narxlari:
-${JSON.stringify(storeData?.marketComparison?.slice(0, 10) || [], null, 2)}
+${JSON.stringify(storeData?.marketComparison?.slice(0, 50) || [], null, 2)}
 
 Sotuvchining savoli: "${message.replace(/[{}[\]"'`\\]/g, '').substring(0, 300)}"
 

@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
       .from('products')
       .select('id, name, description, price, discount_percent, brand, stock_quantity, store:stores(name, address, latitude, longitude), images:product_images(image_url)')
       .eq('is_available', true)
-      .limit(30)
+      .limit(200)
 
     const apiKey = process.env.GEMINI_API_KEY
     if (!apiKey) {
@@ -50,7 +50,7 @@ Siz xaridor bilan do'stona, tushunarli va professional o'zbek tilida muloqot qil
 Foydalanuvchi so'rovi: "${message.replace(/[{}[\]"'`\\]/g, '').substring(0, 300)}"
 
 Mavjud platformadagi mahsulotlar:
-${JSON.stringify((products || []).slice(0, 20), null, 2)}
+${JSON.stringify((products || []).slice(0, 200), null, 2)}
 
 Vazifangiz:
 1. Foydalanuvchining ehtiyoji, budjeti yoki qiziqishiga mos eng yaxshi tovarlarni tanlang.
