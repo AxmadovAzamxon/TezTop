@@ -286,21 +286,7 @@ export default async function HomePage() {
         )}
       </section>
 
-      {/* Trust banner */}
-      <div className="card p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 border-2" style={{ borderColor: 'rgba(115, 66, 226, 0.15)', background: 'rgba(115, 66, 226, 0.03)' }}>
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-[var(--color-accent)]/10 flex items-center justify-center flex-shrink-0">
-            <ShieldCheck className="w-6 h-6 text-[var(--color-accent)]" />
-          </div>
-          <div>
-            <h3 className="font-bold text-base">{t('home.trust.title')}</h3>
-            <p className="text-xs opacity-70">{t('home.trust.desc')}</p>
-          </div>
-        </div>
-        <Link href="/signup?role=seller" className="btn-secondary text-xs py-3 px-5 font-semibold whitespace-nowrap">
-          {t('home.trust.button')}
-        </Link>
-      </div>
+
     </div>
   )
 }
