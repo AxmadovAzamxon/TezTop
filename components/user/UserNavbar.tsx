@@ -19,7 +19,7 @@ export default function UserNavbar({ profile }: { profile: Profile | null }) {
     { href: '/home', label: t('nav.home'), icon: 'solar:home-2-linear' },
     { href: '/search', label: t('nav.search'), icon: 'solar:minimalistic-magnifer-linear' },
     { href: '/favorites', label: t('nav.favorites'), icon: 'solar:heart-linear' },
-    { href: '/premium', label: 'Pro AI', icon: 'solar:sparkles-linear' },
+    { href: '/premium', label: 'Pro AI', icon: 'solar:magic-stick-3-linear' },
     { href: '/subscription', label: t('nav.subscription' as any) || 'Obunalar', icon: 'solar:crown-star-linear' },
     { href: '/profile', label: t('nav.profile'), icon: 'solar:user-linear' },
   ]
