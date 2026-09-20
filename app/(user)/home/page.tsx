@@ -126,17 +126,12 @@ export default async function HomePage() {
             </Link>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-            {categories.map((cat: any) => {
-              const isActive = isActiveCategory(cat.slug)
+            {categories.filter((cat: any) => isActiveCategory(cat.slug)).map((cat: any) => {
               return (
                 <Link
                   key={cat.id}
-                  href={isActive ? `/search?category=${cat.id}` : '#'}
-                  className={`card p-5 flex flex-col items-center gap-4 group rounded-2xl bg-white border border-[var(--color-border)] text-center transition-all ${
-                    isActive 
-                      ? 'hover:border-[var(--color-accent)]/50 hover:shadow-lg cursor-pointer'
-                      : 'opacity-40 grayscale pointer-events-none cursor-not-allowed'
-                  }`}
+                  href={`/search?category=${cat.id}`}
+                  className="card p-5 flex flex-col items-center gap-4 group rounded-2xl bg-white border border-[var(--color-border)] text-center transition-all hover:border-[var(--color-accent)]/50 hover:shadow-lg cursor-pointer"
                 >
                   <div className="w-14 h-14 rounded-2xl bg-[var(--color-accent)]/5 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
                     {getCategoryIcon(cat)}
