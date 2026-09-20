@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { isActiveCategory } from '@/lib/utils/categories'
 import { useRouter } from "next/navigation";
 import { Package, Save, Plus, X, Tag } from "lucide-react";
 import { toast } from "react-hot-toast";
@@ -248,11 +249,11 @@ export default function NewProductPage() {
             >
               <option value="">{t("common.select" as any) || "Tanlang"}</option>
               {categories.map((c) => (
-                <option key={c.id} value={c.id} disabled={!isActiveCategory(c.slug)}>
+                <option key={c.id} value={c.id} disabled={!isActiveCategory(c.slug || '')}>
                   {c.slug
                     ? t(`category.${c.slug}` as any)
                     : c.name_uz || c.name}
-                  {!isActiveCategory(c.slug) ? " (Yaqinda)" : ""}
+                  {!isActiveCategory(c.slug || '') ? " (Yaqinda)" : ""}
                 </option>
               ))}
             </select>

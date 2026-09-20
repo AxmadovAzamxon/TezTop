@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { isActiveCategory } from '@/lib/utils/categories'
 import { 
   Sparkles, 
   ShoppingCart, 
@@ -569,9 +570,9 @@ export default function PremiumClient({
                 >
                   <option value="all">Barcha kategoriyalar</option>
                   {categories.map(c => (
-                    <option key={c.id} value={c.id} disabled={!isActiveCategory(c.slug)}>
+                    <option key={c.id} value={c.id} disabled={!isActiveCategory(c.slug || '')}>
                       {c.name_uz || c.name}
-                      {!isActiveCategory(c.slug) ? " (Yaqinda)" : ""}
+                      {!isActiveCategory(c.slug || '') ? " (Yaqinda)" : ""}
                     </option>
                   ))}
                 </select>

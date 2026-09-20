@@ -298,9 +298,9 @@ function SearchContent() {
             >
               <option value="">{t('search.all' as any) || 'Barchasi'}</option>
               {categories.map(cat => (
-                <option key={cat.id} value={cat.slug} disabled={!isActiveCategory(cat.slug)}>
+                <option key={cat.id} value={cat.slug} disabled={!isActiveCategory(cat.slug || '')}>
                   {t(`category.${cat.slug}` as any) || cat.name_uz || cat.name}
-                  {!isActiveCategory(cat.slug) ? " (Yaqinda)" : ""}
+                  {!isActiveCategory(cat.slug || '') ? " (Yaqinda)" : ""}
                 </option>
               ))}
             </select>
