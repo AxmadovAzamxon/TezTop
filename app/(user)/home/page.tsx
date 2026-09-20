@@ -33,7 +33,6 @@ export default async function HomePage() {
     supabase
       .from('categories')
       .select('*')
-      .in('slug', ['clothing', 'electronics', 'phones-tablets'])
       .order('name'),
       
     supabase

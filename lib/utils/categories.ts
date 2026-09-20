@@ -1,7 +1,10 @@
 export const ACTIVE_CATEGORY_SLUGS = [
   'elektronika',
   'telefonlar-va-planshetlar',
-  'kiyimlar'
+  'kiyimlar',
+  'electronics',
+  'phones-tablets',
+  'clothing'
 ]
 
 export const isActiveCategory = (slug: string) => {
