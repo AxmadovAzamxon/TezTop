@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import PremiumClient from './PremiumClient'
+import { getChatHistory } from '@/app/actions/premiumFeatures'
 
 export default async function SellerPremiumFeaturesPage() {
   const supabase = await createClient()
@@ -49,6 +50,9 @@ export default async function SellerPremiumFeaturesPage() {
     .order('views_count', { ascending: false })
     .limit(20)
 
+  // 4. Fetch AI Chat History
+  const { messages: chatHistory } = await getChatHistory('business')
+
   return (
     <PremiumClient 
       profile={profile} 
@@ -56,6 +60,7 @@ export default async function SellerPremiumFeaturesPage() {
       myProducts={myProducts || []} 
       competitorProducts={competitorProducts || []}
       trendingMarket={trendingMarket || []}
+      initialChatHistory={chatHistory}
     />
   )
 }

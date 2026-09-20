@@ -126,9 +126,18 @@ Javobingizni FAQAT quyidagi JSON formatida bering:
       parsed.recommendedProductIds.includes(p.id)
     )
 
+    const finalRecommendations = matchedProducts.length > 0 ? matchedProducts : (products || []).slice(0, 3)
+
+    // Increment search count for recommended products in background
+    if (finalRecommendations.length > 0) {
+      Promise.all(finalRecommendations.map(p => 
+        supabase.rpc('increment_product_searches', { product_uuid: p.id })
+      )).catch(console.error)
+    }
+
     return NextResponse.json({
       reply: parsed.reply,
-      recommendedProducts: matchedProducts.length > 0 ? matchedProducts : (products || []).slice(0, 3)
+      recommendedProducts: finalRecommendations
     })
   } catch (err: any) {
     console.error('Shopping AI Assistant error:', err)

@@ -23,6 +23,7 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { toast } from 'react-hot-toast'
+import { saveChatHistory } from '@/app/actions/premiumFeatures'
 
 interface PremiumClientProps {
   profile: any
@@ -30,6 +31,7 @@ interface PremiumClientProps {
   myProducts: any[]
   competitorProducts: any[]
   trendingMarket: any[]
+  initialChatHistory: any[]
 }
 
 export default function PremiumClient({ 
@@ -37,19 +39,23 @@ export default function PremiumClient({
   store, 
   myProducts, 
   competitorProducts, 
-  trendingMarket 
+  trendingMarket,
+  initialChatHistory
 }: PremiumClientProps) {
   const [activeTab, setActiveTab] = useState<'analytics' | 'pricing' | 'assistant' | 'insights'>('analytics')
   
   // AI Assistant Chat state
   const [chatMessage, setChatMessage] = useState('')
   const [chatLoading, setChatLoading] = useState(false)
-  const [chatHistory, setChatHistory] = useState<{ role: 'user' | 'ai', content: string }[]>([
+  const defaultHistory = [
     {
       role: 'ai',
       content: `Assalomu alaykum, "${store?.name || 'Do\'koningiz'}" do'koni ma'lumotlari tahlil qilindi. Mahsulotlaringiz, narxlaringiz va raqobatchilar bo'yicha qanday savolingiz bor?`
     }
-  ])
+  ]
+  const [chatHistory, setChatHistory] = useState<{ role: 'user' | 'ai', content: string }[]>(
+    initialChatHistory.length > 0 ? initialChatHistory : defaultHistory
+  )
 
   const hasProTier = profile?.seller_subscription_tier === 'pro'
     && profile?.seller_subscription_expires_at
@@ -129,7 +135,11 @@ export default function PremiumClient({
 
       const data = await res.json()
       if (data.reply) {
-        setChatHistory([...newHistory, { role: 'ai', content: data.reply }])
+        const finalHistory = [...newHistory, { role: 'ai', content: data.reply }]
+        setChatHistory(finalHistory as any)
+        
+        // Save chat history to DB
+        saveChatHistory('business', finalHistory).catch(() => {})
       } else {
         toast.error(data.error || "AI javob berishda xatolik yuz berdi")
       }

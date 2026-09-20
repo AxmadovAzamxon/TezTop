@@ -21,22 +21,31 @@ import {
   Lightbulb,
   Tag
 } from 'lucide-react'
-import Link from 'next/link'
 import { toast } from 'react-hot-toast'
+import Link from 'next/link'
 import { createPriceAlert, deletePriceAlert } from '@/app/actions/priceAlerts'
+import { saveShoppingList, saveBudget, saveChatHistory } from '@/app/actions/premiumFeatures'
 
 interface UserPremiumProps {
   profile: any
   products: any[]
   categories: any[]
   initialPriceAlerts: any[]
+  initialShoppingItems: string[]
+  initialBudget: number
+  initialCategoryId: string
+  initialChatHistory: any[]
 }
 
 export default function PremiumClient({ 
   profile, 
   products, 
   categories, 
-  initialPriceAlerts 
+  initialPriceAlerts,
+  initialShoppingItems,
+  initialBudget,
+  initialCategoryId,
+  initialChatHistory
 }: UserPremiumProps) {
   const [activeTab, setActiveTab] = useState<'assistant' | 'shoppingList' | 'budget' | 'alerts' | 'recommendations'>('assistant')
 
@@ -49,22 +58,25 @@ export default function PremiumClient({
   // 1. AI Shopping Assistant State
   const [chatMessage, setChatMessage] = useState('')
   const [chatLoading, setChatLoading] = useState(false)
-  const [chatHistory, setChatHistory] = useState<{ role: 'user' | 'ai', content: string, products?: any[] }[]>([
+  const defaultHistory = [
     {
       role: 'ai',
       content: "Assalomu alaykum! Men sizning Shaxsiy AI Xarid Yordamchingizman. Qanday mahsulot qidiryapsiz yoki qancha budjetga xarid qilmoqchisiz?"
     }
-  ])
+  ]
+  const [chatHistory, setChatHistory] = useState<{ role: 'user' | 'ai', content: string, products?: any[] }[]>(
+    initialChatHistory.length > 0 ? initialChatHistory : defaultHistory
+  )
 
   // 2. Smart Shopping List State
   const [listInput, setListInput] = useState('')
-  const [shoppingItems, setShoppingItems] = useState<string[]>(['Smartfon', 'Quloqchin'])
+  const [shoppingItems, setShoppingItems] = useState<string[]>(initialShoppingItems.length > 0 ? initialShoppingItems : ['Smartfon', 'Quloqchin'])
   const [listResult, setListResult] = useState<any>(null)
   const [listLoading, setListLoading] = useState(false)
 
   // 3. Budget Optimizer State
-  const [budget, setBudget] = useState<number>(1500000)
-  const [selectedCategory, setSelectedCategory] = useState<string>('all')
+  const [budget, setBudget] = useState<number>(initialBudget || 1500000)
+  const [selectedCategory, setSelectedCategory] = useState<string>(initialCategoryId || 'all')
   const [optimizedList, setOptimizedList] = useState<any[]>([])
 
   // 4. Price Alerts State
@@ -93,11 +105,15 @@ export default function PremiumClient({
 
       const data = await res.json()
       if (data.reply) {
-        setChatHistory([...newHistory, {
-          role: 'ai',
+        const finalHistory = [...newHistory, {
+          role: 'ai' as const,
           content: data.reply,
           products: data.recommendedProducts || []
-        }])
+        }]
+        setChatHistory(finalHistory)
+        
+        // Save to DB in background
+        saveChatHistory('shopping', finalHistory).catch(() => {})
       } else {
         toast.error(data.error || "AI javob berishda xatolik yuz berdi")
       }
@@ -137,13 +153,17 @@ export default function PremiumClient({
     e.preventDefault()
     if (!listInput.trim()) return
     if (!shoppingItems.includes(listInput.trim())) {
-      setShoppingItems([...shoppingItems, listInput.trim()])
+      const newItems = [...shoppingItems, listInput.trim()]
+      setShoppingItems(newItems)
+      saveShoppingList(newItems).catch(() => {})
     }
     setListInput('')
   }
 
   const removeShoppingItem = (idx: number) => {
-    setShoppingItems(shoppingItems.filter((_, i) => i !== idx))
+    const newItems = shoppingItems.filter((_, i) => i !== idx)
+    setShoppingItems(newItems)
+    saveShoppingList(newItems).catch(() => {})
   }
 
   // Handle Budget Optimizer
@@ -178,6 +198,8 @@ export default function PremiumClient({
     } else {
       setOptimizedList(list)
       toast.success(`${list.length} ta optimal mahsulot tanlandi!`)
+      // Save budget preference in background
+      saveBudget(budget, selectedCategory).catch(() => {})
     }
   }
 
