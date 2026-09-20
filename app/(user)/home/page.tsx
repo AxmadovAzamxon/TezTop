@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { Search, Sparkles, TrendingUp, Grid3X3, ArrowRight, Zap, ShieldCheck, Car, Heart, BookOpen, Baby, Shirt, Laptop, Tv, Armchair, Home, Utensils, Smartphone, Dumbbell, PackageX } from 'lucide-react'
 import { calculateAIScore, getScoreColor } from '@/lib/ai/score'
 import { calculateDistance } from '@/lib/utils/distance'
+import { isActiveCategory } from '@/lib/utils/categories'
 import type { Product, Review } from '@/types/database'
 
 const getCategoryIcon = (category: any) => {
@@ -125,26 +126,30 @@ export default async function HomePage() {
               Barchasi <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {categories.map((cat: any) => (
-              <Link
-                key={cat.id}
-                href={`/search?category=${cat.id}`}
-                className="card p-5 flex items-center gap-4 group hover:border-[var(--color-accent)]/50 hover:shadow-lg transition-all rounded-2xl bg-white border border-[var(--color-border)]"
-              >
-                <div className="w-14 h-14 rounded-2xl bg-[var(--color-accent)]/5 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-                  {getCategoryIcon(cat)}
-                </div>
-                <div>
-                  <h3 className="text-sm sm:text-base font-bold text-[var(--color-text)] group-hover:text-[var(--color-accent)] transition-colors">
-                    {cat.name_uz || cat.name}
-                  </h3>
-                  <p className="text-xs opacity-50 font-medium mt-0.5">
-                    Eng yaxshi takliflar va narxlar
-                  </p>
-                </div>
-              </Link>
-            ))}
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+            {categories.map((cat: any) => {
+              const isActive = isActiveCategory(cat.slug)
+              return (
+                <Link
+                  key={cat.id}
+                  href={isActive ? `/search?category=${cat.id}` : '#'}
+                  className={`card p-5 flex flex-col items-center gap-4 group rounded-2xl bg-white border border-[var(--color-border)] text-center transition-all ${
+                    isActive 
+                      ? 'hover:border-[var(--color-accent)]/50 hover:shadow-lg cursor-pointer'
+                      : 'opacity-40 grayscale pointer-events-none cursor-not-allowed'
+                  }`}
+                >
+                  <div className="w-14 h-14 rounded-2xl bg-[var(--color-accent)]/5 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                    {getCategoryIcon(cat)}
+                  </div>
+                  <div>
+                    <h3 className="text-sm sm:text-base font-bold text-[var(--color-text)] group-hover:text-[var(--color-accent)] transition-colors leading-tight">
+                      {cat.name_uz || cat.name}
+                    </h3>
+                  </div>
+                </Link>
+              )
+            })}
           </div>
         </section>
       )}

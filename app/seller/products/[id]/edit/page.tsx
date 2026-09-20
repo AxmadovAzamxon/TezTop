@@ -316,7 +316,10 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
             <select className="input" value={form.category_id} onChange={e => setForm({ ...form, category_id: e.target.value })}>
               <option value="">{t('common.select' as any) || 'Tanlang'}</option>
               {categories.map(c => (
-                <option key={c.id} value={c.id}>{c.slug ? t(`category.${c.slug}` as any) : (c.name_uz || c.name)}</option>
+                <option key={c.id} value={c.id} disabled={!isActiveCategory(c.slug)}>
+                  {c.slug ? t(`category.${c.slug}` as any) : (c.name_uz || c.name)}
+                  {!isActiveCategory(c.slug) ? " (Yaqinda)" : ""}
+                </option>
               ))}
             </select>
           </div>

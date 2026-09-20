@@ -569,7 +569,10 @@ export default function PremiumClient({
                 >
                   <option value="all">Barcha kategoriyalar</option>
                   {categories.map(c => (
-                    <option key={c.id} value={c.id}>{c.name_uz || c.name}</option>
+                    <option key={c.id} value={c.id} disabled={!isActiveCategory(c.slug)}>
+                      {c.name_uz || c.name}
+                      {!isActiveCategory(c.slug) ? " (Yaqinda)" : ""}
+                    </option>
                   ))}
                 </select>
               </div>

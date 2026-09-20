@@ -7,6 +7,7 @@ import { Search, SlidersHorizontal, Sparkles, X } from 'lucide-react'
 import Link from 'next/link'
 import { calculateAIScore, getScoreColor } from '@/lib/ai/score'
 import { calculateDistance } from '@/lib/utils/distance'
+import { isActiveCategory } from '@/lib/utils/categories'
 import type { Product, Review } from '@/types/database'
 
 import { useLanguage } from '@/lib/i18n/LanguageContext'
@@ -297,7 +298,10 @@ function SearchContent() {
             >
               <option value="">{t('search.all' as any) || 'Barchasi'}</option>
               {categories.map(cat => (
-                <option key={cat.id} value={cat.slug}>{t(`category.${cat.slug}` as any) || cat.name_uz || cat.name}</option>
+                <option key={cat.id} value={cat.slug} disabled={!isActiveCategory(cat.slug)}>
+                  {t(`category.${cat.slug}` as any) || cat.name_uz || cat.name}
+                  {!isActiveCategory(cat.slug) ? " (Yaqinda)" : ""}
+                </option>
               ))}
             </select>
           </div>

@@ -248,10 +248,11 @@ export default function NewProductPage() {
             >
               <option value="">{t("common.select" as any) || "Tanlang"}</option>
               {categories.map((c) => (
-                <option key={c.id} value={c.id}>
+                <option key={c.id} value={c.id} disabled={!isActiveCategory(c.slug)}>
                   {c.slug
                     ? t(`category.${c.slug}` as any)
                     : c.name_uz || c.name}
+                  {!isActiveCategory(c.slug) ? " (Yaqinda)" : ""}
                 </option>
               ))}
             </select>
