@@ -17,12 +17,6 @@ import {
   TrendingUp,
   Users,
   Bot,
-  Frown,
-  Smile,
-  XCircle,
-  CheckCircle2,
-  Award,
-  ShoppingBag,
 } from 'lucide-react'
 import Link from 'next/link'
 import { useLanguage } from '@/lib/i18n/LanguageContext'
@@ -218,7 +212,7 @@ export default function LandingPage() {
               <div className="absolute top-0 right-0 w-32 h-32 bg-red-500/5 rounded-full blur-3xl -mr-10 -mt-10"></div>
               <div className="flex items-center gap-4 mb-6">
                 <div className="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center border border-red-100 shadow-sm">
-                  <Frown className="w-7 h-7 text-red-500" />
+                  <img src="/icons/noto/weary-face.svg" alt="Sad face" className="w-8 h-8 drop-shadow-sm" />
                 </div>
                 <h3 className="text-xl font-bold text-[#192837]">Eski usul</h3>
               </div>
@@ -230,7 +224,7 @@ export default function LandingPage() {
                   "Yashirin nuqsonlari bo'lishi mumkin"
                 ].map((text, i) => (
                   <li key={i} className="flex items-start gap-3 opacity-75">
-                    <XCircle className="w-5 h-5 mt-0.5 flex-shrink-0 text-red-500" />
+                    <img src="/icons/noto/cross-mark.svg" alt="Cross" className="w-5 h-5 mt-0.5 flex-shrink-0 drop-shadow-sm" />
                     <span>{text}</span>
                   </li>
                 ))}
@@ -251,7 +245,7 @@ export default function LandingPage() {
               </div>
               <div className="flex items-center gap-4 mb-6">
                 <div className="w-12 h-12 rounded-xl bg-[#7342E2]/10 flex items-center justify-center border border-[#7342E2]/20 shadow-sm">
-                  <Smile className="w-7 h-7 text-[#7342E2]" />
+                  <img src="/icons/noto/smiling-face-with-sunglasses.svg" alt="Cool face" className="w-8 h-8 drop-shadow-sm" />
                 </div>
                 <h3 className="text-xl font-bold text-[#192837] gradient-text">TEZTOP usuli</h3>
               </div>
@@ -263,7 +257,7 @@ export default function LandingPage() {
                   "Haqiqiy xaridorlarning real sharhlari"
                 ].map((text, i) => (
                   <li key={i} className="flex items-start gap-3 font-medium">
-                    <CheckCircle2 className="w-5 h-5 mt-0.5 flex-shrink-0 text-green-500" />
+                    <img src="/icons/noto/check-mark-button.svg" alt="Check" className="w-5 h-5 mt-0.5 flex-shrink-0 drop-shadow-sm" />
                     <span>{text}</span>
                   </li>
                 ))}
@@ -306,30 +300,30 @@ export default function LandingPage() {
         >
           {[
             {
-              icon: Bot,
+              iconSrc: '/icons/noto/robot.svg',
               title: 'AI Tavsiyalar',
               desc: "Sun'iy intellekt narx, sifat, reyting va boshqa omillarni tahlil qilib eng yaxshi mahsulotni tavsiya qiladi.",
               color: '#7342E2',
             },
             {
-              icon: Award,
+              iconSrc: '/icons/noto/hundred-points.svg',
               title: 'AI Score — 100 Ball',
               desc: "Har bir mahsulot uchun 100 ballik AI baholash tizimi. Bir qarashda eng yaxshisini bilasiz.",
               color: '#E879F9',
             },
             {
-              icon: MapPin,
+              iconSrc: '/icons/noto/round-pushpin.svg',
               title: "Yaqin Do'konlar",
               desc: "Sizga eng yaqin do'konlarni toping. Masofa, ish vaqti va telefon raqami ko'rsatiladi.",
               color: '#22C55E',
             },
             {
-              icon: Star,
+              iconSrc: '/icons/noto/star.svg',
               title: 'Haqiqiy Sharhlar',
               desc: "Foydalanuvchilarning real sharhlari va baholari asosida qaror qabul qiling.",
               color: '#F59E0B',
             },
-          ].map(({ icon: FeatureIcon, title, desc, color }, i) => (
+          ].map(({ iconSrc, title, desc, color }, i) => (
             <motion.div
               key={title}
               className="card group cursor-default bg-white/80 backdrop-blur-md border border-white/60 shadow-lg hover:shadow-xl"
@@ -338,9 +332,9 @@ export default function LandingPage() {
             >
               <div
                 className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4 transition-transform group-hover:scale-110"
-                style={{ background: `${color}15`, color }}
+                style={{ background: `${color}15` }}
               >
-                <FeatureIcon className="w-7 h-7" />
+                <img src={iconSrc} alt={title} className="w-8 h-8 drop-shadow-sm" />
               </div>
               <h3 className="text-lg font-bold mb-2 text-[#192837]">{title}</h3>
               <p className="text-sm opacity-75 leading-relaxed">{desc}</p>
@@ -481,7 +475,7 @@ export default function LandingPage() {
             <div className="absolute top-0 right-0 w-64 h-64 rounded-full bg-[#7342E2]/10 blur-3xl -translate-y-1/2 translate-x-1/2" />
             <div className="relative z-10">
               <div className="w-16 h-16 mx-auto bg-[#7342E2]/10 rounded-2xl flex items-center justify-center mb-6">
-                <ShoppingBag className="w-8 h-8 text-[#7342E2]" />
+                <img src="/icons/noto/shopping-bags.svg" alt="Shopping" className="w-8 h-8 drop-shadow-sm" />
               </div>
               <h2 className="font-heading text-[#192837] mb-4 text-2xl md:text-3xl" style={{ fontFamily: 'var(--font-heading)' }}>
                 Xaridorlar uchun
@@ -515,7 +509,7 @@ export default function LandingPage() {
             <div className="absolute bottom-0 left-0 w-48 h-48 rounded-full bg-white/10 blur-2xl translate-y-1/2 -translate-x-1/2" />
             <div className="relative z-10">
               <div className="w-16 h-16 mx-auto bg-white/20 rounded-2xl flex items-center justify-center mb-6 border border-white/30 backdrop-blur-sm">
-                <Store className="w-8 h-8 text-white" />
+                <img src="/icons/noto/convenience-store.svg" alt="Store" className="w-8 h-8 drop-shadow-sm" />
               </div>
               <h2 className="font-heading text-white mb-4 text-2xl md:text-3xl" style={{ fontFamily: 'var(--font-heading)' }}>
                 Sotuvchimisiz?
