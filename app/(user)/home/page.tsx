@@ -1,20 +1,36 @@
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
-import { Search, Sparkles, TrendingUp, Grid3X3, ArrowRight, Zap, ShieldCheck, Car, Heart, BookOpen, Baby, Shirt, Laptop, Tv, Armchair, Home, Utensils, Smartphone, Dumbbell, PackageX } from 'lucide-react'
+import { Search, Sparkles, TrendingUp, Grid3X3, ArrowRight, Zap, ShieldCheck, Car, Heart, BookOpen, Baby, Shirt, Laptop, Tv, Armchair, Home, Utensils, Smartphone, Dumbbell, Package, PackageX } from 'lucide-react'
 import { calculateAIScore, getScoreColor } from '@/lib/ai/score'
 import { calculateDistance } from '@/lib/utils/distance'
 import { isActiveCategory } from '@/lib/utils/categories'
 import type { Product, Review } from '@/types/database'
 
 const getCategoryIcon = (category: any) => {
+  const slug = (category.slug || '').toLowerCase()
   const name = (category.name_uz || category.name || '').toLowerCase()
-  let icon = 'https://api.iconify.design/noto/package.svg' // default
+  const cls = 'w-7 h-7 text-[var(--color-accent)] transition-transform group-hover:scale-110'
 
-  if (name.includes('texnika') || name.includes('elektronika')) icon = 'https://api.iconify.design/noto/television.svg'
-  else if (name.includes('telefon') || name.includes('planshet')) icon = 'https://api.iconify.design/noto/mobile-phone.svg'
-  else if (name.includes('kiyim') || name.includes('poyabzal')) icon = 'https://api.iconify.design/noto/t-shirt.svg'
+  if (slug.includes('electronics') || name.includes('texnika') || name.includes('elektronika')) {
+    return <Tv className={cls} />
+  }
+  if (slug.includes('phones') || name.includes('telefon') || name.includes('planshet')) {
+    return <Smartphone className={cls} />
+  }
+  if (slug.includes('clothing') || name.includes('kiyim') || name.includes('poyabzal')) {
+    return <Shirt className={cls} />
+  }
+  if (name.includes('noutbuk') || name.includes('kompyuter')) return <Laptop className={cls} />
+  if (name.includes('avto')) return <Car className={cls} />
+  if (name.includes('kitob')) return <BookOpen className={cls} />
+  if (name.includes('bolalar')) return <Baby className={cls} />
+  if (name.includes('mebel')) return <Armchair className={cls} />
+  if (name.includes('uy') || name.includes('ro\'zg\'or')) return <Home className={cls} />
+  if (name.includes('oshxona')) return <Utensils className={cls} />
+  if (name.includes('sport')) return <Dumbbell className={cls} />
+  if (name.includes('go\'zallik') || name.includes('salomatlik')) return <Heart className={cls} />
 
-  return <img src={icon} alt={name} className="w-8 h-8 drop-shadow-sm transition-transform group-hover:scale-110" />
+  return <Package className={cls} />
 }
 
 import { getServerLanguage } from '@/lib/i18n/server'
@@ -246,7 +262,7 @@ export default async function HomePage() {
                       <img src={primaryImage} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center bg-gray-50/50">
-                        <img src="https://api.iconify.design/noto/package.svg" alt="Empty" className="w-12 h-12 opacity-50" />
+                        <Package className="w-10 h-10 text-gray-300" />
                       </div>
                     )}
                     {p.discount_percent > 0 && (
@@ -279,7 +295,7 @@ export default async function HomePage() {
           </div>
         ) : (
           <div className="card text-center py-16 flex flex-col items-center">
-            <img src="https://api.iconify.design/noto/package.svg" alt="Package" className="w-16 h-16 mb-4 drop-shadow-sm" />
+            <PackageX className="w-14 h-14 mb-4 text-gray-300" />
             <p className="font-semibold mb-1">{t('home.emptyProducts')}</p>
             <p className="text-xs opacity-60">{t('home.emptyProductsDesc')}</p>
           </div>
